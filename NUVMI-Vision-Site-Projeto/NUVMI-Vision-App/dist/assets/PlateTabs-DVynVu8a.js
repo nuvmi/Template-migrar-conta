@@ -1,0 +1,1 @@
+import{Ac as e,F as t,_t as n}from"./index-S-Y0ksbg.js";var r=e();function i({current:e}){let{can:i}=t();return i(`plates.view`)?(0,r.jsx)(`div`,{className:`bp-tabs`,children:(0,r.jsx)(n,{items:[{label:`Leituras`,to:`/ocr-lpr`,active:e===`reads`},{label:`Busca de placas`,to:`/ocr-lpr/busca`,active:e===`search`}]})}):null}export{i as t};

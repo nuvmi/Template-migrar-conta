@@ -1,4 +1,4 @@
-import type { PlateQuality, ApiKey, ApiKeyInput, Camera, CameraPlacement, CameraPoint, CompanyWebhook, GeoAddress, HookDelivery, HookEvent, PointInput, Region, RegionInput, WebhookInput,
+import type { MapBounds, MapCamera, PlateQuality, ApiKey, ApiKeyInput, Camera, CameraPlacement, CameraPoint, CompanyWebhook, GeoAddress, HookDelivery, HookEvent, PointInput, Region, RegionInput, WebhookInput,
   AccessMode, AccessRequest, AuditEntry, SecurityAlert, SecurityAlertKind,
   HealthCheck, Maintenance, MaintenanceReason, Ticket, TicketStatus,
   ConvoyQuery, ConvoyResult, FrequentQuery, FrequentRow, HeatmapResult, MovementResult, PassageQuery, PlateCorrection, PlatePassage, ReadToFix, RegisteredVehicle,
@@ -299,6 +299,11 @@ export interface NuvmiApi {
     sceneCount(query: SceneCountQuery): Promise<SceneCountResult>;
     /** Mapa de calor da cena (quem vê a câmera): onde passam mais ou ficam parados. Só números agregados. */
     sceneHeat(query: SceneHeatQuery): Promise<SceneHeatResult>;
+  };
+
+  /** Mapa (Passo 9.2): só as câmeras da área visível, pedidas de novo quando o mapa para de mexer. */
+  map: {
+    cameras(bounds: MapBounds): Promise<MapCamera[]>;
   };
 
   /** Organização das câmeras (Passo 9): pontos, regiões, etiquetas. Ler: organizacao.ver; mudar: organizacao.editar. */

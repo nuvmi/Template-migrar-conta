@@ -1,19 +1,27 @@
-// Mapa de câmeras: pinos pela cor do estado, grupos que se abrem com zoom, cone da direção e janelinha.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+// Mapa de câmeras (Passo 9.2, como no VMS antigo): pinos L.divIcon pela cor do estado, grupos do markercluster
+// com a cor do pior estado, leque no zoom máximo, câmera escolhida maior com anel azul, e aproximar ao escolher.
+// Por cima (React): cone da direção dos pinos soltos e, nos mapas pequenos, a janelinha da câmera.
+import L from 'leaflet';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useMap } from 'react-leaflet';
 import { useMyPermissions } from '../../hooks/usePermissions';
 import { compass } from '../../lib/organization';
 import { cx } from '../../lib/core';
 import { Button, Icon } from '../ui';
-import { conePath, spread, type Group, type MapEngine, type Point } from './engine';
-import { MapSurface, type ClusterItem } from './Surface';
-import type { CameraGeo, CameraMapProps } from './types';
+import { MAP_CONFIG } from './config';
+import { conePath, type MapEngine, type Point } from './engine';
+import { cameraIcon, cameraText, clusterIcon, estadoLabels, type CameraMarker } from './markers';
+import { MapSurface } from './Surface';
+import type { CameraGeo, CameraMapProps, LatLng } from './types';
 
-export const estadoLabels: Record<CameraGeo['estado'], string> = { online: 'Online', offline: 'Offline', falha: 'Com falha' };
+export { estadoLabels };
 
 const enc = encodeURIComponent;
 
 /** Prévia ilustrativa ("scene:N" na demonstração) ou imagem da câmera. */
-function Preview({ camera }: { camera: CameraGeo }) {
+export function CameraPreview({ camera }: { camera: Pick<CameraGeo, 'nome' | 'previaUrl'> }) {
   const scene = /^scene:(\d+)$/.exec(camera.previaUrl ?? '');
   if (scene) return <div className={`camera-scene scene-${Number(scene[1]) % 4}`} role="img" aria-label={`Imagem ilustrativa: ${camera.nome}`} />;
   if (camera.previaUrl && /^(https?:|blob:|data:image\/)/.test(camera.previaUrl)) return <img src={camera.previaUrl} alt={`Prévia: ${camera.nome}`} />;
@@ -22,7 +30,6 @@ function Preview({ camera }: { camera: CameraGeo }) {
 
 function CameraPopup({ camera, p, engine, onClose }: { camera: CameraGeo; p: Point; engine: MapEngine; onClose: () => void }) {
   const { can } = useMyPermissions();
-  const ref = useRef<HTMLDivElement>(null);
   // Lugar da janelinha: acima, abaixo ou ao lado do pino; em mapa pequeno, presa embaixo.
   const W = 308, H = 304, gap = 24;
   const dock = engine.width < 520 || engine.height < H + 24;
@@ -37,10 +44,10 @@ function CameraPopup({ camera, p, engine, onClose }: { camera: CameraGeo; p: Poi
   const dir = camera.direcaoGraus != null ? `Direção ${Math.round(camera.direcaoGraus)}° (${compass(camera.direcaoGraus)})` : null;
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
   return (
-    <div ref={ref} className={cx('nm-popup nm-hit', dock && 'nm-popup-dock')} style={style} role="dialog" aria-label={`Câmera ${camera.nome}`} onKeyDown={onKey}
+    <div className={cx('nm-popup nm-hit', dock && 'nm-popup-dock')} style={style} role="dialog" aria-label={`Câmera ${camera.nome}`} onKeyDown={onKey}
       onPointerDown={e => e.stopPropagation()}>
       <div className="nm-popup-media">
-        <Preview camera={camera} />
+        <CameraPreview camera={camera} />
         <span className={`nm-popup-state nm-state-${camera.estado}`}><i />{estadoLabels[camera.estado]}{camera.estado === 'online' ? ' · ao vivo' : ''}</span>
       </div>
       <div className="nm-popup-body">
@@ -58,120 +65,115 @@ function CameraPopup({ camera, p, engine, onClose }: { camera: CameraGeo; p: Poi
   );
 }
 
-function GroupList({ group, p, engine, onPick, onClose }: { group: Group<ClusterItem>; p: Point; engine: MapEngine; onPick: (id: string) => void; onClose: () => void }) {
-  const left = Math.max(8, Math.min(engine.width - 236, p.x - 114));
-  const style: CSSProperties = p.y > engine.height / 2 ? { left, top: p.y - 26, transform: 'translateY(-100%)' } : { left, top: p.y + 26 };
-  return (
-    <div className="nm-grouplist nm-hit" style={style} role="dialog" aria-label={`${group.items.length} câmeras no mesmo lugar`}
-      onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} onPointerDown={e => e.stopPropagation()}>
-      <p className="nm-grouplist-head">{group.items.length} câmeras no mesmo lugar<button type="button" aria-label="Fechar" onClick={onClose}><Icon name="x" size={14} /></button></p>
-      <ul>
-        {(group.items as Array<ClusterItem & { cam?: CameraGeo }>).map(i => (
-          <li key={i.id}><button type="button" onClick={() => onPick(i.id)}><i className={`nm-dot nm-state-${i.cam?.estado ?? 'offline'}`} />{i.cam?.nome ?? i.id}</button></li>
-        ))}
-      </ul>
-    </div>
-  );
+/** Pinos soltos na tela agora (fora de grupo), na posição em que aparecem (no leque, a posição aberta). */
+type Visible = Map<string, LatLng>;
+
+/** Pinos das câmeras: grupo do markercluster (ou camada simples) e a escolhida por cima, fora dos grupos. */
+function CameraClusterLayer({ cameras, selectedId, cluster, onSelect, onVisible }: {
+  cameras: CameraGeo[]; selectedId: string | null; cluster: boolean; onSelect: (id: string) => void; onVisible: (v: Visible) => void;
+}) {
+  const map = useMap();
+  const group = useRef<L.MarkerClusterGroup | L.LayerGroup | null>(null);
+  const markers = useRef(new Map<string, CameraMarker>());
+  const selMarker = useRef<CameraMarker | null>(null);
+  const cbs = useRef({ onSelect, onVisible });
+  cbs.current = { onSelect, onVisible };
+
+  const report = useCallback(() => {
+    const g = group.current;
+    const out: Visible = new Map();
+    const bounds = map.getBounds().pad(0.2);
+    markers.current.forEach((m, id) => {
+      const shown = g instanceof L.MarkerClusterGroup ? g.getVisibleParent(m) === m : true;
+      if (shown && bounds.contains(m.getLatLng())) { const ll = m.getLatLng(); out.set(id, { lat: ll.lat, lng: ll.lng }); }
+    });
+    if (selMarker.current?.camera) { const ll = selMarker.current.getLatLng(); out.set(selMarker.current.camera.id, { lat: ll.lat, lng: ll.lng }); }
+    cbs.current.onVisible(out);
+  }, [map]);
+
+  useEffect(() => {
+    const g: L.MarkerClusterGroup | L.LayerGroup = cluster
+      ? L.markerClusterGroup({ spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true, maxClusterRadius: 52, iconCreateFunction: clusterIcon, spiderLegPolylineOptions: { weight: 1.5, color: '#5f6f6b', opacity: 0.6 } })
+      : L.layerGroup();
+    g.addTo(map);
+    group.current = g;
+    const later = () => window.setTimeout(report, 0);
+    map.on('zoomend moveend', later);
+    g.on('animationend spiderfied unspiderfied', later);
+    return () => { map.off('zoomend moveend', later); g.off(); g.remove(); group.current = null; };
+  }, [map, cluster, report]);
+
+  useEffect(() => {
+    const g = group.current;
+    if (!g) return;
+    g.clearLayers();
+    markers.current.clear();
+    selMarker.current?.remove();
+    selMarker.current = null;
+    const make = (c: CameraGeo, selected: boolean) => {
+      const m = L.marker([c.lat, c.lng], { icon: cameraIcon(c, selected), keyboard: true, title: c.nome, riseOnHover: true, zIndexOffset: selected ? 1000 : 0 }) as CameraMarker;
+      m.camera = c;
+      m.on('click', () => cbs.current.onSelect(c.id));
+      m.on('add', () => m.getElement()?.setAttribute('aria-label', cameraText(c)));
+      return m;
+    };
+    const list = cameras.filter(c => c.id !== selectedId).map(c => { const m = make(c, false); markers.current.set(c.id, m); return m; });
+    if (g instanceof L.MarkerClusterGroup) g.addLayers(list); else list.forEach(m => g.addLayer(m));
+    const sel = selectedId ? cameras.find(c => c.id === selectedId) : null;
+    if (sel) { selMarker.current = make(sel, true); selMarker.current.addTo(map); }
+    window.setTimeout(report, 0);
+  }, [map, cameras, selectedId, cluster, report]);
+
+  useEffect(() => () => { selMarker.current?.remove(); }, []);
+  return null;
 }
 
-/** Pino de câmera (botão). */
-export function CameraPin({ camera, p, selected, onClick }: { camera: CameraGeo; p: Point; selected?: boolean; onClick?: () => void }) {
-  return (
-    <button type="button" className={cx('nm-pin nm-hit', `nm-state-${camera.estado}`, selected && 'is-selected')} style={{ left: p.x, top: p.y }}
-      aria-pressed={!!selected} aria-label={`${camera.nome} · ${estadoLabels[camera.estado]}${camera.pontoNome ? ` · ${camera.pontoNome}` : ''}`} title={camera.nome}
-      onClick={onClick}>
-      <Icon name="camera" size={selected ? 15 : 13} />
-    </button>
-  );
-}
-
-export function CameraMap({ cameras, height = 420, compact, cluster = true, showCones = true, selectedId, onSelect, popup = true, label = 'Mapa das câmeras', children }: CameraMapProps) {
+export function CameraMap({ cameras, height = 420, compact, cluster = true, showCones = true, selectedId, onSelect, popup = true, label = 'Mapa das câmeras',
+  onBoundsChange, refitNonce, fitTo, layoutVersion, children }: CameraMapProps) {
   const [inner, setInner] = useState<string | null>(null);
   const controlled = selectedId !== undefined;
   const selected = (controlled ? selectedId : inner) ?? null;
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [popupOpen, setPopupOpen] = useState(true);
+  const [visible, setVisible] = useState<Visible>(new Map());
   const engineRef = useRef<MapEngine | null>(null);
-  const fromMap = useRef(false);
-  const select = (id: string | null) => {
-    fromMap.current = true;
+  const select = useCallback((id: string | null) => {
     if (!controlled) setInner(id);
     setPopupOpen(true);
-    setOpenGroup(null);
     onSelect?.(id);
-  };
+  }, [controlled, onSelect]);
 
   const byId = useMemo(() => new Map(cameras.map(c => [c.id, c])), [cameras]);
   const sel = selected ? byId.get(selected) ?? null : null;
-  const fitKey = useMemo(() => cameras.map(c => c.id).sort().join(','), [cameras]);
-  const fit = useMemo(() => cameras.map(c => ({ lat: c.lat, lng: c.lng })), [cameras]);
-  // A câmera escolhida fica sempre fora dos grupos (aparece sozinha, com a janelinha).
-  const items = useMemo(() => cameras.filter(c => c.id !== sel?.id).map(c => ({ id: c.id, lat: c.lat, lng: c.lng, cam: c })), [cameras, sel?.id]);
+  const fit = useMemo(() => fitTo ?? cameras.map(c => ({ lat: c.lat, lng: c.lng })), [fitTo, cameras]);
+  const fitKey = useMemo(() => fit.map(p => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).sort().join('|'), [fit]);
 
-  // Escolha feita fora do mapa (lista ao lado, link "Ver no mapa"): traz a câmera para a tela.
-  const [ready, setReady] = useState<string | null>(null);
-  const revealed = useRef<string | null>(null);
-  const initialSel = useRef(sel?.id ?? null);
+  // Ir até a escolhida: na lista, no link (?camera=) ou no próprio pino, o mapa aproxima (zoom 16).
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine || !sel) return;
-    if (revealed.current === `${ready}:${sel.id}`) return;
-    const first = revealed.current === null && initialSel.current === sel.id;
-    revealed.current = `${ready}:${sel.id}`;
-    const clicked = fromMap.current;
-    fromMap.current = false;
-    const p = engine.project(sel);
-    const m = 48;
-    // Veio de fora (link, lista): aproxima nela. Clicou no próprio mapa: só traz para a tela se estiver na borda.
-    if (first || !clicked) engine.easeTo(sel, Math.max(engine.zoom, 16));
-    else if (p.x < m || p.y < m || p.x > engine.width - m || p.y > engine.height - m) engine.easeTo(sel, engine.zoom);
+    engine.easeTo(sel, Math.max(engine.zoom, MAP_CONFIG.selectedCameraZoom));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel?.id, ready]);
   useEffect(() => { setPopupOpen(true); }, [selected]);
 
   return (
-    <MapSurface label={label} height={height} compact={compact} fit={fit} fitKey={fitKey} engineRef={engineRef} onEngineChange={e => setReady(e?.mode ?? null)}
-      cluster={cluster ? { items } : null} onBackgroundClick={() => { setOpenGroup(null); if (selected) select(null); }}
-      render={({ engine, groups }) => {
-        const list: Array<Group<ClusterItem & { cam?: CameraGeo }>> = (groups as Array<Group<ClusterItem & { cam?: CameraGeo }>> | null)
-          ?? items.map(i => ({ key: i.id, lat: i.lat, lng: i.lng, items: [i] }));
-        const singles = spread(list.filter(g => g.items.length === 1).map(g => ({ item: g.items[0].cam ?? byId.get(g.items[0].id)!, p: engine.project(g.items[0]) })).filter(x => x.item));
-        const clusters = list.filter(g => g.items.length > 1);
-        const selP = sel ? engine.project(sel) : null;
-        const inView = (p: Point) => p.x > -80 && p.y > -80 && p.x < engine.width + 80 && p.y < engine.height + 80;
-        const openG = clusters.find(g => g.key === openGroup) ?? null;
+    <MapSurface label={label} height={height} compact={compact} fit={fit} fitKey={fitKey} refitNonce={refitNonce} engineRef={engineRef} layoutVersion={layoutVersion}
+      onEngineChange={e => setReady(!!e)} onBoundsChange={onBoundsChange} onBackgroundClick={() => { if (selected) select(null); }}
+      layers={<CameraClusterLayer cameras={cameras} selectedId={sel?.id ?? null} cluster={cluster} onSelect={id => select(id)} onVisible={setVisible} />}
+      render={({ engine }) => {
+        const selP = sel ? engine.project(visible.get(sel.id) ?? sel) : null;
         return <>
           {showCones && (
             <svg className="nm-svg" width={engine.width} height={engine.height} aria-hidden="true">
-              {singles.filter(s => s.item.direcaoGraus != null && inView(s.p)).map(s => (
-                <path key={s.item.id} className={`nm-cone nm-state-${s.item.estado}`} d={conePath(s.p, s.item.direcaoGraus!, s.item.campoVisaoGraus ?? 60, 44)} />
-              ))}
-              {sel && selP && sel.direcaoGraus != null && <path className={`nm-cone is-selected nm-state-${sel.estado}`} d={conePath(selP, sel.direcaoGraus, sel.campoVisaoGraus ?? 60, 60)} />}
+              {[...visible.entries()].map(([id, ll]) => {
+                const c = byId.get(id);
+                if (!c || c.direcaoGraus == null) return null;
+                const isSel = id === sel?.id;
+                return <path key={id} className={cx('nm-cone', `nm-state-${c.estado}`, isSel && 'is-selected')} d={conePath(engine.project(ll), c.direcaoGraus, c.campoVisaoGraus ?? 60, isSel ? 60 : 44)} />;
+              })}
             </svg>
           )}
-          {clusters.map(g => {
-            const p = engine.project(g);
-            if (!inView(p)) return null;
-            const names = g.items.map(i => (i as { cam?: CameraGeo }).cam?.nome ?? i.id);
-            const states = new Set(g.items.map(i => (i as { cam?: CameraGeo }).cam?.estado));
-            const alert = states.has('falha') ? 'falha' : states.has('offline') ? 'offline' : 'online';
-            const size = Math.min(52, 32 + 4 * Math.log2(g.items.length));
-            return (
-              <button key={g.key} type="button" className={cx('nm-cluster nm-hit', `nm-cluster-${alert}`)} style={{ left: p.x, top: p.y, '--nm-size': `${size}px` } as CSSProperties}
-                aria-label={`Grupo de ${g.items.length} câmeras: ${names.join(', ')}. Aproximar`} title={names.join('\n')}
-                onClick={() => {
-                  const lats = g.items.map(i => i.lat), lngs = g.items.map(i => i.lng);
-                  const same = Math.max(...lats) - Math.min(...lats) < 2e-5 && Math.max(...lngs) - Math.min(...lngs) < 2e-5;
-                  if (same || engine.zoom >= engine.maxZoom - 0.5) setOpenGroup(g.key);
-                  else { setOpenGroup(null); engine.fit(g.items, { maxZoom: 19 }); }
-                }}>
-                {g.items.length}
-              </button>
-            );
-          })}
-          {singles.filter(s => inView(s.p)).map(s => <CameraPin key={s.item.id} camera={s.item} p={s.p} onClick={() => select(s.item.id)} />)}
-          {sel && selP && <CameraPin camera={sel} p={selP} selected onClick={() => setPopupOpen(o => !o)} />}
-          {openG && <GroupList group={openG} p={engine.project(openG)} engine={engine} onPick={id => select(id)} onClose={() => setOpenGroup(null)} />}
           {popup && sel && selP && popupOpen && <CameraPopup camera={sel} p={selP} engine={engine} onClose={() => setPopupOpen(false)} />}
         </>;
       }}>

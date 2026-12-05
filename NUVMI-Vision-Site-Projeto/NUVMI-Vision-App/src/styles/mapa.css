@@ -1,18 +1,21 @@
-/* Mapas (Passo 9.1): mapa real (MapLibre) e mapa simplificado, pinos, grupos, cones, janelinha, rota e calor. Prefixo nm-.
-   A folha do próprio MapLibre só é carregada junto com o mapa real (import dinâmico). */
+/* Mapas (Passo 9.2): Leaflet com azulejos do provedor ou o mapa simplificado (azulejos desenhados), pinos e grupos
+   do VMS antigo (nuvmi-marker, nuvmi-cluster), cones, janelinha, rota e calor. Prefixo nm- (e nuvmi- nos pinos).
+   As folhas do Leaflet e do markercluster vêm junto com as telas de mapa. */
 
-:root { --nm-online: var(--primary); --nm-offline: #7a8783; --nm-falha: var(--danger); }
+:root { --nm-online: var(--primary); --nm-offline: #7a8783; --nm-falha: var(--danger); --nm-provisionando: var(--blue); --nm-desabilitada: #aab4b1; }
 .nm-map {
   position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
   width: 100%; min-height: 180px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .nm-map:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.nm-real, .nm-sketch, .nm-map .nm-real.maplibregl-map { position: absolute; inset: 0; }
-.nm-real .maplibregl-canvas { outline: none; }
-.nm-sketch { cursor: grab; touch-action: none; }
-.nm-sketch:active { cursor: grabbing; }
-.nm-sketch-bg { display: block; }
+.nm-map .nm-leaflet { position: absolute; inset: 0; z-index: 0; background: var(--surface-2); font: inherit; outline: none; }
+.nm-map .nm-leaflet:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.nm-map .leaflet-container { cursor: grab; }
+.nm-map .leaflet-dragging .leaflet-container, .nm-map .leaflet-container:active { cursor: grabbing; }
+.nm-zooming .nm-overlay { opacity: 0; transition: none; }
+.nm-overlay { transition: opacity .12s; }
+[data-theme=dark] .nm-is-real .leaflet-tile-pane { filter: brightness(.82) contrast(1.05); }
 
 /* Fundo desenhado: tons do app (como os mapas desenhados de /mapa e do mapa de calor). */
 .nm-sk-block { fill: color-mix(in srgb, var(--surface-2) 78%, var(--line)); }
@@ -35,29 +38,44 @@
 .nm-state-online { --nm-c: var(--nm-online); }
 .nm-state-offline { --nm-c: var(--nm-offline); }
 .nm-state-falha { --nm-c: var(--nm-falha); }
+.nm-state-provisionando { --nm-c: var(--nm-provisionando); }
+.nm-state-desabilitada { --nm-c: var(--nm-desabilitada); }
 
 .nm-cone { fill: color-mix(in srgb, var(--nm-c, var(--primary)) 20%, transparent); stroke: color-mix(in srgb, var(--nm-c, var(--primary)) 50%, transparent); stroke-width: 1; }
 .nm-cone.is-selected { fill: color-mix(in srgb, var(--nm-c, var(--primary)) 28%, transparent); }
 .nm-cone-other { --nm-c: var(--nm-offline); }
 
-.nm-pin {
-  position: absolute; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; transform: translate(-50%, -50%);
-  border: 2px solid var(--surface); border-radius: 50%; background: var(--nm-c); color: var(--surface);
-  box-shadow: 0 2px 8px #102b2933; cursor: pointer; transition: transform .15s;
+/* Pino da câmera (L.divIcon 28 × 28, as mesmas classes do VMS antigo; cores do NUVMI novo). */
+.nuvmi-marker { --nm-c: var(--nm-online); background: none; border: 0; outline: none; }
+.nuvmi-marker--offline { --nm-c: var(--nm-offline); }
+.nuvmi-marker--degraded { --nm-c: var(--nm-falha); }
+.nuvmi-marker--provisioning { --nm-c: var(--nm-provisionando); }
+.nuvmi-marker--disabled { --nm-c: var(--nm-desabilitada); }
+.nuvmi-marker__dot {
+  display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%;
+  background: var(--nm-c); color: #fff; box-shadow: 0 2px 8px #102b2940; transition: transform .15s, box-shadow .15s;
 }
-.nm-pin:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 3; }
-.nm-pin.is-selected { width: 36px; height: 36px; z-index: 4; box-shadow: 0 0 0 5px color-mix(in srgb, var(--nm-c) 25%, transparent), 0 3px 10px #102b2940; }
-.nm-pin:focus-visible, .nm-cluster:focus-visible, .nm-drop:focus-visible, .nm-cone-handle:focus-visible, .nm-heat-spot:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; z-index: 5; }
+/* Offline: anel duplo (branco e a cor) para chamar atenção. Com falha: borda tracejada. */
+.nuvmi-marker--offline .nuvmi-marker__dot { box-shadow: 0 0 0 2px var(--nm-c), 0 2px 8px #102b2940; }
+.nuvmi-marker--degraded .nuvmi-marker__dot { border-style: dashed; }
+.nuvmi-marker--disabled .nuvmi-marker__dot { color: #f4f6f5; }
+.nuvmi-marker:hover .nuvmi-marker__dot { transform: scale(1.08); }
+.nuvmi-marker--selected .nuvmi-marker__dot { transform: scale(1.15); box-shadow: 0 0 0 4px var(--blue), 0 3px 10px #102b2940; }
+.nuvmi-marker--selected.nuvmi-marker--offline .nuvmi-marker__dot { box-shadow: 0 0 0 2px var(--nm-c), 0 0 0 6px var(--blue), 0 3px 10px #102b2940; }
+.nuvmi-marker:focus-visible .nuvmi-marker__dot, .nuvmi-cluster:focus-visible .nuvmi-cluster__badge, .nm-drop:focus-visible, .nm-cone-handle:focus-visible, .nm-heat-spot:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
-.nm-cluster {
-  --nm-ring: color-mix(in srgb, var(--primary) 24%, transparent);
-  position: absolute; display: grid; place-items: center; width: var(--nm-size, 34px); height: var(--nm-size, 34px); padding: 0; transform: translate(-50%, -50%);
-  border: 2px solid var(--surface); border-radius: 50%; background: var(--primary); color: var(--surface);
-  font-size: 13px; font-weight: 800; box-shadow: 0 0 0 7px var(--nm-ring), 0 2px 8px #102b2933; cursor: pointer;
+/* Grupo (markercluster): círculo de 40 px com borda branca, na cor do pior estado de dentro. */
+.nuvmi-cluster { --nm-c: var(--nm-online); background: none; border: 0; outline: none; }
+.nuvmi-cluster--offline { --nm-c: var(--nm-offline); }
+.nuvmi-cluster--degraded { --nm-c: var(--nm-falha); }
+.nuvmi-cluster--provisioning { --nm-c: var(--nm-provisionando); }
+.nuvmi-cluster--disabled { --nm-c: var(--nm-desabilitada); }
+.nuvmi-cluster__badge {
+  display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%;
+  background: var(--nm-c); color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 6px color-mix(in srgb, var(--nm-c) 22%, transparent), 0 2px 8px #102b2940;
+  cursor: pointer; transition: box-shadow .15s;
 }
-.nm-cluster:hover { box-shadow: 0 0 0 9px var(--nm-ring), 0 2px 10px #102b2940; }
-.nm-cluster-offline { --nm-ring: color-mix(in srgb, var(--nm-offline) 35%, transparent); }
-.nm-cluster-falha { --nm-ring: color-mix(in srgb, var(--danger) 35%, transparent); }
+.nuvmi-cluster:hover .nuvmi-cluster__badge { box-shadow: 0 0 0 8px color-mix(in srgb, var(--nm-c) 28%, transparent), 0 2px 10px #102b2940; }
 
 /* Controles, rótulos e crédito. */
 .nm-controls {
@@ -91,8 +109,6 @@
 }
 .nm-loading { top: 50%; transform: translate(-50%, -50%); }
 .nm-hint { top: 12px; color: var(--text); }
-.nm-is-real .maplibregl-ctrl-bottom-left { z-index: 3; }
-.nm-is-real .maplibregl-ctrl-scale { border-color: var(--muted); color: var(--muted); background: color-mix(in srgb, var(--surface) 80%, transparent); font-size: 10px; }
 
 /* Janelinha da câmera. */
 .nm-popup {
@@ -144,7 +160,7 @@
 .nm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nm-c); flex: none; }
 
 /* Escolher a posição (PinPicker). */
-.nm-picker.is-dragging, .nm-picker.is-dragging .nm-sketch { cursor: grabbing; }
+.nm-picker.is-dragging, .nm-picker.is-dragging .leaflet-container { cursor: grabbing; }
 .nm-drop {
   position: absolute; z-index: 4; padding: 0; border: 0; background: none; transform: translate(-50%, -100%); cursor: grab; touch-action: none;
   filter: drop-shadow(0 3px 4px #102b2940);
@@ -180,7 +196,7 @@
 .nm-picker .nm-sketch-label { bottom: auto; top: 10px; }
 /* No seletor o aviso "Toque no mapa" fica embaixo, longe da etiqueta do topo. */
 .nm-picker .nm-hint { top: auto; bottom: 28px; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
-.nm-picker.is-disabled .nm-sketch { cursor: default; }
+.nm-picker.is-disabled .leaflet-container { cursor: default; }
 
 /* Rota (Possível clone, "Por onde passou"). */
 .nm-route-line-edge { fill: none; stroke: var(--surface); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
@@ -320,3 +336,55 @@
 .nm-heat-wrap > .nm-map { border-radius: 0; border-left: 0; border-right: 0; }
 .nm-heat-wrap .nm-heat-legend { position: absolute; left: .7rem; top: .7rem; z-index: 4; display: flex; align-items: center; padding: 5px 9px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 .nm-heat-wrap .rm-map-message { z-index: 4; bottom: 36px; }
+
+/* Tela /mapa (Passo 9.2): cartões de estado, busca, pontos carregados, aviso sem localização e painel da câmera. */
+.nm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 10px; }
+.nm-card {
+  display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  color: var(--text); text-align: left; text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.nm-card:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--line)); }
+.nm-card.active { border-color: var(--nm-c, var(--primary)); background: color-mix(in srgb, var(--nm-c, var(--primary)) 9%, var(--surface)); box-shadow: inset 0 0 0 1px var(--nm-c, var(--primary)); }
+.nm-card-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: var(--muted); }
+.nm-card strong { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.nm-card-missing.has { border-color: color-mix(in srgb, var(--warning) 45%, var(--line)); background: var(--warning-soft); }
+.nm-card-missing.has .nm-card-label { color: var(--warning); }
+.nm-search {
+  display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 12rem; max-width: 18rem; height: 36px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted);
+}
+.nm-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+.nm-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; font-size: 14px; color: var(--text); }
+.nm-loaded { font-size: 12px; color: var(--muted); white-space: nowrap; margin-left: auto; }
+.nm-loaded strong { color: var(--text); font-variant-numeric: tabular-nums; }
+/* Fica no canto de cima à esquerda: nunca cobre os botões de zoom (à direita). */
+.nm-missing {
+  position: absolute; z-index: 4; top: 10px; left: 10px; max-width: calc(100% - 70px); display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--line)); border-radius: 9px; background: var(--warning-soft);
+  color: var(--warning); font-size: 12px; font-weight: 650; box-shadow: 0 2px 8px #102b2914;
+}
+.nm-missing span { color: var(--text); }
+.nm-missing a { color: var(--primary); font-weight: 750; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.nm-page-side { display: grid; gap: 1rem; min-width: 0; align-content: start; }
+.nm-panel { overflow: hidden; }
+.nm-panel-media { position: relative; aspect-ratio: 16 / 9; background: var(--surface-2); }
+.nm-panel-media > .camera-scene, .nm-panel-media > img, .nm-panel-media > .nm-popup-noimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nm-panel-body { display: grid; gap: 10px; padding: 14px 16px 16px; }
+.nm-panel-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.nm-panel-sub { margin: -6px 0 0; font-size: 12px; color: var(--muted); }
+.nm-panel-facts { display: grid; gap: 7px; margin: 0; }
+.nm-panel-fact { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.45; }
+.nm-panel-fact dt { color: var(--muted); }
+.nm-panel-fact dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.nm-panel-fact small { color: var(--muted); }
+.nm-panel-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nm-panel-actions .btn { justify-content: center; }
+.op-missing-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 9px 12px; border-radius: 9px; background: var(--warning-soft); color: var(--warning); font-size: 13px; }
+.op-missing-filter span { color: var(--text); flex: 1; min-width: 12rem; }
+@media (max-width: 767px) {
+  .nm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .nm-card { padding: 9px 10px; }
+  .nm-card strong { font-size: 18px; }
+  .nm-search { max-width: none; flex-basis: 100%; }
+  .nm-loaded { margin-left: 0; }
+}

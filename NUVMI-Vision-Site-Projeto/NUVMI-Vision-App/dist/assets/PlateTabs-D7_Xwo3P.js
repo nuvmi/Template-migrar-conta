@@ -1,1 +1,0 @@
-import{I as e,kc as t,vt as n}from"./index-BI-wyBb3.js";var r=t();function i({current:t}){let{can:i}=e();return i(`plates.view`)?(0,r.jsx)(`div`,{className:`bp-tabs`,children:(0,r.jsx)(n,{items:[{label:`Leituras`,to:`/ocr-lpr`,active:t===`reads`},{label:`Busca de placas`,to:`/ocr-lpr/busca`,active:t===`search`}]})}):null}export{i as t};

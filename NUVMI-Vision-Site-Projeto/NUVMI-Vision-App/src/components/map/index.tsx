@@ -1,8 +1,8 @@
-// Componentes de mapa (Passo 9.1). As telas importam só daqui (nunca de maplibre-gl).
-// Mapa real (MapLibre) quando há estilo configurado e WebGL; senão, o "Mapa simplificado" desenhado no navegador.
-// O MapLibre e a folha de estilo dele são carregados só quando o mapa real liga (import dinâmico em Surface.tsx).
+// Componentes de mapa (Passo 9.2: Leaflet, como no VMS antigo). As telas importam só daqui (nunca de leaflet).
+// Mapa base: azulejos de VITE_MAP_TILE_URL ou, sem ele (ou se não carregarem), o "Mapa simplificado" desenhado no navegador.
 export type { CameraGeo, CameraMapProps, HeatMapProps, LatLng, PinPickerProps, RouteMapProps } from './types';
-export { CameraMap, estadoLabels } from './CameraMap';
+export { CameraMap, CameraPreview, estadoLabels } from './CameraMap';
 export { PinPicker } from './PinPicker';
 export { RouteMap } from './RouteMap';
 export { HeatMap } from './HeatMap';
+export { MAP_CONFIG } from './config';

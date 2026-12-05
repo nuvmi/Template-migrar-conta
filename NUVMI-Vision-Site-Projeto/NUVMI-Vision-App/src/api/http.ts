@@ -96,6 +96,8 @@ export const ENDPOINTS = {
     searchFeedback: '/search/feedback'
   } satisfies Record<CollectionName, string>,
   /** Busca avançada e IA (Passo 8). GET ?companyId= → SearchContext. */
+  /** GET → câmeras da área visível do mapa (?north&south&east&west), só as que a pessoa pode ver. */
+  mapCameras: '/map/cameras',
   searchContext: '/search/context',
   /** POST → describe, description, trail, rate, plates, plates/export, faces, scene-count, scene-heat. Busca de pessoa sem motivo responde 428. */
   searchRun: (kind: string) => `/search/${kind}`,
@@ -463,6 +465,9 @@ export function createHttpApi(config: HttpConfig): NuvmiApi {
       setSensitive: (companyId, on) => request(ENDPOINTS.searchSensitive(companyId), { method: 'PUT', body: json({ on }) }),
       sceneCount: query => request(ENDPOINTS.searchRun('scene-count'), { method: 'POST', body: json(query) }),
       sceneHeat: query => request(ENDPOINTS.searchRun('scene-heat'), { method: 'POST', body: json(query) })
+    },
+    map: {
+      cameras: b => request(`${ENDPOINTS.mapCameras}?north=${b.north}&south=${b.south}&east=${b.east}&west=${b.west}`)
     },
     organization: {
       savePoint: (input, id) => request(ENDPOINTS.point(id), { method: id ? 'PATCH' : 'POST', body: json(input) }),

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './index';
-import type { AlertPrefs, CollectionName, Collections, EventClassification, ItemOf, Profile, RealtimeMessage, Settings, StreamQuality, CameraSecrets } from './types';
+import type { MapBounds, AlertPrefs, CollectionName, Collections, EventClassification, ItemOf, Profile, RealtimeMessage, Settings, StreamQuality, CameraSecrets } from './types';
 import type { AccountRequestInput, AuditExportFilter, CameraRequestInput, ClipRequest, FileKind, RequestDecision, TimelapseRequest, SimulatedRead, WatchAnswer, WatchImportInput, WatchInput } from './client';
 import type { HealthCheck, MaintenanceReason, SecurityAlertKind, TicketStatus } from './types';
 import type { HealthSimulation, TicketInput } from './client';
@@ -482,6 +482,16 @@ export function useSceneCount(query: SceneCountQuery | null) {
   return useQuery({ queryKey: ['scene-count', query], queryFn: () => api.search.sceneCount(query!), enabled: !!query, refetchInterval: 60_000 });
 }
 /** Mapa de calor da cena (/cameras/:id, aba Movimento). */
+/**
+ * Câmeras da área visível do mapa (Passo 9.2). A tela passa a área já com a espera de 400 ms;
+ * o estado é buscado de novo a cada `pollingSeconds` (15 s). Enquanto chega a área nova, mostra a anterior.
+ */
+export function useMapCameras(bounds: MapBounds | null, pollingSeconds = 15) {
+  return useQuery({
+    queryKey: ['map-cameras', bounds && [bounds.north, bounds.south, bounds.east, bounds.west].map(n => n.toFixed(5))],
+    queryFn: () => api.map.cameras(bounds!), enabled: !!bounds, refetchInterval: pollingSeconds * 1000, placeholderData: prev => prev
+  });
+}
 export function useSceneHeat(query: SceneHeatQuery | null) {
   return useQuery({ queryKey: ['scene-heat', query], queryFn: () => api.search.sceneHeat(query!), enabled: !!query });
 }

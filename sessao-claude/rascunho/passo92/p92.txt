@@ -1,0 +1,283 @@
+Passo 9.2. Mapa com a mesma integração do VMS antigo
+NUVMI Vision (React). Levantamento feito em 04/12/2026 no VMS antigo da NUVMI ( vms.nuvmi.com.br , telas
+Mapa e Faces ao vivo). Esse sistema não vai mais ser usado, mas a forma como o mapa foi integrado deve ser
+repetida no app novo. Os trechos marcados (dedução) são interpretação minha do código que roda na página.
+
+  Este PDF muda uma decisão do PDF 9.1. No 9.1 a biblioteca proposta era o MapLibre. Agora a escolha é a mesma do
+  VMS antigo: Leaflet + react-leaflet + agrupamento de pinos (markercluster). O resto do 9.1 continua valendo: em
+  que telas o mapa entra, privacidade, volta ao mapa desenhado quando o mapa não carrega e os critérios de pronto.
+  Onde o 9.1 fala em MapLibre, use o equivalente em Leaflet da seção 5 deste PDF.
+
+
+1. Como o mapa funciona no VMS antigo
+
+
+
+
+Figura 1. Tela Mapa do VMS antigo. Em cima, “8 pontos carregados”, “Ver todas” e “Buscar (Ctrl K)”. Os cartões de estado (Total,
+Online, Offline, Com erro, Provisionando, Desabilitadas, Sem localização) filtram o mapa. Aviso “2 câmeras sem localização · Corrigir”.
+No mapa, grupos com número, câmeras do mesmo prédio abertas em leque e a câmera selecionada com anel azul. À direita, o
+painel da câmera.
+
+ Peça                               O que encontrei
+
+ Biblioteca                         Leaflet 1.9.4, dentro do React. O componente do mapa recebe center , zoom , keyboard ,
+                                    attributionControl e className , e tem uma camada de azulejos com url ,
+                                    attribution e maxZoom (dedução: MapContainer e TileLayer do react-leaflet).
+
+ Agrupamento                        leaflet.markercluster ( L.markerClusterGroup ). Grupo desenhado pelo próprio sistema
+                                    ( .nuvmi-cluster__badge , círculo de 40 px com borda branca). A cor do grupo segue o
+                                    estado das câmeras: verde quando todas estão online, cinza quando há desabilitadas. No
+                                    zoom máximo, câmeras no mesmo ponto abrem em leque (spiderfy).
+
+ Mapa base                           https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png , crédito “© OpenStreetMap
+                                    contributors”, zoom máximo 19.
+
+ Dados                               GET https://api.nuvmi.com.br/v1/map/cameras?north=…&south=…&east=…&west=…
+                                    com login (sem login responde 401). Só vêm as câmeras da área visível. Pedido de novo
+                                    400 ms depois que o mapa para de mexer.
+
+ Atualização                        Configuração pollingSeconds: 15 (dedução: o estado das câmeras é buscado de novo a
+                                    cada 15 s).
+ Seleção                            Clicar num pino põe ?cameraId=<id> na URL e abre o painel lateral. O link pode ser
+                                    aberto direto, por exemplo pelo botão de localização na lista de câmeras.
+
+ Outros lugares                     O mesmo mapa, menor, em “Mapa de monitoramento” na tela Faces ao vivo (Figura 5).
+
+
+1.1 Peças dentro do mapa (na ordem em que aparecem)
+
+ #      Peça                                   Recebe                              Para que serve
+
+ 1      Camada de azulejos                     url, attribution, maxZoom           Desenha o mapa base.
+
+ 2      Ajuste da visão (dedução)              cameras, selectedId, config,        Enquadra todas as câmeras. refitNonce
+                                               refitNonce                          muda quando se clica em “Ver todas”.
+
+ 3      Vigia da área visível                  onBoundsChange, debounceMs:         Avisa a tela quando o mapa para de
+                                               400                                 mexer, para buscar as câmeras dessa
+                                                                                   área.
+
+ 4      Ir até a selecionada (dedução)         cameras, selectedId                 Aproxima a câmera escolhida (zoom 16).
+
+ 5      Pinos das câmeras                      cameras, selectedId,                Grupo de pinos com agrupamento e
+                                               onSelect                            clique.
+
+ 6      Pinos de eventos                       events, onSelect                    Alertas no mapa (estava vazio no teste).
+
+ 7      Ajuste de tamanho (dedução)            layoutVersion                       Chama invalidateSize() quando o
+                                                                                   menu lateral abre ou fecha, para o mapa
+                                                                                   não ficar cortado.
+
+
+1.2 Configuração usada
+
+  {
+      defaultCenter: { latitude: -14.235004, longitude: -51.92528 }, // centro do Brasil
+      defaultZoom: 4,
+      singleCameraZoom: 15,      // quando só há uma câmera
+      selectedCameraZoom: 16,    // ao selecionar uma câmera
+      fitBoundsMaxZoom: 16,      // ao enquadrar todas, não passar disso
+      boundsDebounceMs: 400,
+      pollingSeconds: 15
+  }
+
+
+
+1.3 Dados de cada câmera que o mapa recebe
+id, name, site, address, latitude, longitude, status, lastHeartbeatAt, record, recordingService,
+retentionDays, thumbnailPath . Estados vistos no sistema: online , offline , degraded (com erro), provisioning e
+disabled .
+2. O pino da câmera
+O pino não é imagem: é um L.divIcon de 28 × 28 px, com ponto de apoio no centro e um ícone de câmera (SVG
+de 14 px) dentro de um círculo com borda branca.
+
+  <div class="leaflet-marker-icon nuvmi-marker nuvmi-marker--online nuvmi-marker--selected">
+    <span class="nuvmi-marker__dot" aria-hidden="true"><svg …ícone de câmera…/></span>
+  </div>
+
+
+
+ Classe                          Visual no VMS antigo
+
+  --online                          verde #16a34a
+
+  --offline                         vermelho #dc2626 com anel duplo (branco e vermelho), para chamar atenção
+
+  --degraded                        laranja #d97706 com borda tracejada
+
+  --provisioning                    azul #2563eb
+
+  --disabled                        cinza #4b5563
+
+  --selected                     cresce 15% e ganha um anel azul de 4 px
+
+No app novo, manter as mesmas classes e a mesma lógica. As cores podem seguir as do NUVMI novo (online,
+offline e com falha já existem na legenda do /mapa ).
+
+
+3. Telas do VMS antigo
+
+
+
+
+Figura 2. Depois de clicar no grupo “20”, o mapa aproxima Goiânia e o grupo se divide em “3” e “17”.
+Figura 3. Cartão “Online” escolhido: “3 pontos carregados” e o grupo fica verde, porque todas as câmeras dele estão online.
+
+
+
+
+Figura 4. Ao abrir a tela, o mapa fica no Brasil inteiro (zoom 4), com um grupo “20” sobre Goiânia. O aviso “câmeras sem localização”
+cobre o botão “+” do zoom.
+
+
+
+
+Figura 5. “Mapa de monitoramento” na tela Faces ao vivo: o mesmo mapa em tamanho pequeno.
+
+
+
+
+Figura 6. Cadastro da câmera, seção Localização: rua, número, complemento, bairro, cidade, UF, CEP, país, latitude, longitude e
+“Prévia do endereço”. Não há mapa para escolher o ponto.
+4. O que repetir e o que melhorar
+
+ Repetir igual                                                   Melhorar no app novo
+
+ Leaflet + react-leaflet + markercluster, com pino e grupo       Ao abrir, enquadrar as câmeras (até zoom 16), não o Brasil
+ desenhados em HTML ( divIcon ).                                 inteiro. Só usar o centro do Brasil quando não houver
+                                                                 nenhuma câmera com posição.
+
+ Busca por área visível com espera de 400 ms e atualização       Ao abrir pelo link ?cameraId= , aproximar a câmera. No
+ do estado a cada 15 s.                                          teste, o painel abriu, mas o mapa continuou no Brasil inteiro.
+
+ Cartões de estado que filtram o mapa e mostram “N pontos        O aviso “câmeras sem localização” não pode cobrir os
+ carregados”.                                                    botões de zoom.
+
+ Grupo com a cor do estado e leque no zoom máximo.               Endereço da URL dos azulejos em variável de ambiente
+                                                                 (seção 6).
+
+ Seleção na URL ( ?cameraId= ) e painel lateral com prévia,      No tema escuro, oferecer azulejos escuros (o VMS antigo
+ Ao vivo, endereço, posição, última comunicação, dias de         usa tela escura com mapa claro).
+ gravação, Gravações, Status, Abrir ao vivo e Editar.
+
+ Aviso “N câmeras sem localização · Corrigir” que abre a lista   Cadastro com mapa para arrastar o pino e o cone da
+ de câmeras já filtrada ( /cameras?location=missing ).           direção (o VMS antigo só tem os campos, Figura 6).
+
+ Ajuste de tamanho quando o menu lateral abre ou fecha.          Cone da direção da câmera no pino (Passo 9).
+
+
+  No VMS antigo, a câmera FACIAL-COZINHA-ACESSO está em “Avenida T 3, 2115” (Figura 1) e a ACESSO - ENTRADA em
+  “Av. T-3, 2115”: é o mesmo lugar, escrito de dois jeitos. É o problema que o ponto de câmeras do Passo 9 resolve.
+
+
+
+5. Como montar no app novo
+
+5.1 Pacotes
+    leaflet (mesma linha 1.9) e react-leaflet na versão que combina com o React do app.
+    leaflet.markercluster (com o CSS dele) para os grupos. Pode usar um componente pronto que embrulha o
+   markercluster para o react-leaflet, ou um hook próprio com useMap() e L.markerClusterGroup , como no VMS
+   antigo.
+   Para o resto do 9.1: leaflet.heat (mapa de calor), L.polyline (linha do clone e “por onde passou”) e
+   leaflet-draw ou @geoman-io/leaflet-geoman-free (desenhar área na busca).
+   Carregar só nas telas com mapa ( React.lazy ) e importar leaflet/dist/leaflet.css junto.
+
+5.2 Estrutura dos componentes (igual à do VMS antigo)
+  // src/components/map/CameraMap.tsx
+  export function CameraMap({ cameras, selectedId, onSelect, onBoundsChange,
+                              events = [], config = MAP_CONFIG, refitNonce, layoutVersion, compact }: Props) {
+    return (
+      <MapContainer center={toLatLng(config.defaultCenter)} zoom={config.defaultZoom}
+                    keyboard attributionControl className="relative z-0 h-full w-full">
+        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
+        <FitToCameras cameras={cameras} selectedId={selectedId} config={config} refitNonce={refitNonce} />
+        <BoundsWatcher onBoundsChange={onBoundsChange} debounceMs={config.boundsDebounceMs} />
+        <FlyToSelected cameras={cameras} selectedId={selectedId} zoom={config.selectedCameraZoom} />
+        <CameraClusterLayer cameras={cameras} selectedId={selectedId} onSelect={onSelect} />
+        <EventMarkers events={events} onSelect={onSelect} />
+        <InvalidateOnLayout layoutVersion={layoutVersion} />
+      </MapContainer>
+    );
+  }
+
+  export const MAP_CONFIG = {
+     defaultCenter: { latitude: -14.235004, longitude: -51.92528 }, defaultZoom: 4,
+     singleCameraZoom: 15, selectedCameraZoom: 16, fitBoundsMaxZoom: 16,
+     boundsDebounceMs: 400, pollingSeconds: 15,
+  };
+
+  // pino
+  const cameraIcon = (c: MapCamera, selected: boolean) => L.divIcon({
+    className: `nuvmi-marker nuvmi-marker--${c.status}${selected ? ' nuvmi-marker--selected' : ''}`,
+    html: `<span class="nuvmi-marker__dot" aria-hidden="true">${CAMERA_SVG}</span>`,
+    iconSize: [28, 28], iconAnchor: [14, 14],
+  });
+
+  // grupo: cor pelo pior estado dentro dele
+  iconCreateFunction: (cluster) => L.divIcon({
+    className: 'nuvmi-cluster',
+    html: `<div class="nuvmi-cluster__badge" style="background:${corDoGrupo(cluster)}">
+  <span>${cluster.getChildCount()}</span></div>`,
+    iconSize: [40, 40],
+  });
+  // opções: spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true
+
+
+
+5.3 Tela /mapa
+   Cartões de estado em cima (Total, Online, Offline, Com falha, Desabilitadas, Sem localização) que filtram o
+   mapa.
+   “N pontos carregados”, “Ver todas” (muda o refitNonce ) e a busca.
+   Selecionar põe ?camera=<id> na URL e abre o painel ao lado (prévia com Ao vivo, endereço, posição, última
+   comunicação, dias de gravação e os botões Gravações, Saúde, Ao vivo e Editar).
+   A lista “Câmeras no mapa” que o app novo já tem continua ao lado; clicar nela seleciona no mapa.
+   Na demonstração (sem servidor), filtrar as câmeras de exemplo pela área visível, do mesmo jeito que a API
+   faria.
+
+5.4 Dados
+
+  // GET /v1/map/cameras?north&south&east&west    (só câmeras que a pessoa pode ver)
+  type MapCamera = {
+     id: string; name: string; site?: string; address?: string;
+     latitude: number; longitude: number;
+     status: 'online'|'offline'|'degraded'|'provisioning'|'disabled';
+     lastHeartbeatAt?: string; record: boolean; retentionDays?: number; thumbnailPath?: string;
+     // novos (Passo 9): pontoId?: string; pontoNome?: string; direcaoGraus?: number;
+  };
+6. Mapa base (azulejos) em produção
+
+  O VMS antigo busca os azulejos direto em tile.openstreetmap.org . Para teste funciona. Esse servidor, porém, é
+  mantido por voluntários, tem regras de uso e não é feito para alimentar um produto comercial com muitos clientes. Se
+  o uso crescer, ele pode bloquear o acesso.
+
+O Leaflet usa azulejos “XYZ”, então dá para trocar só a URL, sem mexer no resto:
+
+  VITE_MAP_TILE_URL=https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png           # só para teste
+  VITE_MAP_TILE_URL_DARK=…                                                        # opcional, tema escuro
+  VITE_MAP_ATTRIBUTION=&copy; colaboradores do OpenStreetMap
+
+
+   Produção: um provedor de azulejos com base OpenStreetMap (MapTiler, Stadia Maps ou outro) com chave
+   presa ao domínio. Os planos gratuitos têm limite e alguns são só para uso não comercial; conferir os termos
+   antes.
+   Mais adiante: a NUVMI servir os próprios azulejos (Protomaps com protomaps-leaflet , ou um servidor de
+   azulejos próprio). Mesmo componente, só muda a URL.
+   O crédito do OpenStreetMap fica sempre visível (o VMS antigo já faz isso).
+   Se os azulejos não carregarem, mostrar o mapa desenhado de hoje (como no 9.1).
+
+
+7. Como saber que ficou pronto
+ 1. /mapa usa Leaflet com os pinos nuvmi-marker--<estado> e grupos nuvmi-cluster , iguais aos do VMS antigo.
+ 2. Ao abrir, o mapa enquadra as câmeras de exemplo, sem passar do zoom 16.
+ 3. Mexer no mapa e parar: depois de 400 ms, “N pontos carregados” muda para as câmeras da área.
+ 4. Câmeras no mesmo lugar abrem em leque no zoom máximo.
+ 5. Clicar num cartão de estado filtra o mapa, e o grupo pega a cor do estado.
+ 6. Clicar num pino põe a câmera na URL, aproxima o mapa e abre o painel. Abrir esse link numa aba nova faz o
+    mesmo.
+ 7. Abrir e fechar o menu lateral não deixa pedaço cinza no mapa.
+ 8. O aviso de câmeras sem localização não cobre o zoom, e “Corrigir” abre a lista filtrada.
+ 9. Trocar VITE_MAP_TILE_URL muda o mapa base sem mexer no código.
+10. O mesmo componente, em tamanho pequeno, funciona nas outras telas do 9.1 (cadastro, clone, mapa de
+    calor).
+

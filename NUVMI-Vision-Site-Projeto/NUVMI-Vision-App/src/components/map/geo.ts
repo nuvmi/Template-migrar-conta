@@ -1,11 +1,11 @@
 // Conversões puras para os mapas (sem MapLibre: pode ser usada em qualquer tela e nos testes).
-import type { Camera, CameraPoint, Company } from '../../api/types';
+import type { Camera, CameraPoint, Company, MapCamera, MapCameraStatus } from '../../api/types';
 import type { CameraGeo, LatLng } from './types';
 
 /** Câmera → pino. Câmera sem posição válida fica de fora (devolve null). Nunca leva placa, nome de pessoa ou evento. */
 export function toCameraGeo(c: Camera, points: CameraPoint[] = [], companies: Array<Pick<Company, 'id' | 'name'>> = []): CameraGeo | null {
   if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng) || (c.lat === 0 && c.lng === 0) || Math.abs(c.lat) > 90 || Math.abs(c.lng) > 180) return null;
-  const estado: CameraGeo['estado'] = c.status === 'online' ? 'online' : c.status === 'error' ? 'falha' : 'offline';
+  const estado: CameraGeo['estado'] = c.status === 'online' ? 'online' : c.status === 'error' ? 'falha' : c.status === 'draft' ? 'provisionando' : 'offline';
   return {
     id: c.id, nome: c.name, estado, lat: c.lat, lng: c.lng, direcaoGraus: c.address?.heading ?? null, campoVisaoGraus: 60,
     pontoNome: (c.pointId && points.find(p => p.id === c.pointId)?.name) || c.point || undefined,
@@ -31,4 +31,16 @@ export function boundsOf(list: LatLng[], pad = 0.15): [[number, number], [number
   for (const p of list) { minLat = Math.min(minLat, p.lat); maxLat = Math.max(maxLat, p.lat); minLng = Math.min(minLng, p.lng); maxLng = Math.max(maxLng, p.lng); }
   const dLat = Math.max(maxLat - minLat, 0.002) * pad, dLng = Math.max(maxLng - minLng, 0.002) * pad;
   return [[minLng - dLng, minLat - dLat], [maxLng + dLng, maxLat + dLat]];
+}
+
+/** Estado do mapa (nomes do VMS antigo) → estado da NUVMI, e o contrário. */
+export const statusToEstado: Record<MapCameraStatus, CameraGeo['estado']> = { online: 'online', offline: 'offline', degraded: 'falha', provisioning: 'provisionando', disabled: 'desabilitada' };
+export const estadoToStatus: Record<CameraGeo['estado'], MapCameraStatus> = { online: 'online', offline: 'offline', falha: 'degraded', provisionando: 'provisioning', desabilitada: 'disabled' };
+
+/** Câmera vinda de /map/cameras → pino. */
+export function mapCameraToGeo(c: MapCamera, companyName?: string): CameraGeo {
+  return {
+    id: c.id, nome: c.name, estado: statusToEstado[c.status] ?? 'offline', lat: c.latitude, lng: c.longitude, direcaoGraus: c.direcaoGraus ?? null,
+    campoVisaoGraus: 60, pontoNome: c.pontoNome ?? c.site ?? undefined, empresaNome: companyName, previaUrl: c.thumbnailPath
+  };
 }

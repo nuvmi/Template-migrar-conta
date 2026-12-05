@@ -1,69 +1,48 @@
-// Configuração do mapa real (Passo 9.1). Tudo vem de variáveis de ambiente do build:
-//   VITE_MAP_STYLE_LIGHT  URL do estilo claro (obrigatória para ligar o mapa real)
-//   VITE_MAP_STYLE_DARK   URL do estilo escuro (opcional; sem ela, usa o claro)
-//   VITE_MAP_KEY          chave do provedor; entra no lugar de "{key}" na URL do estilo
-//   VITE_MAP_ATTRIBUTION  nome do provedor no crédito (opcional; sem ele, vem do endereço do estilo)
-// Sem estilo, ou com "{key}" na URL e sem chave, fica o mapa simplificado (desenhado no navegador).
+// Configuração dos mapas (Passo 9.2: Leaflet, como no VMS antigo). O mapa base vem de variáveis do build:
+//   VITE_MAP_TILE_URL       endereço dos azulejos XYZ, ex.: https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png (só para teste)
+//   VITE_MAP_TILE_URL_DARK  azulejos do tema escuro (opcional; sem ela, usa o claro)
+//   VITE_MAP_KEY            chave do provedor; entra no lugar de "{key}" no endereço (opcional)
+//   VITE_MAP_ATTRIBUTION    crédito do mapa (padrão: © colaboradores do OpenStreetMap)
+// Sem endereço, ou com "{key}" e sem chave, ou se os azulejos não carregarem, fica o "Mapa simplificado",
+// desenhado no navegador (nenhum pedido a provedor de mapa).
 
-export interface MapConfig {
-  /** URL do estilo já com a chave (ou o próprio estilo, quando veio em data:). */
-  style: string | Record<string, unknown>;
-  /** Identifica o estilo (troca de tema remonta o mapa). */
-  styleKey: string;
+/** Mesma configuração do VMS antigo (zoom do Leaflet: azulejos de 256 px). */
+export const MAP_CONFIG = {
+  defaultCenter: { latitude: -14.235004, longitude: -51.92528 }, // centro do Brasil
+  defaultZoom: 4,
+  singleCameraZoom: 15,
+  selectedCameraZoom: 16,
+  fitBoundsMaxZoom: 16,
+  boundsDebounceMs: 400,
+  pollingSeconds: 15
+} as const;
+
+export type MapSettings = typeof MAP_CONFIG;
+
+export const MIN_ZOOM = 3;
+export const MAX_ZOOM = 19;
+
+export interface TileConfig {
+  url: string;
+  /** Identifica o mapa base (troca de tema ou de endereço remonta a camada). */
   key: string;
-  /** Nome do provedor para o crédito. */
-  provider: string;
+  attribution: string;
 }
 
 const env = import.meta.env as Record<string, string | undefined>;
+export const OSM_CREDIT = '© colaboradores do OpenStreetMap';
 
-function providerName(url: string) {
-  const custom = (env.VITE_MAP_ATTRIBUTION || '').trim();
-  if (custom) return custom;
-  if (url.startsWith('data:')) return 'estilo local';
-  try {
-    const host = new URL(url, window.location.href).hostname;
-    if (/maptiler/i.test(host)) return 'MapTiler';
-    if (/stadiamaps/i.test(host)) return 'Stadia Maps';
-    if (/protomaps/i.test(host)) return 'Protomaps';
-    if (host === window.location.hostname) return 'NUVMI';
-    return host;
-  } catch { return 'provedor do mapa'; }
-}
-
-/** Estilo em data:application/json vira objeto (não depende de fetch em data:). */
-function parseStyle(url: string): string | Record<string, unknown> {
-  const m = /^data:application\/json(;charset=[^,;]+)?(;base64)?,(.*)$/is.exec(url);
-  if (!m) return url;
-  try {
-    const text = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
-    return JSON.parse(text) as Record<string, unknown>;
-  } catch { return url; }
-}
-
-export function mapConfig(theme: 'light' | 'dark'): MapConfig | null {
-  const light = (env.VITE_MAP_STYLE_LIGHT || '').trim();
-  const dark = (env.VITE_MAP_STYLE_DARK || '').trim();
+export function tileConfig(theme: 'light' | 'dark'): TileConfig | null {
+  const light = (env.VITE_MAP_TILE_URL || '').trim();
+  const dark = (env.VITE_MAP_TILE_URL_DARK || '').trim();
   const key = (env.VITE_MAP_KEY || '').trim();
   const raw = theme === 'dark' && dark ? dark : light;
   if (!raw) return null;
   if (raw.includes('{key}') && !key) return null;
   const url = raw.split('{key}').join(encodeURIComponent(key));
-  return { style: parseStyle(url), styleKey: `${theme}|${raw}`, key, provider: providerName(raw) };
+  const custom = (env.VITE_MAP_ATTRIBUTION || '').trim();
+  return { url, key: `${theme}|${raw}`, attribution: custom || OSM_CREDIT };
 }
 
-let webgl: boolean | null = null;
-/** O navegador desenha WebGL? (testado uma vez; o contexto de teste é liberado em seguida). */
-export function webglOk() {
-  if (webgl !== null) return webgl;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null;
-    webgl = !!gl;
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch { webgl = false; }
-  return webgl;
-}
-
-/** Tempo máximo para o estilo abrir antes de voltar ao mapa simplificado. */
-export const STYLE_TIMEOUT_MS = 8000;
+/** Sem nenhum azulejo carregado nesse tempo, volta ao mapa simplificado. */
+export const TILE_TIMEOUT_MS = 8000;

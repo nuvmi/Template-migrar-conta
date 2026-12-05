@@ -34,7 +34,8 @@ export function CamerasPage() {
     <ToggleButton label="Lista" icon="menu" selected={view === 'table'} onClick={() => setQuery({ view: 'table' })} />
     <ToggleButton label="Grade" icon="grid" selected={view === 'cards'} onClick={() => setQuery({ view: 'cards' })} />
   </>;
-  const activeFilters = [unit, status].filter(Boolean).length;
+  const missing = useQueryParam('location') === 'missing';
+  const activeFilters = [unit, status, missing ? 'location' : ''].filter(Boolean).length;
   const toolbar = mobile ? (
     <div className="op-toolbar op-inventory-toolbar">
       <SearchQuery placeholder="Buscar câmera, local ou endereço" />
@@ -89,7 +90,12 @@ export function CamerasPage() {
           <div className="op-disclosure-body"><CameraStats cameras={cameras} /></div>
         </details>
       ) : <CameraStats cameras={cameras} />}
-      <Card title={mobile ? 'Inventário' : 'Inventário de câmeras'} action={count} className={mobile ? 'op-inventory-card' : undefined}>{toolbar}{results}</Card>
+      <Card title={mobile ? 'Inventário' : 'Inventário de câmeras'} action={count} className={mobile ? 'op-inventory-card' : undefined}>{toolbar}{missing && (
+        <div className="op-missing-filter" role="status">
+          <Icon name="map" size={15} /><span>Mostrando só as câmeras <strong>sem localização</strong> no mapa.</span>
+          <Button variant="ghost" className="btn-sm" onClick={() => setQuery({ location: null })}>Mostrar todas</Button>
+        </div>
+      )}{results}</Card>
     </div>
   );
 }

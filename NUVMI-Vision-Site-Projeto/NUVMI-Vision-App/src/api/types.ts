@@ -1850,3 +1850,30 @@ export type RealtimeMessage =
   | { type: 'event.updated'; event: VmsEvent }
   | { type: 'camera.status'; cameraId: string; status: CameraStatus }
   | { type: 'invalidate'; collection: CollectionName };
+
+/* ---------- Mapa (Passo 9.2) ---------- */
+
+/** Estados no mapa (os mesmos do VMS antigo): com erro = degraded; rascunho = provisioning. */
+export type MapCameraStatus = 'online' | 'offline' | 'degraded' | 'provisioning' | 'disabled';
+
+/** Área visível do mapa (graus). */
+export interface MapBounds { north: number; south: number; east: number; west: number }
+
+/** Câmera no mapa: GET /map/cameras?north&south&east&west (só as que a pessoa pode ver, só as da área). */
+export interface MapCamera {
+  id: string;
+  name: string;
+  site?: string;
+  address?: string;
+  latitude: number;
+  longitude: number;
+  status: MapCameraStatus;
+  lastHeartbeatAt?: string | null;
+  record: boolean;
+  retentionDays?: number;
+  thumbnailPath?: string;
+  /** Passo 9: ponto de câmeras e direção. */
+  pontoId?: string | null;
+  pontoNome?: string | null;
+  direcaoGraus?: number | null;
+}

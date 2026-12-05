@@ -52,7 +52,7 @@ export function PinPicker({ value, heading, fov = 60, onChange, onHeadingChange,
     const engine = engineRef.current;
     if (!engine || !has || dragging) return;
     const p = engine.project(value!);
-    if (p.x < 30 || p.y < 30 || p.x > engine.width - 30 || p.y > engine.height - 30) engine.easeTo(value!, Math.max(engine.zoom, 16));
+    if (p.x < 30 || p.y < 30 || p.x > engine.width - 30 || p.y > engine.height - 30) engine.easeTo(value!, Math.max(engine.zoom, 17));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value?.lat, value?.lng]);
 
@@ -130,7 +130,7 @@ export function PinPicker({ value, heading, fov = 60, onChange, onHeadingChange,
   const hdg = heading != null && Number.isFinite(heading) ? normalizeHeading(heading) : null;
 
   return (
-    <MapSurface label={label} height={height} fit={fit} fitKey={fitKey} fitMaxZoom={17} engineRef={engineRef} onBackgroundClick={place}
+    <MapSurface label={label} height={height} fit={fit} fitKey={fitKey} fitMaxZoom={18} engineRef={engineRef} onBackgroundClick={place}
       className={cx('nm-picker', disabled && 'is-disabled', dragging && 'is-dragging')}
       hint={!has && !disabled ? <><Icon name="target" size={15} />Toque no mapa para marcar a posição.</> : undefined}
       render={({ engine }) => {

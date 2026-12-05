@@ -2,7 +2,7 @@
 // As alterações ficam salvas no localStorage deste navegador.
 import { ApiError, type NuvmiApi } from './client';
 import { DEMO_DATE, DEMO_NOW, seedCollections, seedProfile, seedSettings } from './seed';
-import type { AccessRequest, AlertPrefs, AuditChange, AuditEntry, AuditObjectKind, Camera, CameraHealth, CameraProblem, CameraSecrets, Clip, CollectionName, Collections, HealthNotice, ItemOf, Maintenance, Profile, RealtimeMessage, SecurityAlert, SecurityAlertKind, Session, Settings, ShareLink, Ticket, Timelapse, User, VideoServerInfo, VmsEvent } from './types';
+import type { MapCamera, AccessRequest, AlertPrefs, AuditChange, AuditEntry, AuditObjectKind, Camera, CameraHealth, CameraProblem, CameraSecrets, Clip, CollectionName, Collections, HealthNotice, ItemOf, Maintenance, Profile, RealtimeMessage, SecurityAlert, SecurityAlertKind, Session, Settings, ShareLink, Ticket, Timelapse, User, VideoServerInfo, VmsEvent } from './types';
 import type { ClipRequest, WatchInput } from './client';
 import type { ConvoyQuery, ConvoyResult, FrequentQuery, FrequentRow, HeatmapResult, MovementResult, PlateCorrection, RegisteredVehicle, ReportFilter, ReportSchedule, ReportScale, SamePointsQuery, SamePointsResult, SearchReason } from './types';
 import type { CloneSighting, PlateClone, PlateRead, Severity, WatchEntry, WatchHit, WatchMatch } from './types';
@@ -2172,6 +2172,28 @@ export function createMockApi(): NuvmiApi {
         listeners.forEach(fn => fn({ type: 'event.created', event: clone(ev) }));
         if (rule) { const cam = state.collections.cameras.find(c => c.id === cameraId); fireHooks('regra.disparada', { companyId, cameraIds: [cameraId], data: { camera: cameraData(cam), regra: { id: rule.id, nome: rule.name, prioridade: severity }, ocorrenciaId: ev.id, imagem: imageLink(now) } }); }
         return clone(ev);
+      }
+    },
+    map: {
+      async cameras(bounds) {
+        need('map.view', 'Você não tem permissão para ver o mapa.');
+        const mine = myCameraIds();
+        const nowIso = demoNow();
+        const inside = (lat: number, lng: number) => lat <= bounds.north && lat >= bounds.south
+          && (bounds.west <= bounds.east ? lng >= bounds.west && lng <= bounds.east : lng >= bounds.west || lng <= bounds.east);
+        const valid = (c: Camera) => Number.isFinite(c.lat) && Number.isFinite(c.lng) && !(c.lat === 0 && c.lng === 0);
+        return state.collections.cameras
+          .filter(c => mine.has(c.id) && c.status !== 'draft' && valid(c) && inside(c.lat, c.lng))
+          .map((c): MapCamera => {
+            const point = c.pointId ? state.collections.points.find(p => p.id === c.pointId) : undefined;
+            return {
+              id: c.id, name: c.name, site: c.unit, address: addressLine(point?.address ?? c.address) || undefined,
+              latitude: c.lat, longitude: c.lng,
+              status: c.status === 'online' ? 'online' : c.status === 'error' ? 'degraded' : 'offline',
+              lastHeartbeatAt: readingFor(c, nowIso).lastSeenAt, record: !!c.recording, retentionDays: c.retention,
+              thumbnailPath: `scene:${c.scene}`, pontoId: c.pointId ?? null, pontoNome: point?.name ?? null, direcaoGraus: c.address?.heading ?? null
+            };
+          });
       }
     },
     organization: {

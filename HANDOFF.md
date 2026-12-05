@@ -40,13 +40,13 @@ cd NUVMI-Vision-Site-Projeto/NUVMI-Vision-App
 npm install
 cp .env.example .env          # opcional: sem .env roda com dados de exemplo
 npm run dev                   # http://127.0.0.1:5180
-npm test                      # testes (Vitest) — 305 passando
+npm test                      # testes (Vitest) — 310 passando
 npm run typecheck             # TypeScript estrito
 npm run build                 # gera dist/
 npm run preview               # serve dist/ em http://127.0.0.1:5181
 ```
 
-Verificação completa usada a cada passo (abre todas as 144 rotas e confere erros):
+Verificação completa usada a cada passo (abre todas as 147 rotas e confere erros):
 
 ```bash
 npm run build
@@ -85,10 +85,10 @@ Todas do app React. O modelo está em `NUVMI-Vision-App/.env.example`. **Atenç�
 | `VITE_API_URL` | Endereço da API NUVMI (só com `http`) | Não |
 | `VITE_REALTIME_URL` | WebSocket de eventos e status das câmeras (opcional) | Não |
 | `VITE_N8N_BASE_URL` | Base dos webhooks do n8n usada pela predefinição "n8n" | Não |
-| `VITE_MAP_STYLE_LIGHT` | URL do estilo de mapa MapLibre (sem ela, aparece o "Mapa simplificado") | Não |
-| `VITE_MAP_STYLE_DARK` | Estilo escuro (opcional) | Não |
-| `VITE_MAP_KEY` | Chave do provedor de mapas (MapTiler, Stadia…) | Sim, mas fica visível no navegador: use uma chave **restrita ao domínio** |
-| `VITE_MAP_ATTRIBUTION` | Nome do provedor no crédito do mapa (opcional) | Não |
+| `VITE_MAP_TILE_URL` | Endereço dos azulejos do mapa, com `{z}/{x}/{y}` (sem ela, aparece o "Mapa simplificado"). O OpenStreetMap público serve só para teste | Não |
+| `VITE_MAP_TILE_URL_DARK` | Azulejos do tema escuro (opcional) | Não |
+| `VITE_MAP_ATTRIBUTION` | Crédito do mapa (opcional; padrão: colaboradores do OpenStreetMap) | Não |
+| `VITE_MAP_KEY` | Chave do provedor, se o endereço tiver `{key}` (opcional) | Sim, mas fica visível no navegador: use uma chave **restrita ao domínio** |
 
 Segredos que ficam **só no servidor** (ainda não existem, a API real não está pronta): segredos de assinatura dos webhooks, tokens das centrais de alarme (Sigma, Moni…), chaves de API dos clientes e senhas das câmeras. O app foi feito para nunca guardá-los: são só de escrita e não voltam da API.
 
@@ -101,14 +101,14 @@ Segredos que ficam **só no servidor** (ainda não existem, a API real não est�
 - **App**: as telas só falam com `src/api/client.ts` pelos hooks. Para ligar ao servidor real, mude apenas `src/api/http.ts`. Não edite `src/components/icon-paths.ts`.
 - **Hierarquia**: NUVMI → Parceiro (revenda e/ou integrador) → Empresa → Unidades → câmeras e usuários. Ninguém libera o que não tem.
 - **Passo 9**: o lugar físico vira "Ponto" (endereço, posição, região, etiquetas). A câmera herda do ponto e pode ter ajuste fino. Há um único seletor "Onde" em todas as telas. Webhooks: segredo mostrado uma vez só, pausa depois de 20 falhas, novas tentativas em 1, 5, 30 e 120 min. A predefinição n8n usa um caminho por evento e envia JSON, sem HTML.
-- **Passo 9.1**: mapa com MapLibre, carregado só quando a tela usa mapa. Sem chave ou estilo, aparece o "Mapa simplificado" desenhado no navegador.
+- **Passo 9.2** (substitui o motor do 9.1): mapa com Leaflet + react-leaflet + markercluster, igual ao do VMS antigo (classes `nuvmi-marker` e `nuvmi-cluster`, `GET /map/cameras` pela área visível, `?camera=`). Carregado só quando a tela usa mapa. Sem `VITE_MAP_TILE_URL`, ou se os azulejos falharem, aparece o "Mapa simplificado" desenhado no navegador. O MapLibre saiu do projeto.
 - As demais decisões, passo a passo, estão em `CONTEXTO-NUVMI-VISION.md`, seção "Como o app React funciona".
 
 ## 6. Estado atual
 
-- App React com os **Passos 1 a 9 e 9.1 prontos**: cadastro de câmera, gravações e cortes, avisos e alarmes, supervisão e auditoria, saúde da operação, listas de alerta, relatórios de placas, busca avançada e IA, organização das câmeras, integrações e mapa real.
-- Última verificação (05/12, Passo 8): TypeScript sem erros, 305 testes passando, build ok, 144 rotas abertas sem erro no computador e no celular.
-- Versão publicada como artifact do Claude: https://claude.ai/artifact/X3VuSCWDUC19MLk6yYBXLZ (versão `1796437755-d364`, Passo 8). O artifact e o canvas (https://claude.ai/artifact/PmgRavbfFuySyJtExRtcZi) continuam nesta conta; para atualizar, publique de novo a partir de `NUVMI-Vision-App/dist/`.
+- App React com os **Passos 1 a 9, 9.1 e 9.2 prontos**: cadastro de câmera, gravações e cortes, avisos e alarmes, supervisão e auditoria, saúde da operação, listas de alerta, relatórios de placas, busca avançada e IA, organização das câmeras, integrações e mapa real.
+- Última verificação (05/12, Passo 9.2): TypeScript sem erros, 310 testes passando, build ok, 147 rotas abertas sem erro no computador e no celular.
+- Versão publicada como artifact do Claude: https://claude.ai/artifact/X3VuSCWDUC19MLk6yYBXLZ (versão `1796440193-b933`, Passo 9.2). O artifact e o canvas (https://claude.ai/artifact/PmgRavbfFuySyJtExRtcZi) continuam nesta conta; para atualizar, publique de novo a partir de `NUVMI-Vision-App/dist/`.
 
 ## 7. Pendências
 
@@ -122,7 +122,8 @@ Segredos que ficam **só no servidor** (ainda não existem, a API real não est�
    - as fotos do cadastro aparecem como figuras na busca de rosto (pegar as fotos reais pediria `faces.manage`).
 2. **Passo 10 (ajuda e conforto):** não começou.
 3. **n8n:** os modelos de Facial, Placa e Alarme do n8n atual enviam tudo para `/webhook/face-alerta`, em HTML, e o de Placa não tem campo de placa. Ajustar no n8n para um caminho por evento e corpo em JSON, como a nova predefinição.
-4. **Mapa real:** escolher o provedor, conferir os termos do plano gratuito (limite mensal, uso comercial) e preencher `VITE_MAP_STYLE_LIGHT` e `VITE_MAP_KEY`. Outra opção é Protomaps no próprio servidor, sem limite.
+4. **Mapa real:** escolher o provedor de azulejos (MapTiler, Stadia ou azulejos no servidor da NUVMI), conferir os termos (limite mensal, uso comercial) e preencher `VITE_MAP_TILE_URL` (e `VITE_MAP_KEY`, se precisar). O servidor público do OpenStreetMap não pode ser usado em produção.
+   - Lacunas do Passo 9.2: pinos de eventos no mapa ainda não; o mapa de calor é desenhado no próprio app (sem `leaflet.heat`); desenhar área no mapa (`leaflet-draw`) ainda não; a demo não tem câmeras provisionando ou desabilitadas (os cartões aparecem só quando houver); no artifact do Claude os azulejos externos são bloqueados, então lá aparece sempre o "Mapa simplificado".
 5. **API real:** quando chegar a documentação, ajustar `src/api/http.ts` e trocar `VITE_DATA_SOURCE` para `http`.
 6. **Lacunas conhecidas no app:**
    - A tela de Saúde ainda usa só o filtro de unidade, sem o seletor "Onde".

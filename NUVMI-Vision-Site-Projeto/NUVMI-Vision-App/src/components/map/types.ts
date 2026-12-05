@@ -8,7 +8,8 @@ export interface LatLng { lat: number; lng: number }
 export interface CameraGeo {
   id: string;
   nome: string;
-  estado: 'online' | 'offline' | 'falha';
+  /** Estado no mapa: falha = com erro (degraded); provisionando = sendo instalada; desabilitada = desligada. */
+  estado: 'online' | 'offline' | 'falha' | 'provisionando' | 'desabilitada';
   lat: number;
   lng: number;
   direcaoGraus?: number | null;
@@ -25,8 +26,15 @@ export interface CameraMapProps {
   height?: number | string;
   /** Sem controles extras; crédito do mapa compacto (botão "i"), mas sempre presente. */
   compact?: boolean;
-  /** Juntar câmeras próximas em grupos que se abrem com zoom. */
+  /** Juntar câmeras próximas em grupos (markercluster) que se abrem com zoom e, no zoom máximo, em leque. */
   cluster?: boolean;
+  /** Área visível depois que o mapa para de mexer (400 ms), para pedir só as câmeras dessa área. */
+  onBoundsChange?: (bounds: import('../../api/types').MapBounds) => void;
+  /** Enquadrar todas de novo ("Ver todas"). */
+  refitNonce?: number;
+  /** Câmeras para enquadrar (padrão: as do mapa). Útil quando os pinos vêm só da área visível. */
+  fitTo?: LatLng[];
+  layoutVersion?: unknown;
   showCones?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;

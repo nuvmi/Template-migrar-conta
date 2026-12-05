@@ -81,8 +81,11 @@ export function useCameraMatches({ includeDrafts = false }: { includeDrafts?: bo
   const { data: cameras, isLoading, isHidden } = useVisibleCameras({ includeDrafts });
   const [params] = useSearchParams();
   const q = params.get('q') || '', status = params.get('status'), unit = params.get('unit');
+  // ?location=missing: só as câmeras sem posição no mapa (link "Corrigir" do /mapa).
+  const missing = params.get('location') === 'missing';
   const matches = filterRows(cameras, q, ['name', 'unit', 'location', 'ip', 'model'])
-    .filter(camera => (!status || camera.status === status) && (!unit || camera.unit === unit));
+    .filter(camera => (!status || camera.status === status) && (!unit || camera.unit === unit)
+      && (!missing || !hasLocation(camera) || (Number(camera.lat) === 0 && Number(camera.lng) === 0)));
   return { cameras, matches, isLoading, isHidden };
 }
 

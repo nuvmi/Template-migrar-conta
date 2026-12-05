@@ -34,16 +34,14 @@ export function HeatMap({ points, mode = 'circles', height = 380, onSelect }: He
   const valid = useMemo(() => points.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng)), [points]);
   const max = Math.max(1, ...valid.map(p => p.weight));
   const fitKey = valid.map(p => `${p.id ?? ''}@${p.lat},${p.lng}`).join('|');
-  const heat = useMemo(() => (mode === 'blur' ? valid.map(p => ({ lat: p.lat, lng: p.lng, w: Math.max(0, p.weight) / max })) : null), [mode, valid, max]);
   const total = valid.reduce((s, p) => s + p.weight, 0);
   return (
-    <MapSurface label={`Mapa de calor: ${valid.length} câmeras, ${total.toLocaleString('pt-BR')} passagens`} height={height} fit={valid} fitKey={fitKey} fitMaxZoom={18}
-      heat={heat} className="nm-heat"
+    <MapSurface label={`Mapa de calor: ${valid.length} câmeras, ${total.toLocaleString('pt-BR')} passagens`} height={height} fit={valid} fitKey={fitKey} fitMaxZoom={17} className="nm-heat"
       render={({ engine }) => {
         const narrow = engine.width < 560;
         const sizeOf = (w: number) => (mode === 'blur' ? 14 : Math.round((narrow ? 22 : 26) + (narrow ? 26 : 38) * Math.sqrt(Math.max(0, w) / max)));
         const placed = relax(spread(valid.map((p, i) => ({ item: { ...p, id: p.id ?? String(i) }, p: engine.project(p) })), 10), x => sizeOf(x.weight) / 2 + 4);
-        const blurSketch = mode === 'blur' && engine.mode === 'sketch';
+        const blurSketch = mode === 'blur';
         return <>
           {blurSketch && (
             <svg className="nm-svg nm-heat-blur" width={engine.width} height={engine.height} aria-hidden="true">
