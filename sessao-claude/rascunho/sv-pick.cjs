@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();
+p.on('console',m=>console.log('console',m.type(),m.text()));
+await p.goto('http://localhost:5301/#/auditoria');await p.waitForTimeout(1500);
+await p.fill('.sv-search input','ana');await p.waitForTimeout(600);
+console.log(await p.locator('.sv-suggest li').allInnerTexts());
+await p.locator('.sv-suggest li').first().click();await p.waitForTimeout(100);console.log(p.url());await p.waitForTimeout(600);
+console.log(p.url(), await p.locator('.sv-chip').allInnerTexts());
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/shots/sv-d-chip.png'});
+await b.close();})();

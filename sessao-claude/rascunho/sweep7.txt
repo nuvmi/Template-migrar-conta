@@ -1,0 +1,191 @@
+/alertas/evt-020
+/alertas/evt-021
+/alertas/evt-022
+/alertas/evt-024
+/armazenamento
+/cameras/cam-05
+/cameras/cam-09
+/cameras/cam-12
+/listas-alerta
+/listas-alerta/clones/pc-01
+/listas-alerta/clones/pc-02
+/listas-alerta/novo
+/listas-alerta/wl-01
+/listas-alerta/wl-01/editar
+/listas-alerta/wl-05
+/listas-alerta/wl-06
+/listas-alerta/wl-07
+/listas-alerta?aba=caracteristicas
+/listas-alerta?aba=clones
+/listas-alerta?aba=comportamento
+/listas-alerta?aba=pessoas
+/ocr-lpr?de=2026-12-01T17:00:00.000Z&ate=2026-12-01T18:00:00.000Z&cameras=cam-01,cam-05
+/relatorios
+/relatorios/andaram-juntos
+/relatorios/frequentes
+/relatorios/leituras-para-corrigir
+/relatorios/mapa-de-calor
+/relatorios/mesmos-pontos
+/relatorios/movimento
+/saude
+/saude/relatorio
+/saude?chamado=tk-318
+/saude?filtro=no_signal
+/servidor
+/servidores
+/servidores/srv-go-01
+/servidores/srv-go-01?aba=cameras
+/servidores/srv-go-01?aba=disco
+/servidores/srv-sp-01
+mobile /404 {"h1":1,"scrollX":false,"title":"Página não encontrada · NUVMI Vision"}
+mobile /acesso-negado {"h1":1,"scrollX":false,"title":"Acesso negado · NUVMI Vision"}
+mobile /alertas {"h1":1,"scrollX":false,"title":"Alertas · NUVMI Vision"}
+mobile /alertas/evt-001 {"h1":1,"scrollX":false,"title":"Alerta · NUVMI Vision"}
+mobile /ao-vivo {"h1":1,"scrollX":false,"title":"Ao vivo · NUVMI Vision"}
+mobile /armazenamento {"h1":1,"scrollX":false,"title":"Armazenamento · NUVMI Vision"}
+mobile /cameras {"h1":1,"scrollX":false,"title":"Câmeras · NUVMI Vision"}
+mobile /cameras/cam-01 {"h1":1,"scrollX":false,"title":"Detalhes da câmera · NUVMI Vision"}
+mobile /cameras/cam-01/editar {"h1":1,"scrollX":false,"title":"Editar câmera · NUVMI Vision"}
+mobile /cameras/nova {"h1":1,"scrollX":false,"title":"Nova câmera · NUVMI Vision"}
+mobile /cobranca {"h1":1,"scrollX":false,"title":"Cobrança · NUVMI Vision"}
+mobile /design-system {"h1":1,"scrollX":false,"title":"Sistema de design · NUVMI Vision"}
+mobile /email-seguranca {"h1":1,"scrollX":false,"title":"E-mail e segurança · NUVMI Vision"}
+mobile /empresas {"h1":1,"scrollX":false,"title":"Empresas · NUVMI Vision"}
+mobile /empresas/emp-01 {"h1":1,"scrollX":false,"title":"Empresa · NUVMI Vision"}
+mobile /empresas/emp-01/editar {"h1":1,"scrollX":false,"title":"Editar empresa · NUVMI Vision"}
+mobile /empresas/nova {"h1":1,"scrollX":false,"title":"Nova empresa · NUVMI Vision"}
+mobile /facial {"h1":1,"scrollX":false,"title":"Reconhecimento facial · NUVMI Vision"}
+mobile /facial/evt-003 {"h1":1,"scrollX":false,"title":"Evento facial · NUVMI Vision"}
+mobile /facial/pessoas {"h1":1,"scrollX":false,"title":"Pessoas de referência · NUVMI Vision"}
+mobile /gravacoes {"h1":1,"scrollX":false,"title":"Gravações · NUVMI Vision"}
+mobile /grupos {"h1":1,"scrollX":false,"title":"Grupos · NUVMI Vision"}
+mobile /grupos/grp-01 {"h1":1,"scrollX":false,"title":"Grupo · NUVMI Vision"}
+mobile /grupos/grp-01/editar {"h1":1,"scrollX":false,"title":"Editar grupo · NUVMI Vision"}
+mobile /grupos/nao-existe {"h1":1,"scrollX":false,"title":"Grupo · NUVMI Vision"}
+mobile /grupos/novo {"h1":1,"scrollX":false,"title":"Novo grupo · NUVMI Vision"}
+mobile /ia-telefonica {"h1":1,"scrollX":false,"title":"IA telefônica · NUVMI Vision"}
+mobile /ia-telefonica/chamadas/call-01 {"h1":1,"scrollX":false,"title":"Detalhes da chamada · NUVMI Vision"}
+mobile /ia-telefonica/configuracao {"h1":1,"scrollX":false,"title":"Configuração da assistente · NUVMI Vision"}
+mobile /indisponivel {"h1":1,"scrollX":false,"title":"Serviço indisponível · NUVMI Vision"}
+mobile /inicio {"h1":1,"scrollX":false,"title":"Visão geral · NUVMI Vision"}
+mobile /integradores {"h1":1,"scrollX":false,"title":"Parceiros · NUVMI Vision"}
+mobile /login {"h1":1,"scrollX":false,"title":"Entrar · NUVMI Vision"}
+mobile /machine-learning {"h1":1,"scrollX":false,"title":"Machine learning · NUVMI Vision"}
+mobile /machine-learning/mod-01 {"h1":1,"scrollX":false,"title":"Modelo · NUVMI Vision"}
+mobile /mais {"h1":1,"scrollX":false,"title":"Mais · NUVMI Vision"}
+mobile /mapa {"h1":1,"scrollX":false,"title":"Mapa · NUVMI Vision"}
+mobile /mapa-de-telas {"h1":1,"scrollX":false,"title":"Mapa de telas · NUVMI Vision"}
+mobile /mosaicos {"h1":1,"scrollX":false,"title":"Mosaicos · NUVMI Vision"}
+mobile /mosaicos/mos-01 {"h1":1,"scrollX":false,"title":"Detalhes do mosaico · NUVMI Vision"}
+mobile /mosaicos/mos-01/editar {"h1":1,"scrollX":false,"title":"Editar mosaico · NUVMI Vision"}
+mobile /mosaicos/novo {"h1":1,"scrollX":false,"title":"Novo mosaico · NUVMI Vision"}
+mobile /objetos {"h1":1,"scrollX":false,"title":"Detecção de objetos · NUVMI Vision"}
+mobile /objetos/evt-006 {"h1":1,"scrollX":false,"title":"Detecção de objeto · NUVMI Vision"}
+mobile /ocr-lpr {"h1":1,"scrollX":false,"title":"OCR / LPR · NUVMI Vision"}
+mobile /ocr-lpr/evt-002 {"h1":1,"scrollX":false,"title":"Leitura OCR / LPR · NUVMI Vision"}
+mobile /oportunidades {"h1":1,"scrollX":false,"title":"Oportunidades · NUVMI Vision"}
+mobile /oportunidades/nova {"h1":1,"scrollX":false,"title":"Nova oportunidade · NUVMI Vision"}
+mobile /painel {"h1":1,"scrollX":false,"title":"Painel · NUVMI Vision"}
+mobile /parceiros {"h1":1,"scrollX":false,"title":"Parceiros · NUVMI Vision"}
+mobile /parceiros/nao-existe {"h1":1,"scrollX":false,"title":"Parceiro · NUVMI Vision"}
+mobile /parceiros/novo {"h1":1,"scrollX":false,"title":"Novo parceiro · NUVMI Vision"}
+mobile /parceiros/rev-01 {"h1":1,"scrollX":false,"title":"Parceiro · NUVMI Vision"}
+mobile /parceiros/rev-01/editar {"h1":1,"scrollX":false,"title":"Editar parceiro · NUVMI Vision"}
+mobile /perfil {"h1":1,"scrollX":false,"title":"Meu perfil · NUVMI Vision"}
+mobile /perimetros {"h1":1,"scrollX":false,"title":"Perímetros · NUVMI Vision"}
+mobile /perimetros/novo {"h1":1,"scrollX":false,"title":"Novo perímetro · NUVMI Vision"}
+mobile /perimetros/per-01 {"h1":1,"scrollX":false,"title":"Perímetro · NUVMI Vision"}
+mobile /perimetros/per-01/editar {"h1":1,"scrollX":false,"title":"Editar perímetro · NUVMI Vision"}
+mobile /planos {"h1":1,"scrollX":false,"title":"Planos · NUVMI Vision"}
+mobile /planos/novo {"h1":1,"scrollX":false,"title":"Novo plano · NUVMI Vision"}
+mobile /planos/pl-01/editar {"h1":1,"scrollX":false,"title":"Editar plano · NUVMI Vision"}
+mobile /preferencias {"h1":1,"scrollX":false,"title":"Preferências · NUVMI Vision"}
+mobile /prevencao-de-perdas {"h1":1,"scrollX":false,"title":"Prevenção de perdas · NUVMI Vision"}
+mobile /prevencao-de-perdas/evt-005 {"h1":1,"scrollX":false,"title":"Ocorrência de prevenção · NUVMI Vision"}
+mobile /recuperar-senha {"h1":1,"scrollX":false,"title":"Recuperar acesso · NUVMI Vision"}
+mobile /redefinir-senha {"h1":1,"scrollX":false,"title":"Redefinir senha · NUVMI Vision"}
+mobile /revendas {"h1":1,"scrollX":false,"title":"Parceiros · NUVMI Vision"}
+mobile /revendas/rev-02 {"h1":1,"scrollX":false,"title":"Parceiro · NUVMI Vision"}
+mobile /servidor {"h1":1,"scrollX":false,"title":"Status do servidor · NUVMI Vision"}
+mobile /sessao-expirada {"h1":1,"scrollX":false,"title":"Sessão expirada · NUVMI Vision"}
+mobile /usuarios {"h1":1,"scrollX":false,"title":"Usuários · NUVMI Vision"}
+mobile /usuarios/novo {"h1":1,"scrollX":false,"title":"Novo usuário · NUVMI Vision"}
+mobile /usuarios/perfis {"h1":1,"scrollX":false,"title":"Perfis de acesso · NUVMI Vision"}
+mobile /usuarios/usr-02 {"h1":1,"scrollX":false,"title":"Detalhes de usuário · NUVMI Vision"}
+mobile /usuarios/usr-02/editar {"h1":1,"scrollX":false,"title":"Editar usuário · NUVMI Vision"}
+web /404 {"h1":1,"scrollX":false,"title":"Página não encontrada · NUVMI Vision"}
+web /acesso-negado {"h1":1,"scrollX":false,"title":"Acesso negado · NUVMI Vision"}
+web /alertas {"h1":1,"scrollX":false,"title":"Alertas · NUVMI Vision"}
+web /alertas/evt-001 {"h1":1,"scrollX":false,"title":"Alerta · NUVMI Vision"}
+web /ao-vivo {"h1":1,"scrollX":false,"title":"Ao vivo · NUVMI Vision"}
+web /armazenamento {"h1":1,"scrollX":false,"title":"Armazenamento · NUVMI Vision"}
+web /cameras {"h1":1,"scrollX":false,"title":"Câmeras · NUVMI Vision"}
+web /cameras/cam-01 {"h1":1,"scrollX":false,"title":"Detalhes da câmera · NUVMI Vision"}
+web /cameras/cam-01/editar {"h1":1,"scrollX":false,"title":"Editar câmera · NUVMI Vision"}
+web /cameras/nova {"h1":1,"scrollX":false,"title":"Nova câmera · NUVMI Vision"}
+web /cobranca {"h1":1,"scrollX":false,"title":"Cobrança · NUVMI Vision"}
+web /design-system {"h1":1,"scrollX":false,"title":"Sistema de design · NUVMI Vision"}
+web /email-seguranca {"h1":1,"scrollX":false,"title":"E-mail e segurança · NUVMI Vision"}
+web /empresas {"h1":1,"scrollX":false,"title":"Empresas · NUVMI Vision"}
+web /empresas/emp-01 {"h1":1,"scrollX":false,"title":"Empresa · NUVMI Vision"}
+web /empresas/emp-01/editar {"h1":1,"scrollX":false,"title":"Editar empresa · NUVMI Vision"}
+web /empresas/nova {"h1":1,"scrollX":false,"title":"Nova empresa · NUVMI Vision"}
+web /facial {"h1":1,"scrollX":false,"title":"Reconhecimento facial · NUVMI Vision"}
+web /facial/evt-003 {"h1":1,"scrollX":false,"title":"Evento facial · NUVMI Vision"}
+web /facial/pessoas {"h1":1,"scrollX":false,"title":"Pessoas de referência · NUVMI Vision"}
+web /gravacoes {"h1":1,"scrollX":false,"title":"Gravações · NUVMI Vision"}
+web /grupos {"h1":1,"scrollX":false,"title":"Grupos · NUVMI Vision"}
+web /grupos/grp-01 {"h1":1,"scrollX":false,"title":"Grupo · NUVMI Vision"}
+web /grupos/grp-01/editar {"h1":1,"scrollX":false,"title":"Editar grupo · NUVMI Vision"}
+web /grupos/nao-existe {"h1":1,"scrollX":false,"title":"Grupo · NUVMI Vision"}
+web /grupos/novo {"h1":1,"scrollX":false,"title":"Novo grupo · NUVMI Vision"}
+web /ia-telefonica {"h1":1,"scrollX":false,"title":"IA telefônica · NUVMI Vision"}
+web /ia-telefonica/chamadas/call-01 {"h1":1,"scrollX":false,"title":"Detalhes da chamada · NUVMI Vision"}
+web /ia-telefonica/configuracao {"h1":1,"scrollX":false,"title":"Configuração da assistente · NUVMI Vision"}
+web /indisponivel {"h1":1,"scrollX":false,"title":"Serviço indisponível · NUVMI Vision"}
+web /inicio {"h1":1,"scrollX":false,"title":"Visão geral · NUVMI Vision"}
+web /integradores {"h1":1,"scrollX":false,"title":"Parceiros · NUVMI Vision"}
+web /login {"h1":1,"scrollX":false,"title":"Entrar · NUVMI Vision"}
+web /machine-learning {"h1":1,"scrollX":false,"title":"Machine learning · NUVMI Vision"}
+web /machine-learning/mod-01 {"h1":1,"scrollX":false,"title":"Modelo · NUVMI Vision"}
+web /mais {"h1":1,"scrollX":false,"title":"Mais · NUVMI Vision"}
+web /mapa {"h1":1,"scrollX":false,"title":"Mapa · NUVMI Vision"}
+web /mapa-de-telas {"h1":1,"scrollX":false,"title":"Mapa de telas · NUVMI Vision"}
+web /mosaicos {"h1":1,"scrollX":false,"title":"Mosaicos · NUVMI Vision"}
+web /mosaicos/mos-01 {"h1":1,"scrollX":false,"title":"Detalhes do mosaico · NUVMI Vision"}
+web /mosaicos/mos-01/editar {"h1":1,"scrollX":false,"title":"Editar mosaico · NUVMI Vision"}
+web /mosaicos/novo {"h1":1,"scrollX":false,"title":"Novo mosaico · NUVMI Vision"}
+web /objetos {"h1":1,"scrollX":false,"title":"Detecção de objetos · NUVMI Vision"}
+web /objetos/evt-006 {"h1":1,"scrollX":false,"title":"Detecção de objeto · NUVMI Vision"}
+web /ocr-lpr {"h1":1,"scrollX":false,"title":"OCR / LPR · NUVMI Vision"}
+web /ocr-lpr/evt-002 {"h1":1,"scrollX":false,"title":"Leitura OCR / LPR · NUVMI Vision"}
+web /oportunidades {"h1":1,"scrollX":false,"title":"Oportunidades · NUVMI Vision"}
+web /oportunidades/nova {"h1":1,"scrollX":false,"title":"Nova oportunidade · NUVMI Vision"}
+web /painel {"h1":1,"scrollX":false,"title":"Painel · NUVMI Vision"}
+web /parceiros {"h1":1,"scrollX":false,"title":"Parceiros · NUVMI Vision"}
+web /parceiros/nao-existe {"h1":1,"scrollX":false,"title":"Parceiro · NUVMI Vision"}
+web /parceiros/novo {"h1":1,"scrollX":false,"title":"Novo parceiro · NUVMI Vision"}
+web /parceiros/rev-01 {"h1":1,"scrollX":false,"title":"Parceiro · NUVMI Vision"}
+web /parceiros/rev-01/editar {"h1":1,"scrollX":false,"title":"Editar parceiro · NUVMI Vision"}
+web /perfil {"h1":1,"scrollX":false,"title":"Meu perfil · NUVMI Vision"}
+web /perimetros {"h1":1,"scrollX":false,"title":"Perímetros · NUVMI Vision"}
+web /perimetros/novo {"h1":1,"scrollX":false,"title":"Novo perímetro · NUVMI Vision"}
+web /perimetros/per-01 {"h1":1,"scrollX":false,"title":"Perímetro · NUVMI Vision"}
+web /perimetros/per-01/editar {"h1":1,"scrollX":false,"title":"Editar perímetro · NUVMI Vision"}
+web /planos {"h1":1,"scrollX":false,"title":"Planos · NUVMI Vision"}
+web /planos/novo {"h1":1,"scrollX":false,"title":"Novo plano · NUVMI Vision"}
+web /planos/pl-01/editar {"h1":1,"scrollX":false,"title":"Editar plano · NUVMI Vision"}
+web /preferencias {"h1":1,"scrollX":false,"title":"Preferências · NUVMI Vision"}
+web /prevencao-de-perdas {"h1":1,"scrollX":false,"title":"Prevenção de perdas · NUVMI Vision"}
+web /prevencao-de-perdas/evt-005 {"h1":1,"scrollX":false,"title":"Ocorrência de prevenção · NUVMI Vision"}
+web /recuperar-senha {"h1":1,"scrollX":false,"title":"Recuperar acesso · NUVMI Vision"}
+web /redefinir-senha {"h1":1,"scrollX":false,"title":"Redefinir senha · NUVMI Vision"}
+web /revendas {"h1":1,"scrollX":false,"title":"Parceiros · NUVMI Vision"}
+web /revendas/rev-02 {"h1":1,"scrollX":false,"title":"Parceiro · NUVMI Vision"}
+web /servidor {"h1":1,"scrollX":false,"title":"Status do servidor · NUVMI Vision"}
+web /sessao-expirada {"h1":1,"scrollX":false,"title":"Sessão expirada · NUVMI Vision"}
+web /usuarios {"h1":1,"scrollX":false,"title":"Usuários · NUVMI Vision"}
+web /usuarios/novo {"h1":1,"scrollX":false,"title":"Novo usuário · NUVMI Vision"}
+web /usuarios/perfis {"h1":1,"scrollX":false,"title":"Perfis de acesso · NUVMI Vision"}
+web /usuarios/usr-02 {"h1":1,"scrollX":false,"title":"Detalhes de usuário · NUVMI Vision"}
+web /usuarios/usr-02/editar {"h1":1,"scrollX":false,"title":"Editar usuário · NUVMI Vision"}

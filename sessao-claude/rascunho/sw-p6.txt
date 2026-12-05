@@ -1,0 +1,3 @@
+/alertas/evt-021
+/listas-alerta
+/listas-alerta/wl-06

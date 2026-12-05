@@ -1,0 +1,125 @@
+/* Pesquisas de investigação (Passo 7): Andaram juntos e Passaram nos mesmos pontos. Prefixo ri-. */
+.ri-muted { color: var(--muted); }
+.ri-small { font-size: 12px; }
+.ri-form-card .card-body { padding-top: 18px; }
+.ri-form { display: grid; gap: 18px; }
+.ri-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 16px; align-items: start; }
+.ri-plate-field { display: grid; gap: 6px; min-width: 0; }
+.ri-plate-field .field-control { font-family: 'IBM Plex Mono', monospace; letter-spacing: .06em; }
+.ri-plate-preview { min-height: 30px; display: flex; align-items: center; }
+.ri-field-error { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-size: 12.5px; margin: 0; }
+.ri-field-error .icon { flex: none; margin-top: 2px; }
+
+.ri-cams { display: grid; gap: 8px; }
+.ri-cams-label { font-size: 12px; font-weight: 650; }
+
+.ri-clamp { margin: 0; }
+
+.ri-reason { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; margin: 0; display: grid; gap: 10px; background: var(--surface-2); min-width: 0; }
+.ri-legend { font-size: 13px; font-weight: 650; padding: 0 4px; }
+.ri-reason-grid { display: grid; grid-template-columns: minmax(170px, 220px) minmax(200px, 280px) minmax(0, 1fr); gap: 12px 14px; align-items: start; }
+.ri-reason-grid > :nth-child(2):last-child { grid-column: 2 / -1; }
+.ri-reason .field-control { background: var(--surface); }
+
+.ri-submit { display: flex; align-items: center; gap: 14px; justify-content: space-between; flex-wrap: wrap; }
+.ri-submit .ri-audit { flex: 1 1 320px; }
+.ri-submit .btn { min-width: 150px; }
+.ri-audit { margin: 0; align-items: center; }
+.ri-audit .icon { flex: none; }
+
+/* Trechos (Mesmos pontos) */
+.ri-segments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ri-segment { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.ri-segment-n { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 700; font-size: 13px; align-self: center; }
+.ri-segment-fields { display: grid; grid-template-columns: minmax(160px, 2fr) minmax(130px, 1.2fr) minmax(100px, 1fr) minmax(100px, 1fr); gap: 12px; min-width: 0; }
+.ri-segment-remove { align-self: end; }
+.ri-only-mobile { display: none; }
+.ri-segment-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(200px, 260px); gap: 12px 16px; align-items: end; }
+.ri-segment-bar > .ri-muted { align-self: center; }
+
+/* Resultado */
+.ri-result { padding: 18px 20px 16px; display: grid; gap: 14px; min-width: 0; }
+.ri-result-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; }
+.ri-result-head .ri-muted { grid-column: 1; margin: 0; font-size: 13px; }
+.ri-result-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ri-result-title h2 { font-size: 17px; letter-spacing: -.02em; margin: 0; }
+.ri-switch { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ri-table-wrap { border-radius: 10px; }
+.ri-table td { vertical-align: middle; }
+.ri-table .ri-wrap { white-space: normal; min-width: 140px; }
+.ri-row { cursor: pointer; }
+.ri-row:focus-within { background: var(--primary-soft); }
+.ri-row-watch { background: color-mix(in srgb, var(--danger-soft) 55%, transparent); }
+.ri-row-watch td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+.ri-plate-btn { border: 0; background: none; padding: 0; cursor: pointer; display: block; }
+.ri-plate-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+.ri-times { font-size: 20px; line-height: 1; display: block; }
+.ri-open { color: var(--muted); display: inline-flex; }
+.ri-table .badge { display: inline-flex; align-items: center; gap: 4px; }
+.ri-th-name, .ri-th-when { display: block; }
+.ri-th-when { font-weight: 500; margin-top: 2px; }
+.ri-hit { display: inline-flex; align-items: center; gap: 4px; font-family: 'IBM Plex Mono', monospace; }
+.ri-count-all { color: var(--primary); }
+.ri-empty { color: var(--muted); font-size: 14px; padding: 18px 4px; margin: 0; }
+.ri-result-foot { display: grid; gap: 10px; }
+.ri-result-foot > p { margin: 0; }
+.ri-footer { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.ri-footer .icon { flex: none; margin-top: 1px; }
+
+/* Detalhe do par */
+.ri-detail { display: grid; gap: 14px; }
+.ri-detail-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ri-detail-and { color: var(--muted); }
+.ri-detail-head strong { font-size: 16px; }
+.ri-detail > .ri-muted { margin: 0; font-size: 13px; }
+.ri-timeline { margin: 0; padding: 12px 12px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.ri-timeline svg { width: 100%; height: auto; display: block; }
+.ri-tl-track { stroke: var(--line); stroke-width: 2; }
+.ri-tl-link { stroke: color-mix(in srgb, var(--primary) 30%, transparent); stroke-width: 1; }
+.ri-tl-target { fill: var(--text); }
+.ri-tl-other { fill: var(--primary); }
+.ri-tl-label { font: 600 12px 'IBM Plex Mono', monospace; fill: var(--text); }
+.ri-tl-axis { font-size: 11px; fill: var(--muted); }
+.ri-pass-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ri-pass-list li { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ri-pass-when { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text); }
+.ri-pass-when:hover { color: var(--primary); }
+.ri-pass-other { color: var(--muted); font-size: 12px; }
+.ri-pass-delta { color: var(--primary); font-weight: 650; font-family: 'IBM Plex Mono', monospace; text-align: right; min-width: 70px; }
+.ri-more { justify-self: start; border: 0; background: none; padding: 0; cursor: pointer; }
+.ri-detail-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.ri-detail-actions .btn { flex: 1 1 200px; }
+
+@media (max-width: 1180px) {
+  .ri-reason-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ri-reason-grid > :last-child { grid-column: 1 / -1; }
+  .ri-segment-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ri-segment-bar { grid-template-columns: auto minmax(200px, 260px); }
+  .ri-segment-bar > .ri-muted { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 640px) {
+  .ri-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ri-plate-field, .ri-fields > .field:has(#ri-company), .ri-fields > .field:has(#ri-unit) { grid-column: 1 / -1; }
+  .ri-reason-grid { grid-template-columns: minmax(0, 1fr); }
+  .ri-reason-grid > :nth-child(2):last-child { grid-column: auto; }
+  .ri-submit { flex-direction: column; align-items: stretch; }
+  .ri-submit .ri-audit { flex: none; }
+  .ri-segment { grid-template-columns: minmax(0, 1fr); }
+  .ri-segment-n { align-self: start; }
+  .ri-segment-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ri-segment-fields > :first-child { grid-column: 1 / -1; }
+  .ri-segment-remove { justify-self: start; }
+  .ri-only-mobile { display: inline; }
+  .ri-segment-bar { grid-template-columns: minmax(0, 1fr); }
+  .ri-segment-bar > .ri-muted { grid-row: auto; }
+  .ri-result { padding: 14px; }
+  .ri-result-head { grid-template-columns: minmax(0, 1fr); }
+  .ri-switch { grid-column: 1; grid-row: auto; }
+  .ri-table .ri-wrap { min-width: 0; }
+  .ri-pass-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .ri-pass-cam, .ri-pass-other { grid-column: 1; }
+  .ri-pass-delta { grid-column: 2; grid-row: 1; }
+}
+.mobile-surface .ri-table td:has(> .ri-open) { display: none; }
+.mobile-surface .ri-table td .muted { display: inline; margin: 0 0 0 6px; }
+@media (max-width: 640px) { .ri-segment-fields > :nth-child(2) { grid-column: 1 / -1; } }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="NUVMI Vision. Videomonitoramento, câmeras, eventos e gestão em uma experiência conectada.">
+  <meta name="theme-color" content="#00776B">
+  <title>NUVMI Vision</title>
+  <link rel="icon" href="./favicon.png">
+  <!-- Abertura: aparece antes do JavaScript (primeira pintura rápida). O React troca pelo sistema assim que carrega. -->
+  <script>try{if(JSON.parse(localStorage.getItem('nuvmi-vision-prefs')||'{}').theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <style>
+    html,body{margin:0;background:#F4F1E8}
+    html[data-theme=dark],html[data-theme=dark] body{background:#101917}
+    .boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Manrope,system-ui,sans-serif;color:#14201F}
+    html[data-theme=dark] .boot{color:#e8eee9}
+    .boot strong{font-weight:800;font-size:26px;letter-spacing:.055em}
+    .boot span{font:10px ui-monospace,monospace;letter-spacing:.3em;color:#697670;text-transform:uppercase}
+  </style>
+</head>
+<body>
+  <div id="app"><div class="boot" role="status"><strong>NUVMI</strong><span>Carregando</span><noscript>Ative o JavaScript para usar a NUVMI Vision.</noscript></div></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

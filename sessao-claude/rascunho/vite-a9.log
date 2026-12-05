@@ -1,0 +1,41 @@
+9:34:59 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v8.4.1  ready in 195 ms
+
+  ➜  Local:   http://localhost:4191/
+  ➜  Network: use --host to expose
+9:39:14 PM [vite] (client) hmr update /src/pages/organizacao/Organizacao.tsx
+9:41:28 PM [vite] (client) page reload src/main.tsx
+9:42:22 PM [vite] (client) hmr update /src/pages/organizacao/Organizacao.tsx
+9:42:32 PM [vite] (client) hmr update /src/pages/organizacao/Organizacao.tsx
+9:42:32 PM [vite] (client) hmr update /src/styles/organizacao.css
+9:42:45 PM [vite] (client) page reload src/main.tsx
+9:43:03 PM [vite] (client) hmr update /src/components/map/index.tsx
+9:43:35 PM [vite] (client) hmr update /src/pages/organizacao/Ponto.tsx
+9:43:46 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:43:47 PM [vite] (client) hmr update /src/pages/organizacao/Ponto.tsx
+9:44:20 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:44:33 PM [vite] (client) hmr update /src/styles/organizacao.css
+9:44:33 PM [vite] (client) hmr update /src/pages/organizacao/Organizacao.tsx
+9:44:33 PM [vite] (client) hmr update /src/pages/organizacao/Ponto.tsx
+9:45:00 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:45:07 PM [vite] (client) page reload src/main.tsx
+9:46:46 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:47:13 PM [vite] (client) hmr update /src/styles/organizacao.css
+9:47:24 PM [vite] (client) hmr update /src/components/map/Sketch.tsx
+9:47:24 PM [vite] (client) hmr update /src/components/map/HeatMap.tsx, /src/components/map/CameraMap.tsx, /src/components/map/PinPicker.tsx, /src/components/map/Surface.tsx, /src/components/map/Sketch.tsx
+9:47:34 PM [vite] (client) hmr update /src/components/map/Sketch.tsx
+9:47:57 PM [vite] (client) hmr update /src/App.tsx, /src/layout/AppLayout.tsx, /src/layout/CriticalAlert.tsx, /src/pages/organizacao/Organizacao.tsx, /src/pages/organizacao/Ponto.tsx, /src/components/map/CameraMap.tsx, /src/pages/supervisao/Auditoria.tsx, /src/layout/shellActions.tsx, /src/layout/ImpersonationBanner.tsx, /src/pages/administracao/avisos/AlertBell.tsx, /src/components/CameraTile.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/components/map/PinPicker.tsx, /src/pages/supervisao/audit/AlertsPanel.tsx and 6 more
+9:48:06 PM [vite] (client) hmr update /src/components/map/CameraMap.tsx
+9:48:09 PM [vite] (client) hmr update /src/components/map/CameraMap.tsx
+9:48:38 PM [vite] (client) hmr update /src/styles/mapa.css
+9:48:38 PM [vite] (client) hmr update /src/components/map/CameraMap.tsx
+9:48:38 PM [vite] (client) hmr update /src/components/map/Surface.tsx
+9:48:38 PM [vite] (client) hmr invalidate /src/components/map/CameraMap.tsx Could not Fast Refresh ("estadoLabels" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+9:48:38 PM [vite] (client) hmr update /src/pages/organizacao/Organizacao.tsx, /src/pages/organizacao/Ponto.tsx
+9:49:03 PM [vite] (client) hmr update /src/components/map/CameraMap.tsx
+9:49:34 PM [vite] (client) hmr update /src/components/map/CameraMap.tsx
+9:49:49 PM [vite] (client) hmr update /src/pages/saude/painel/OrgCards.tsx
+9:49:59 PM [vite] (client) hmr update /src/pages/relatorios/investigacao/Convoy.tsx
+9:50:20 PM [vite] (client) hmr update /src/pages/organizacao/Ponto.tsx
+9:51:00 PM [vite] (client) hmr update /src/styles/mapa.css

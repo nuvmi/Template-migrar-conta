@@ -1,0 +1,9 @@
+
+  VITE v8.4.1  ready in 156 ms
+
+  ➜  Local:   http://localhost:4183/
+  ➜  Network: use --host to expose
+6:10:33 PM [vite] (client) hmr update /src/layout/AppLayout.tsx
+6:10:34 PM [vite] (client) hmr update /src/styles/servidores.css
+6:11:43 PM [vite] (client) hmr update /src/styles/saude.css
+6:12:00 PM [vite] (client) hmr update /src/styles/saude-camera.css

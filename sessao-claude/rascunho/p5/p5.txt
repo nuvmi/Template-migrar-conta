@@ -1,0 +1,358 @@
+Passo 5. Saúde de câmeras e servidores
+NUVMI Vision (React). Estudo do sistema analítico de referência e proposta para a NUVMI, preparado em
+04/12/2026. Os trechos marcados (dedução) são interpretação minha.
+
+  O que este passo entrega:
+    1. Painel de saúde das câmeras ( /saude ): todas as câmeras de uma vez, com o que está fora do ar ou gravando mal,
+       em ordem de urgência.
+    2. Verificações automáticas: sem sinal, sem gravar, gravação picotada, imagem tampada, posição alterada, imagem
+       escura ou fora de foco, relógio errado e inteligência parada.
+    3. Manutenção e chamados: pôr a câmera em manutenção com prazo (os avisos pausam) e abrir um chamado para o
+       técnico ou integrador.
+    4. Servidores de vídeo ( /servidores , substitui a amostra de /servidor ): capacidade, previsão de disco cheio e
+      aviso de “sem dados”.
+    5. Relatório de disponibilidade por unidade, para enviar ao cliente.
+
+
+  Conferência dos Passos 2 e 3: foram aplicados.
+      Passo 2: cortes com protocolo, SHA-256, links e histórico, além do timelapse com previsão.
+      Passo 3: avisos por tipo e canal, padrões por perfil, regras de alarme com as 4 abas, centrais e classificação do
+      alerta.
+      O ajuste do RTSP do Passo 1 também foi aplicado.
+  O Passo 4 ( /auditoria e /solicitacoes ) ainda não estava nesta exportação.
+
+
+
+1. Como o sistema de referência faz
+
+1.1 Dashboard de saúde das câmeras
+
+
+
+
+Figura 1. Dashboard de saúde: total, desconectadas, alertas, saudáveis e em manutenção, mais problemas na gravação, OCR e filas
+de algoritmos. Embaixo ficam o histórico de conectividade de 24 h (online × offline) e a distribuição por tipo de falha.
+
+    São 5 cards grandes com número e percentual: desconectadas 495 (19,6%), alertas 37, saudáveis 1.994 e em
+    manutenção 0.
+    Uma faixa mostra os problemas por área: gravação (35), OCR por FTP da câmera (14) e filas de algoritmos de
+    face, objetos e marketplace (câmeras não processadas).
+    O único filtro é por município. A exportação existe.
+    Os gráficos demoram a carregar. No primeiro acesso aparecem só 3 pontos de horário.
+
+1.2 Gerenciamento de câmeras em manutenção
+Figura 2. Lista aberta ao clicar num card, com filtros por código, nome ou endereço, município, manutenção, conectividade,
+problema e ordenação. Colunas: câmera, localização, servidor, situação, status atual, monitoramento e chave de manutenção. Os
+nomes de câmeras e servidores foram desfocados.
+
+    Filtro de problemas:
+        sem alertas;
+        problema na gravação;
+        algoritmo de face;
+        algoritmo de objeto;
+        algoritmos do marketplace;
+        OCR nuvem;
+        OCR FTP.
+    Ordenação por ID, nome ou última conexão.
+    A chave de manutenção liga e desliga direto na linha, sem pedir motivo nem prazo.
+    A engrenagem abre a tela de monitoramento da câmera em outra aba.
+    São 33 páginas de câmeras offline e funcionando, sem ordem de urgência.
+1.3 Servidores de vídeo
+
+
+
+
+Figura 3. Monitoramento de servidores de vídeo: escolha do servidor (8 servidores), dias suportados, disponíveis e alocados, câmeras
+suportadas × total, e mostradores de CPU, memória, disco do sistema, carga e arquivos temporários. O nome do servidor foi
+desfocado.
+
+
+
+
+Figura 4. Câmeras alocadas no servidor: status, dias de gravação, consumo de disco e consumo diário. Os nomes foram desfocados.
+
+    Cada servidor mostra o limite de câmeras (300) e quantas estão nele (292). Isso é útil para saber onde cabe
+    câmera nova.
+    No dia da consulta, os mostradores estavam todos em 0%, “dias suportados/disponíveis/alocados” em 0 e a
+    tabela de storage vazia. O “consumo mediano diário por câmera” mostrava 0,00 GB, embora as câmeras
+    tivessem uns 10 GB por dia. Ou seja, quando o dado não chega, a tela mostra zero, e zero parece “tudo
+    tranquilo”.
+    Câmeras offline aparecem com “7 dias” de gravação e 0,00 GB, o que é contraditório.
+
+1.4 Monitoramento geral e monitoramento inteligente
+Figura 5. Monitoramento geral (tela de layout antigo): cards de funcionais, não funcionais, sem vídeo, sem capturas e inativadas nas
+últimas 12 h, e logs de câmeras com status, início, fim, duração e descrição. Os nomes foram desfocados.
+
+    Tipos de evento de câmera:
+        conexão perdida;
+        posição alterada;
+        tampada;
+        queda de vídeo;
+        sem capturas;
+        exclusão do sistema ou do usuário;
+        fila de algoritmo;
+        não está gravando;
+        gravação picotando;
+        parada do usuário.
+    É uma boa lista e vale adotar.
+    Cada queda é uma linha. No dia, havia 2.847 registros em 190 páginas e “tempo total de incidentes: 145.583,9
+    horas”, um número que ninguém consegue usar.
+    Quedas da mesma câmera ou do mesmo local não são agrupadas. Quando um condomínio perde a internet,
+    aparecem 4 linhas iguais.
+Figura 6. Monitoramento inteligente: para cada câmera, os algoritmos ativos e duas chaves, “Câmera obstruída” e “Posição alterada”.
+Os nomes foram desfocados.
+
+    A detecção de câmera obstruída e de posição alterada precisa ser ligada câmera por câmera. Na lista,
+    estavam todas desligadas.
+
+  O que melhorar em relação à referência:
+      Ordem de urgência: mostrar primeiro o que mais importa (sem gravar, câmera com regra crítica, há mais tempo), e
+      não uma lista de 33 páginas por ID.
+      Agrupar: se 3 câmeras do mesmo local caem juntas, é um problema (“rede do local”) e não 3.
+      Nunca mostrar zero quando o dado não chegou: mostrar “sem dados há 6 min”.
+      Manutenção com motivo e prazo: quando o prazo vence, o aviso volta sozinho.
+      Verificações de imagem ligadas por padrão: tampada, girada, escura, fora de foco. Desligar é a exceção, com
+      motivo.
+      Uma tela só em vez de quatro (dashboard, manutenção, monitoramento geral, monitoramento inteligente).
+
+
+
+2. O que a NUVMI React tem hoje
+    /cameras/:id , aba Saúde, muito boa:
+
+        disponibilidade em 30 dias;
+        sinal (codec, resolução, FPS, taxa, latência, consumo);
+        situação de cada algoritmo (“recebendo há 12 s”);
+        quedas e eventos de conexão;
+        acesso técnico oculto.
+    Ela continua como está e vira o destino dos links do painel novo.
+    /cameras : contadores online, offline e com falha, mais o filtro por estado.
+    /servidor : uma amostra de demonstração (CPU, memória, disco e serviços) de um servidor só.
+    /armazenamento : capacidade, volumes, retenção padrão e limite de aviso.
+    Em /preferencias/avisos , o tipo “Saúde das câmeras” já existe, com resumo a cada 6, 12 ou 24 h (Passo 3).
+Ainda não existem: a visão de todas as câmeras com problema, as verificações de imagem, a gravação picotada, a
+manutenção com prazo, os chamados, vários servidores com previsão de disco e o relatório de disponibilidade.
+3. Proposta: painel de saúde das câmeras
+
+
+
+
+Figura 7. Proposta da NUVMI: o painel de saúde com cards de situação, a lista “Precisa de atenção” em ordem de urgência
+(problema, desde quando, por que importa e quem cuida), a disponibilidade de 30 dias e a disponibilidade por unidade. Os dados
+são fictícios.
+
+   Onde fica: /saude , no menu Equipamentos, acima de “Câmeras”. O sino do topo e o resumo do Passo 3
+   apontam para cá.
+   Cards:
+       funcionando;
+       sem sinal (quantas há mais de 1 h);
+       com sinal, mas sem gravar (o mais grave, porque perde prova sem ninguém perceber);
+       imagem com problema;
+       em manutenção.
+   Clicar num card filtra a lista.
+   Lista “Precisa de atenção”, ordenada por urgência (seção 3.2), com:
+       câmera e unidade;
+       problema e detalhe técnico em uma linha;
+       desde quando;
+       por que importa (“perde prova”, “regra crítica ativa”, “leitura de placas parou”);
+       quem cuida (chamado, pessoa, integrador) ou os botões “Abrir chamado” e “Ver ao vivo”.
+   Agrupamento por local: se todas as câmeras de um mesmo local caírem juntas, vira uma linha só, “Rede do
+   local caiu: 3 câmeras”, que abre a lista delas.
+   Lado direito: disponibilidade de 30 dias (um traço por dia, clicável) e disponibilidade por unidade, hoje e em
+   30 dias, com clique para filtrar.
+   “Atualizado há 40 s” no topo. Se o dado atrasar mais de 2 minutos, aparece uma faixa amarela avisando.
+
+3.1 Verificações automáticas
+
+ Verificação                    Como detecta                                                                 Gravidade
+
+ Sem sinal                      A câmera não responde por mais de 60 s. Depois de 3 quedas em 1 hora,        Crítica após 5
+                                vira “instável”.                                                             min
+ Sem gravar                     O sinal chega, mas não há arquivo novo há mais de 2 min (disco,             Crítica
+                                permissão, agenda errada).
+
+ Gravação picotada              Mais de 5 buracos curtos (menos de 30 s) em 1 hora.                         Atenção
+
+ Imagem tampada                 A imagem fica mais de 90% escura ou de cor única de repente, fora do        Atenção, e vira
+                                horário noturno esperado.                                                   ocorrência
+
+ Posição alterada               A cena fica mais de 35% diferente da foto de referência, que é tirada no    Atenção
+                                cadastro (Passo 1) e renovada com “Usar como referência”.
+
+ Fora de foco / escura          A nitidez ou o brilho fica abaixo do normal da própria câmera por 30 min.   Informativa
+
+ FPS ou qualidade baixa         FPS abaixo de 50% do configurado por 10 min.                                Informativa
+
+ Relógio errado                 A hora da câmera difere da do servidor em mais de 2 min. Isso estraga a     Atenção
+                                prova e a busca.
+
+ Inteligência parada            Um algoritmo ligado (placas, face, objetos) passa 1 h sem resultado em      Atenção
+                                horário de movimento, ou a fila de processamento fica atrasada.
+
+Todas vêm ligadas por padrão. Na aba Inteligência da câmera dá para desligar uma verificação (por exemplo,
+“imagem escura” numa câmera sem luz à noite), e isso pede motivo e fica no registro de atividades (Passo 4). Os
+limites são ajustáveis por empresa (valores sugeridos, a calibrar com dados reais).
+
+3.2 Ordem de urgência
+ 1. Sem gravar, com regra crítica ativa naquele horário.
+ 2. Sem sinal, com regra crítica ativa.
+ 3. Imagem tampada (pode ser sabotagem).
+ 4. Sem gravar ou sem sinal nas demais, as mais antigas primeiro.
+ 5. Posição alterada, picotada, relógio, inteligência parada.
+ 6. Informativas (foco, FPS).
+Câmeras em manutenção ficam no fim da lista, em cinza, e não geram aviso.
+
+3.3 Manutenção e chamados
+   Pôr em manutenção: motivo (troca de câmera, obra, ajuste, sem contrato) e prazo (até uma data e hora).
+   Durante o prazo, os avisos dessa câmera pausam. Se o prazo vencer e a câmera continuar com problema, o
+   aviso volta com a nota “manutenção vencida”.
+   Abrir chamado:
+       o chamado já vem preenchido com a câmera, o problema, o “desde” e a última imagem boa;
+       vai para o integrador responsável (parceiro, do cadastro de Integradores) ou para um técnico da empresa;
+       situações: aberto, técnico a caminho, resolvido;
+       “resolvido” só fecha de verdade quando a verificação passa.
+   Resolver sozinho: para “sem sinal”, o botão “Reiniciar stream” (já existe na câmera) e, quando a câmera
+   permitir, “Reiniciar câmera”.
+   Tudo fica na aba Histórico da câmera: quedas, manutenções e chamados, em ordem.
+
+3.4 Avisos
+   Os avisos usam o tipo “Saúde das câmeras” da matriz do Passo 3.
+       Críticos (sem gravar, sem sinal em câmera com regra crítica) saem na hora.
+       Os demais vão no resumo de 6, 12 ou 24 h.
+   O aviso de queda de um local inteiro sai como um aviso (“3 câmeras do Parque das Oliveiras sem sinal,
+   provável rede do local”).
+   Quando volta, sai “voltou depois de 1 h 42”, só para quem recebeu o aviso de queda.
+4. Proposta: servidores de vídeo
+
+
+
+
+Figura 8. Proposta da NUVMI: um cartão por servidor, com uso de processador, memória, disco de vídeo e rede, gravação garantida,
+consumo mediano por câmera, previsão de disco cheio e o estado “Sem dados” com a hora do último dado. Os dados são fictícios.
+
+   Onde fica: /servidores , no menu Plataforma. Só a equipe NUVMI e os parceiros com servidor próprio veem.
+   Substitui a amostra de /servidor , e /armazenamento passa a ser a aba “Disco” de cada servidor.
+   Cartão do servidor:
+       região;
+       câmeras usadas × limite;
+       processador, memória, disco de vídeo e rede de entrada;
+       gravação garantida (os dias que o disco aguenta com as câmeras atuais);
+       consumo mediano por câmera.
+   Previsão: “no ritmo atual, o disco enche em 19 dias”, com uma sugestão de ação (mover câmeras ou aumentar
+   o disco).
+   Sem dados: o selo vermelho “Sem dados” aparece, os números ficam apagados com a hora do último dado, e
+   o link “Ver câmeras” confere se elas continuam gravando. Nunca mostra 0%.
+   Detalhe do servidor ( /servidores/:id ):
+       gráficos de 24 h e 30 dias;
+       volumes de disco;
+       lista de câmeras com status, dias realmente gravados (o mais antigo disponível), consumo diário e “Mover
+       para outro servidor”;
+       serviços (painel, gravação, fila de eventos, indexação), que já existem em /servidor .
+   Câmera nova: o cadastro (Passo 1) já escolhe o servidor automaticamente. Ele deve usar esta mesma conta de
+   folga (câmeras, disco e região).
+   Para o cliente (empresa) não aparece servidor. Aparece só “Gravação garantida: 30 dias” e o aviso caso
+   alguma câmera dele esteja gravando menos que o plano.
+
+
+5. Relatório de disponibilidade
+   Botão “Relatório de disponibilidade” em /saude : escolher o mês e as unidades.
+   O PDF traz, por unidade e por câmera:
+       % no ar;
+       % gravando;
+       número de quedas;
+       maior queda;
+       tempo em manutenção, que fica separado e não conta como falha.
+  Serve para o integrador mostrar ao síndico ou ao cliente que o serviço está sendo cumprido. Pode ser enviado
+  todo mês por e-mail automaticamente.
+
+
+6. Modelo de dados sugerido
+
+ type Verificacao = 'sem_sinal' | 'instavel' | 'sem_gravar' | 'gravacao_picotada' | 'tampada' |
+ 'posicao_alterada'
+                  | 'fora_de_foco' | 'escura' | 'fps_baixo' | 'relogio_errado' | 'inteligencia_parada';
+
+ interface ProblemaCamera {
+   id: string; cameraId: string; empresaId: string; unidadeId: string;
+   verificacao: Verificacao;
+   gravidade: 'critica' | 'atencao' | 'informativa';
+   desde: string; ate?: string;             // ate = quando voltou
+   detalhe: string;                         // "Imagem 92% escura de repente"
+   porQueImporta?: string;                  // "Regra crítica 'Área de carga' ativa"
+   grupoLocalId?: string;                   // quedas do mesmo local juntas
+   chamadoId?: string;
+ }
+
+ interface Manutencao {
+   id: string; cameraId: string; motivo: 'troca' | 'obra' | 'ajuste' | 'sem_contrato' | 'outro';
+   observacao?: string; inicio: string; ate: string; por: string;
+ }
+
+ interface Chamado {
+   id: string; numero: number; cameraIds: string[]; problemaIds: string[];
+   responsavel: { tipo: 'integrador' | 'tecnico'; id: string; nome: string };
+   status: 'aberto' | 'a_caminho' | 'aguardando_verificacao' | 'resolvido';
+   ultimaImagemBoa?: string; abertoEm: string; resolvidoEm?: string;
+ }
+
+ interface ConfigVerificacoes {               // por empresa, com exceções por câmera
+   empresaId: string;
+   limites: { semSinalSeg: 60; semGravarSeg: 120; picotadaPorHora: 5; posicaoPct: 35; escuraPct: 90;
+ relogioSeg: 120 };
+   desligadas: { cameraId: string; verificacao: Verificacao; motivo: string; por: string }[];
+ }
+
+ interface ServidorVideo {
+   id: string; nome: string; regiao: string;
+   camerasUsadas: number; camerasLimite: number;
+   cpuPct: number | null; memoriaPct: number | null; discoPct: number | null; redePct: number | null;
+   ultimoDadoEm: string;                    // se antigo, a tela mostra "Sem dados há X min"
+   diasGarantidos: number; consumoMedianoGBdia: number;
+   previsaoDiscoCheioEm?: string;
+   servicos: { nome: string; status: 'ok' | 'lento' | 'parado' }[];
+ }
+
+
+
+7. Permissões
+
+Ação                              Quem pode
+
+Ver o painel de saúde             Administrador e Coordenador (só as câmeras dos grupos dele). O Operador vê só o
+( saude.ver )                     card de sua unidade.
+
+Pôr ou tirar câmera de            Administrador, Coordenador e integrador responsável
+manutenção
+
+Abrir e atualizar chamado         Administrador, Coordenador e integrador (atualiza os que recebeu)
+
+Desligar uma verificação de uma   Administrador, com motivo
+câmera
+Ajustar limites das verificações     Administrador da empresa. A NUVMI define o padrão.
+
+Ver servidores de vídeo              Equipe NUVMI e parceiro com servidor próprio (só os dele)
+
+Mover câmera de servidor             Equipe NUVMI
+
+Gerar relatório de disponibilidade   Administrador, Coordenador e parceiro (das empresas que atende)
+
+
+8. Como conferir (critérios de aceite)
+  Uma câmera com sinal mas sem arquivo novo há 3 minutos aparece em “sem gravar”, no topo da lista, como
+  crítica.
+  Três câmeras do mesmo local caindo juntas viram uma linha e um aviso.
+  Uma câmera em manutenção até amanhã às 18:00 não gera aviso. Às 18:01, se continuar fora, volta com
+  “manutenção vencida”.
+  Tampar uma câmera, ou simular imagem 95% escura de dia, gera “Imagem tampada” e uma ocorrência de
+  atenção.
+  Girar a câmera (cena 40% diferente) gera “Posição alterada”. “Usar como referência” limpa o aviso.
+  Desligar uma verificação pede motivo e aparece no registro de atividades.
+  Servidor sem dado há mais de 2 minutos mostra “Sem dados há X min”, e não 0%.
+  A previsão de disco cheio aparece quando faltar menos de 30 dias.
+  Um chamado só vai para “resolvido” quando a verificação da câmera passa.
+  O relatório de disponibilidade separa o tempo em manutenção do tempo em falha.
+  Clicar numa linha do painel abre /cameras/:id na aba Saúde.
+
+ Próximo passo (6): listas de alerta de placas e faces (placas e pessoas de interesse, com validade, motivo e quem é
+ avisado).
+

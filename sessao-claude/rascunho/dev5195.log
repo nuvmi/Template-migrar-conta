@@ -1,0 +1,11 @@
+5:42:21 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 346 ms
+
+  ➜  Local:   http://localhost:5195/
+  ➜  Network: use --host to expose
+5:42:51 AM [vite] (client) hmr update /src/styles/app.css
+5:42:51 AM [vite] (client) hmr update /src/layout/AppLayout.tsx
+5:43:16 AM [vite] (client) hmr update /src/layout/AppLayout.tsx
+5:43:34 AM [vite] (client) hmr update /src/styles/app.css
+5:43:41 AM [vite] (client) hmr update /src/styles/app.css

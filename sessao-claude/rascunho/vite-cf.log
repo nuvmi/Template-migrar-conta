@@ -1,0 +1,19 @@
+7:18:40 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 174 ms
+
+  ➜  Local:   http://localhost:4192/
+  ➜  Network: use --host to expose
+7:19:55 PM [vite] (client) hmr update /src/pages/listas/conferencia/Conferencia.tsx
+7:19:55 PM [vite] (client) hmr update /src/pages/listas/conferencia/Respostas.tsx
+7:19:55 PM [vite] (client) hmr update /src/pages/analiticos/EventPages.tsx
+7:19:55 PM [vite] (client) hmr update /src/styles/conferencia.css
+7:20:40 PM [vite] (client) hmr update /src/styles/listas.css
+7:21:57 PM [vite] (client) hmr update /src/pages/listas/conferencia/Simulador.tsx
+7:22:07 PM [vite] (client) hmr update /src/pages/analiticos/EventPages.tsx
+7:22:51 PM [vite] (client) hmr update /src/pages/listas/conferencia/Conferencia.tsx
+7:22:51 PM [vite] (client) hmr update /src/styles/conferencia.css
+7:23:06 PM [vite] (client) hmr update /src/styles/listas.css
+7:23:06 PM [vite] (client) hmr update /src/pages/listas/Listas.tsx
+7:23:15 PM [vite] (client) hmr update /src/pages/listas/Listas.tsx
+7:23:20 PM [vite] (client) hmr update /src/styles/listas.css

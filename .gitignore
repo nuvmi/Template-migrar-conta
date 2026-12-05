@@ -1,0 +1,26 @@
+# Só fica de fora o que não pode ir para o GitHub: dependências instaladas e segredos.
+# Imagens, builds (dist), capturas e demais saídas vão para o repositório de propósito.
+
+# Dependências (recrie com "npm install")
+node_modules/
+
+# Variáveis de ambiente com valores reais (o modelo .env.example continua no repositório)
+.env
+.env.*
+!.env.example
+
+# Senhas, chaves, tokens e credenciais
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+*credentials*.json
+*credential*.json
+*secret*.json
+*.token
+.npmrc
+.netrc

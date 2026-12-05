@@ -1,0 +1,146 @@
+/* Plataforma: revendas, empresas e planos (src/pages/plataforma). Complementa as classes ad-* da administração. */
+
+.pl-page .tabs { margin-block-end: 0; }
+.pl-page .page-header .eyebrow { margin-bottom: 4px; }
+.pl-header-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pl-stat-of { font-size: .55em; color: var(--muted); font-weight: 600; }
+.pl-page code { font-family: "IBM Plex Mono", monospace; font-size: .82em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.pl-page .link { color: var(--primary); font-weight: 650; }
+.pl-page .link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pl-empty { padding: 10px 0; }
+.pl-over { color: var(--danger); font-weight: 700; }
+.pl-warn { color: var(--warning); }
+
+/* Barras de uso */
+.pl-usage { display: grid; gap: 6px; min-width: 0; }
+.pl-usage-head { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; font-weight: 650; }
+.pl-usage-head strong { font-family: "IBM Plex Mono", monospace; font-size: .75rem; font-weight: 500; color: var(--muted); }
+.pl-progress { height: 7px; }
+.pl-usage-warning .pl-progress > span { background: var(--warning); }
+.pl-usage-danger .pl-progress > span { background: var(--danger); }
+.pl-usage-text { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.pl-usage-text b { color: var(--danger); font-weight: 700; }
+.pl-usage-compact { min-width: 8.5rem; max-width: 13rem; gap: 4px; }
+.pl-usage-compact .pl-progress { height: 5px; }
+.ad-aside .pl-usage + .pl-usage { margin-top: 4px; }
+
+.pl-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.pl-table .data-table td { vertical-align: middle; }
+.pl-table .pl-badges { max-width: 18rem; }
+.pl-card-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+/* Filtros */
+.pl-filter { flex: 0 1 12.5rem; }
+.pl-filter-stack { display: grid; }
+.mobile-surface .pl-filter-stack .ad-filter { display: grid; gap: 7px; padding: 12px 12px 0; }
+.mobile-surface .pl-filter-stack .ad-filter:last-child { padding-bottom: 12px; }
+.mobile-surface .pl-filter-stack .ad-filter select { padding-inline-start: 12px; }
+
+/* Contexto (filtro por revenda / unidade) */
+.pl-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .85rem; }
+.pl-context > .icon { color: var(--primary); }
+.pl-context .chip { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font: inherit; font-size: 11px; margin-inline-start: auto; }
+.pl-context-inline { margin-bottom: 12px; }
+
+/* Formulários em seções */
+.pl-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: 1.125rem; align-items: start; }
+.pl-form-main { display: grid; gap: 1.125rem; min-width: 0; }
+.pl-form-aside { position: sticky; top: 84px; display: grid; gap: 1rem; min-width: 0; }
+.pl-form-actions { margin-block-start: 0; }
+.pl-section .card-header { align-items: flex-start; }
+.pl-section-title { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.pl-section-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); }
+.pl-section-help { margin-top: 3px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.pl-section .callout { margin-top: 14px; }
+.pl-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pl-switch { align-self: end; }
+.pl-switch .switch { margin: 0; }
+
+/* Marca */
+.pl-logo-picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pl-logo-thumb { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: #fff; font-weight: 800; font-size: 22px; }
+.pl-logo-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pl-logo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-color { display: flex; gap: 8px; align-items: center; }
+.pl-color input[type=color] { width: 44px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; flex: 0 0 44px; }
+.pl-color .field-control { flex: 1; min-width: 0; text-transform: uppercase; }
+.pl-watermark-preview { padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface-2); font-size: 12px; overflow-wrap: anywhere; }
+
+.pl-brand-preview { margin: 0; display: grid; gap: 8px; }
+.pl-brand-preview figcaption { color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.pl-capture { border-radius: 9px; }
+.pl-watermark-layer { position: absolute; inset: -20%; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); align-content: space-around; gap: 30px 10px; transform: rotate(-18deg); pointer-events: none; }
+.pl-watermark-layer span { color: #ffffff3d; font: 600 11px "IBM Plex Mono", monospace; white-space: nowrap; text-align: center; text-shadow: 0 1px 1px #0003; }
+.pl-capture-logo { position: absolute; top: 10px; left: 11px; z-index: 2; display: flex; align-items: center; gap: 7px; max-width: 70%; padding: 4px 8px 4px 4px; border-radius: 6px; background: #0b1311a6; color: #fff; }
+.pl-capture-logo img { height: 22px; max-width: 70px; object-fit: contain; }
+.pl-capture-logo strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-capture-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; font-size: 12px; font-weight: 800; color: #fff; flex: 0 0 22px; }
+.pl-capture-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; padding: 5px 11px; color: #fff; font-size: 9px; }
+.pl-capture-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pl-capture .camera-demo-label { top: 40px; }
+.pl-swatch { display: inline-flex; align-items: center; gap: 7px; font-family: "IBM Plex Mono", monospace; font-size: .85rem; }
+.pl-swatch > span { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line); }
+.pl-segmented { margin-bottom: 16px; flex-wrap: wrap; }
+.pl-segmented button { font-size: 12px; padding: 8px 13px; }
+
+/* Plano na empresa */
+.pl-plan-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.pl-plan-summary > div { display: grid; gap: 2px; }
+.pl-plan-summary small { color: var(--muted); font-size: .78rem; }
+.pl-price { display: flex; align-items: baseline; gap: 4px; margin: 0; }
+.pl-price strong { font-size: 1.5rem; letter-spacing: -.03em; }
+.pl-price span { color: var(--muted); font-size: .8rem; }
+
+/* Unidades */
+.pl-units { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.pl-unit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; }
+.pl-unit-count { min-width: 5.5rem; text-align: right; color: var(--muted); font-size: .78rem; font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
+.pl-unit-row .icon-button:disabled { opacity: .35; }
+.pl-unit-add { display: flex; gap: 8px; margin-top: 12px; }
+.pl-unit-add .field-control { flex: 1; min-width: 0; }
+
+/* Catálogo de planos */
+.pl-plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: 14px; }
+.pl-plan-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.pl-plan-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.pl-plan-card h3 { font-size: 1rem; }
+.pl-plan-card header small { color: var(--muted); font-size: .76rem; }
+.pl-plan-desc { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.pl-plan-limits { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .82rem; }
+.pl-plan-limits li { display: flex; align-items: center; gap: 7px; }
+.pl-plan-limits .icon { color: var(--primary); }
+.pl-plan-card footer { margin-top: auto !important; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; margin-top: 2px; border-top: 1px solid var(--line); font-size: .78rem; }
+.pl-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pl-check { display: flex; align-items: center; gap: 9px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: .85rem; cursor: pointer; min-width: 0; }
+.pl-check.is-on { border-color: var(--primary); background: var(--primary-soft); }
+.pl-using { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.pl-modal-copy { display: grid; gap: 10px; }
+.pl-modal-copy ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+@media (max-width: 1100px) {
+  .pl-form { grid-template-columns: minmax(0, 1fr); }
+  .pl-form-aside { position: static; order: -1; }
+  .pl-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .mobile-surface .pl-form-aside { order: 0; }
+  .mobile-surface .pl-grid-3, .mobile-surface .pl-checks { grid-template-columns: minmax(0, 1fr); }
+  .mobile-surface .pl-check { min-height: 48px; font-size: 15px; }
+  .mobile-surface .pl-unit-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .mobile-surface .pl-unit-row .field-control, .mobile-surface .pl-unit-add .field-control { min-height: 48px; font-size: 16px; }
+  .mobile-surface .pl-unit-count { grid-column: 1; grid-row: 2; min-width: 0; text-align: left; }
+  .mobile-surface .pl-unit-row .icon-button { grid-column: 2; grid-row: 1; width: 44px; height: 44px; }
+  .mobile-surface .pl-unit-add { flex-direction: column; }
+  .mobile-surface .pl-unit-add .btn { min-height: 48px; }
+  .mobile-surface .pl-usage-compact { max-width: none; width: 100%; }
+  .mobile-surface .pl-context .chip { margin-inline-start: 0; min-height: 36px; }
+  .mobile-surface .pl-plan-grid { grid-template-columns: minmax(0, 1fr); }
+  .mobile-surface .pl-plan-card footer .btn { min-height: 44px; }
+  .mobile-surface .pl-section-help { font-size: 13px; }
+  .mobile-surface .pl-page .tabs { margin-inline: -2px; }
+  .mobile-surface .pl-card-foot .btn { width: 100%; }
+  .mobile-surface .pl-segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .mobile-surface .pl-segmented button { min-height: 44px; font-size: 13px; }
+  .mobile-surface .pl-logo-actions .btn { min-height: 44px; }
+}

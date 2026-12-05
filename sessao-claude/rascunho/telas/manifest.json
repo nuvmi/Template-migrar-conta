@@ -1,0 +1,1073 @@
+[
+ {
+  "path": "/dashboard",
+  "title": "Central de monitoramento",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/dashboard",
+  "actual": "#/dashboard",
+  "file": "web/01-dashboard.jpg"
+ },
+ {
+  "path": "/design-system",
+  "title": "Sistema de design",
+  "section": "Projeto",
+  "tag": "web",
+  "route": "/design-system",
+  "actual": "#/design-system",
+  "file": "web/02-design-system.jpg"
+ },
+ {
+  "path": "/mapa-de-telas",
+  "title": "Mapa de telas",
+  "section": "Projeto",
+  "tag": "web",
+  "route": "/mapa-de-telas",
+  "actual": "#/mapa-de-telas",
+  "file": "web/03-mapa-de-telas.jpg"
+ },
+ {
+  "path": "/login",
+  "title": "Entrar",
+  "section": "Acesso",
+  "tag": "web",
+  "route": "/login",
+  "actual": "#/login",
+  "file": "web/04-login.jpg"
+ },
+ {
+  "path": "/recuperar-senha",
+  "title": "Recuperar acesso",
+  "section": "Acesso",
+  "tag": "web",
+  "route": "/recuperar-senha",
+  "actual": "#/recuperar-senha",
+  "file": "web/05-recuperar-senha.jpg"
+ },
+ {
+  "path": "/redefinir-senha",
+  "title": "Redefinir senha",
+  "section": "Acesso",
+  "tag": "web",
+  "route": "/redefinir-senha",
+  "actual": "#/redefinir-senha",
+  "file": "web/06-redefinir-senha.jpg"
+ },
+ {
+  "path": "/sessao-expirada",
+  "title": "Sessão expirada",
+  "section": "Acesso",
+  "tag": "web",
+  "route": "/sessao-expirada",
+  "actual": "#/sessao-expirada",
+  "file": "web/07-sessao-expirada.jpg"
+ },
+ {
+  "path": "/acesso-negado",
+  "title": "Acesso negado",
+  "section": "Estados",
+  "tag": "web",
+  "route": "/acesso-negado",
+  "actual": "#/acesso-negado",
+  "file": "web/08-acesso-negado.jpg"
+ },
+ {
+  "path": "/indisponivel",
+  "title": "Serviço indisponível",
+  "section": "Estados",
+  "tag": "web",
+  "route": "/indisponivel",
+  "actual": "#/indisponivel",
+  "file": "web/09-indisponivel.jpg"
+ },
+ {
+  "path": "/404",
+  "title": "Página não encontrada",
+  "section": "Estados",
+  "tag": "web",
+  "route": "/404",
+  "actual": "#/404",
+  "file": "web/10-404.jpg"
+ },
+ {
+  "path": "/mapa",
+  "title": "Mapa",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/mapa",
+  "actual": "#/mapa",
+  "file": "web/11-mapa.jpg"
+ },
+ {
+  "path": "/ao-vivo",
+  "title": "Ao vivo",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/ao-vivo",
+  "actual": "#/ao-vivo",
+  "file": "web/12-ao-vivo.jpg"
+ },
+ {
+  "path": "/gravacoes",
+  "title": "Gravações",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/gravacoes",
+  "actual": "#/gravacoes",
+  "file": "web/13-gravacoes.jpg"
+ },
+ {
+  "path": "/cameras",
+  "title": "Câmeras",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/cameras",
+  "actual": "#/cameras",
+  "file": "web/14-cameras.jpg"
+ },
+ {
+  "path": "/cameras/nova",
+  "title": "Nova câmera",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/cameras/nova",
+  "actual": "#/cameras/nova",
+  "file": "web/15-cameras-nova.jpg"
+ },
+ {
+  "path": "/cameras/:id",
+  "title": "Detalhes da câmera",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/cameras/cam-01",
+  "actual": "#/cameras/cam-01",
+  "file": "web/16-cameras-id.jpg"
+ },
+ {
+  "path": "/cameras/:id/editar",
+  "title": "Editar câmera",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/cameras/cam-01/editar",
+  "actual": "#/cameras/cam-01/editar",
+  "file": "web/17-cameras-id-editar.jpg"
+ },
+ {
+  "path": "/mosaicos",
+  "title": "Mosaicos",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/mosaicos",
+  "actual": "#/mosaicos",
+  "file": "web/18-mosaicos.jpg"
+ },
+ {
+  "path": "/mosaicos/novo",
+  "title": "Novo mosaico",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/mosaicos/novo",
+  "actual": "#/mosaicos/novo",
+  "file": "web/19-mosaicos-novo.jpg"
+ },
+ {
+  "path": "/mosaicos/:id",
+  "title": "Detalhes do mosaico",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/mosaicos/mos-01",
+  "actual": "#/mosaicos/mos-01",
+  "file": "web/20-mosaicos-id.jpg"
+ },
+ {
+  "path": "/mosaicos/:id/editar",
+  "title": "Editar mosaico",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/mosaicos/mos-01/editar",
+  "actual": "#/mosaicos/mos-01/editar",
+  "file": "web/21-mosaicos-id-editar.jpg"
+ },
+ {
+  "path": "/facial/pessoas",
+  "title": "Pessoas de referência",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/facial/pessoas",
+  "actual": "#/facial/pessoas",
+  "file": "web/22-facial-pessoas.jpg"
+ },
+ {
+  "path": "/alertas",
+  "title": "Alertas",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/alertas",
+  "actual": "#/alertas",
+  "file": "web/23-alertas.jpg"
+ },
+ {
+  "path": "/alertas/:id",
+  "title": "Alerta",
+  "section": "Operação",
+  "tag": "web",
+  "route": "/alertas/evt-001",
+  "actual": "#/alertas/evt-001",
+  "file": "web/24-alertas-id.jpg"
+ },
+ {
+  "path": "/facial",
+  "title": "Reconhecimento facial",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/facial",
+  "actual": "#/facial",
+  "file": "web/25-facial.jpg"
+ },
+ {
+  "path": "/facial/:id",
+  "title": "Evento facial",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/facial/evt-003",
+  "actual": "#/facial/evt-003",
+  "file": "web/26-facial-id.jpg"
+ },
+ {
+  "path": "/objetos",
+  "title": "Detecção de objetos",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/objetos",
+  "actual": "#/objetos",
+  "file": "web/27-objetos.jpg"
+ },
+ {
+  "path": "/objetos/:id",
+  "title": "Detecção de objeto",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/objetos/evt-001",
+  "actual": "#/objetos/evt-001",
+  "file": "web/28-objetos-id.jpg"
+ },
+ {
+  "path": "/prevencao-de-perdas",
+  "title": "Prevenção de perdas",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/prevencao-de-perdas",
+  "actual": "#/prevencao-de-perdas",
+  "file": "web/29-prevencao-de-perdas.jpg"
+ },
+ {
+  "path": "/prevencao-de-perdas/:id",
+  "title": "Ocorrência de prevenção",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/prevencao-de-perdas/evt-005",
+  "actual": "#/prevencao-de-perdas/evt-005",
+  "file": "web/30-prevencao-de-perdas-id.jpg"
+ },
+ {
+  "path": "/ocr-lpr",
+  "title": "OCR / LPR",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/ocr-lpr",
+  "actual": "#/ocr-lpr",
+  "file": "web/31-ocr-lpr.jpg"
+ },
+ {
+  "path": "/ocr-lpr/:id",
+  "title": "Leitura OCR / LPR",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/ocr-lpr/evt-002",
+  "actual": "#/ocr-lpr/evt-002",
+  "file": "web/32-ocr-lpr-id.jpg"
+ },
+ {
+  "path": "/machine-learning",
+  "title": "Machine learning",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/machine-learning",
+  "actual": "#/machine-learning",
+  "file": "web/33-machine-learning.jpg"
+ },
+ {
+  "path": "/machine-learning/:id",
+  "title": "Modelo",
+  "section": "Analíticos",
+  "tag": "web",
+  "route": "/machine-learning/mod-01",
+  "actual": "#/machine-learning/mod-01",
+  "file": "web/34-machine-learning-id.jpg"
+ },
+ {
+  "path": "/perimetros",
+  "title": "Perímetros",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/perimetros",
+  "actual": "#/perimetros",
+  "file": "web/35-perimetros.jpg"
+ },
+ {
+  "path": "/perimetros/novo",
+  "title": "Novo perímetro",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/perimetros/novo",
+  "actual": "#/perimetros/novo",
+  "file": "web/36-perimetros-novo.jpg"
+ },
+ {
+  "path": "/perimetros/:id/editar",
+  "title": "Editar perímetro",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/perimetros/per-01/editar",
+  "actual": "#/perimetros/per-01/editar",
+  "file": "web/37-perimetros-id-editar.jpg"
+ },
+ {
+  "path": "/perimetros/:id",
+  "title": "Perímetro",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/perimetros/per-01",
+  "actual": "#/perimetros/per-01",
+  "file": "web/38-perimetros-id.jpg"
+ },
+ {
+  "path": "/usuarios",
+  "title": "Usuários",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/usuarios",
+  "actual": "#/usuarios",
+  "file": "web/39-usuarios.jpg"
+ },
+ {
+  "path": "/usuarios/novo",
+  "title": "Novo usuário",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/usuarios/novo",
+  "actual": "#/usuarios/novo",
+  "file": "web/40-usuarios-novo.jpg"
+ },
+ {
+  "path": "/usuarios/perfis",
+  "title": "Perfis de acesso",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/usuarios/perfis",
+  "actual": "#/usuarios/perfis",
+  "file": "web/41-usuarios-perfis.jpg"
+ },
+ {
+  "path": "/usuarios/:id/editar",
+  "title": "Editar usuário",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/usuarios/usr-01/editar",
+  "actual": "#/usuarios/usr-01/editar",
+  "file": "web/42-usuarios-id-editar.jpg"
+ },
+ {
+  "path": "/usuarios/:id",
+  "title": "Detalhes de usuário",
+  "section": "Gestão",
+  "tag": "web",
+  "route": "/usuarios/usr-01",
+  "actual": "#/usuarios/usr-01",
+  "file": "web/43-usuarios-id.jpg"
+ },
+ {
+  "path": "/empresas",
+  "title": "Empresas",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/empresas",
+  "actual": "#/empresas",
+  "file": "web/44-empresas.jpg"
+ },
+ {
+  "path": "/empresas/nova",
+  "title": "Nova empresa",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/empresas/nova",
+  "actual": "#/empresas/nova",
+  "file": "web/45-empresas-nova.jpg"
+ },
+ {
+  "path": "/empresas/:id/editar",
+  "title": "Editar empresa",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/empresas/emp-01/editar",
+  "actual": "#/empresas/emp-01/editar",
+  "file": "web/46-empresas-id-editar.jpg"
+ },
+ {
+  "path": "/empresas/:id",
+  "title": "Detalhes de empresa",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/empresas/emp-01",
+  "actual": "#/empresas/emp-01",
+  "file": "web/47-empresas-id.jpg"
+ },
+ {
+  "path": "/revendas",
+  "title": "Revendas",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/revendas",
+  "actual": "#/revendas",
+  "file": "web/48-revendas.jpg"
+ },
+ {
+  "path": "/revendas/nova",
+  "title": "Nova revenda",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/revendas/nova",
+  "actual": "#/revendas/nova",
+  "file": "web/49-revendas-nova.jpg"
+ },
+ {
+  "path": "/revendas/:id/editar",
+  "title": "Editar revenda",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/revendas/rev-01/editar",
+  "actual": "#/revendas/rev-01/editar",
+  "file": "web/50-revendas-id-editar.jpg"
+ },
+ {
+  "path": "/revendas/:id",
+  "title": "Detalhes de revenda",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/revendas/rev-01",
+  "actual": "#/revendas/rev-01",
+  "file": "web/51-revendas-id.jpg"
+ },
+ {
+  "path": "/ia-telefonica",
+  "title": "IA telefônica",
+  "section": "IA Telefônica",
+  "tag": "web",
+  "route": "/ia-telefonica",
+  "actual": "#/ia-telefonica",
+  "file": "web/52-ia-telefonica.jpg"
+ },
+ {
+  "path": "/ia-telefonica/configuracao",
+  "title": "Configuração da assistente",
+  "section": "IA Telefônica",
+  "tag": "web",
+  "route": "/ia-telefonica/configuracao",
+  "actual": "#/ia-telefonica/configuracao",
+  "file": "web/53-ia-telefonica-configuracao.jpg"
+ },
+ {
+  "path": "/ia-telefonica/chamadas/:id",
+  "title": "Detalhes da chamada",
+  "section": "IA Telefônica",
+  "tag": "web",
+  "route": "/ia-telefonica/chamadas/call-01",
+  "actual": "#/ia-telefonica/chamadas/call-01",
+  "file": "web/54-ia-telefonica-chamadas-id.jpg"
+ },
+ {
+  "path": "/armazenamento",
+  "title": "Armazenamento",
+  "section": "Infraestrutura",
+  "tag": "web",
+  "route": "/armazenamento",
+  "actual": "#/armazenamento",
+  "file": "web/55-armazenamento.jpg"
+ },
+ {
+  "path": "/servidor",
+  "title": "Status do servidor",
+  "section": "Infraestrutura",
+  "tag": "web",
+  "route": "/servidor",
+  "actual": "#/servidor",
+  "file": "web/56-servidor.jpg"
+ },
+ {
+  "path": "/email-seguranca",
+  "title": "E-mail e segurança",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/email-seguranca",
+  "actual": "#/email-seguranca",
+  "file": "web/57-email-seguranca.jpg"
+ },
+ {
+  "path": "/perfil",
+  "title": "Meu perfil",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/perfil",
+  "actual": "#/perfil",
+  "file": "web/58-perfil.jpg"
+ },
+ {
+  "path": "/preferencias",
+  "title": "Preferências",
+  "section": "Administração",
+  "tag": "web",
+  "route": "/preferencias",
+  "actual": "#/preferencias",
+  "file": "web/59-preferencias.jpg"
+ },
+ {
+  "path": "/design-system",
+  "title": "Sistema de design",
+  "section": "Projeto",
+  "tag": "mobile",
+  "route": "/design-system",
+  "actual": "#/design-system",
+  "file": "mobile/01-design-system.jpg"
+ },
+ {
+  "path": "/mapa-de-telas",
+  "title": "Mapa de telas",
+  "section": "Projeto",
+  "tag": "mobile",
+  "route": "/mapa-de-telas",
+  "actual": "#/mapa-de-telas",
+  "file": "mobile/02-mapa-de-telas.jpg"
+ },
+ {
+  "path": "/dashboard",
+  "title": "Início",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/dashboard",
+  "actual": "#/dashboard",
+  "file": "mobile/03-dashboard.jpg"
+ },
+ {
+  "path": "/login",
+  "title": "Entrar",
+  "section": "Acesso",
+  "tag": "mobile",
+  "route": "/login",
+  "actual": "#/login",
+  "file": "mobile/04-login.jpg"
+ },
+ {
+  "path": "/recuperar-senha",
+  "title": "Recuperar acesso",
+  "section": "Acesso",
+  "tag": "mobile",
+  "route": "/recuperar-senha",
+  "actual": "#/recuperar-senha",
+  "file": "mobile/05-recuperar-senha.jpg"
+ },
+ {
+  "path": "/redefinir-senha",
+  "title": "Redefinir senha",
+  "section": "Acesso",
+  "tag": "mobile",
+  "route": "/redefinir-senha",
+  "actual": "#/redefinir-senha",
+  "file": "mobile/06-redefinir-senha.jpg"
+ },
+ {
+  "path": "/sessao-expirada",
+  "title": "Sessão expirada",
+  "section": "Acesso",
+  "tag": "mobile",
+  "route": "/sessao-expirada",
+  "actual": "#/sessao-expirada",
+  "file": "mobile/07-sessao-expirada.jpg"
+ },
+ {
+  "path": "/acesso-negado",
+  "title": "Acesso negado",
+  "section": "Estados",
+  "tag": "mobile",
+  "route": "/acesso-negado",
+  "actual": "#/acesso-negado",
+  "file": "mobile/08-acesso-negado.jpg"
+ },
+ {
+  "path": "/indisponivel",
+  "title": "Serviço indisponível",
+  "section": "Estados",
+  "tag": "mobile",
+  "route": "/indisponivel",
+  "actual": "#/indisponivel",
+  "file": "mobile/09-indisponivel.jpg"
+ },
+ {
+  "path": "/404",
+  "title": "Página não encontrada",
+  "section": "Estados",
+  "tag": "mobile",
+  "route": "/404",
+  "actual": "#/404",
+  "file": "mobile/10-404.jpg"
+ },
+ {
+  "path": "/mapa",
+  "title": "Mapa",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/mapa",
+  "actual": "#/mapa",
+  "file": "mobile/11-mapa.jpg"
+ },
+ {
+  "path": "/ao-vivo",
+  "title": "Ao vivo",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/ao-vivo",
+  "actual": "#/ao-vivo",
+  "file": "mobile/12-ao-vivo.jpg"
+ },
+ {
+  "path": "/gravacoes",
+  "title": "Gravações",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/gravacoes",
+  "actual": "#/gravacoes",
+  "file": "mobile/13-gravacoes.jpg"
+ },
+ {
+  "path": "/cameras",
+  "title": "Câmeras",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/cameras",
+  "actual": "#/cameras",
+  "file": "mobile/14-cameras.jpg"
+ },
+ {
+  "path": "/cameras/nova",
+  "title": "Nova câmera",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/cameras/nova",
+  "actual": "#/cameras/nova",
+  "file": "mobile/15-cameras-nova.jpg"
+ },
+ {
+  "path": "/cameras/:id",
+  "title": "Detalhes da câmera",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/cameras/cam-01",
+  "actual": "#/cameras/cam-01",
+  "file": "mobile/16-cameras-id.jpg"
+ },
+ {
+  "path": "/cameras/:id/editar",
+  "title": "Editar câmera",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/cameras/cam-01/editar",
+  "actual": "#/cameras/cam-01/editar",
+  "file": "mobile/17-cameras-id-editar.jpg"
+ },
+ {
+  "path": "/mosaicos",
+  "title": "Mosaicos",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/mosaicos",
+  "actual": "#/mosaicos",
+  "file": "mobile/18-mosaicos.jpg"
+ },
+ {
+  "path": "/mosaicos/novo",
+  "title": "Novo mosaico",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/mosaicos/novo",
+  "actual": "#/mosaicos/novo",
+  "file": "mobile/19-mosaicos-novo.jpg"
+ },
+ {
+  "path": "/mosaicos/:id",
+  "title": "Detalhes do mosaico",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/mosaicos/mos-01",
+  "actual": "#/mosaicos/mos-01",
+  "file": "mobile/20-mosaicos-id.jpg"
+ },
+ {
+  "path": "/mosaicos/:id/editar",
+  "title": "Editar mosaico",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/mosaicos/mos-01/editar",
+  "actual": "#/mosaicos/mos-01/editar",
+  "file": "mobile/21-mosaicos-id-editar.jpg"
+ },
+ {
+  "path": "/facial/pessoas",
+  "title": "Pessoas de referência",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/facial/pessoas",
+  "actual": "#/facial/pessoas",
+  "file": "mobile/22-facial-pessoas.jpg"
+ },
+ {
+  "path": "/alertas",
+  "title": "Alertas",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/alertas",
+  "actual": "#/alertas",
+  "file": "mobile/23-alertas.jpg"
+ },
+ {
+  "path": "/alertas/:id",
+  "title": "Alerta",
+  "section": "Operação",
+  "tag": "mobile",
+  "route": "/alertas/evt-001",
+  "actual": "#/alertas/evt-001",
+  "file": "mobile/24-alertas-id.jpg"
+ },
+ {
+  "path": "/facial",
+  "title": "Reconhecimento facial",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/facial",
+  "actual": "#/facial",
+  "file": "mobile/25-facial.jpg"
+ },
+ {
+  "path": "/facial/:id",
+  "title": "Evento facial",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/facial/evt-003",
+  "actual": "#/facial/evt-003",
+  "file": "mobile/26-facial-id.jpg"
+ },
+ {
+  "path": "/objetos",
+  "title": "Detecção de objetos",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/objetos",
+  "actual": "#/objetos",
+  "file": "mobile/27-objetos.jpg"
+ },
+ {
+  "path": "/objetos/:id",
+  "title": "Detecção de objeto",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/objetos/evt-001",
+  "actual": "#/objetos/evt-001",
+  "file": "mobile/28-objetos-id.jpg"
+ },
+ {
+  "path": "/prevencao-de-perdas",
+  "title": "Prevenção de perdas",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/prevencao-de-perdas",
+  "actual": "#/prevencao-de-perdas",
+  "file": "mobile/29-prevencao-de-perdas.jpg"
+ },
+ {
+  "path": "/prevencao-de-perdas/:id",
+  "title": "Ocorrência de prevenção",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/prevencao-de-perdas/evt-005",
+  "actual": "#/prevencao-de-perdas/evt-005",
+  "file": "mobile/30-prevencao-de-perdas-id.jpg"
+ },
+ {
+  "path": "/ocr-lpr",
+  "title": "OCR / LPR",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/ocr-lpr",
+  "actual": "#/ocr-lpr",
+  "file": "mobile/31-ocr-lpr.jpg"
+ },
+ {
+  "path": "/ocr-lpr/:id",
+  "title": "Leitura OCR / LPR",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/ocr-lpr/evt-002",
+  "actual": "#/ocr-lpr/evt-002",
+  "file": "mobile/32-ocr-lpr-id.jpg"
+ },
+ {
+  "path": "/machine-learning",
+  "title": "Machine learning",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/machine-learning",
+  "actual": "#/machine-learning",
+  "file": "mobile/33-machine-learning.jpg"
+ },
+ {
+  "path": "/machine-learning/:id",
+  "title": "Modelo",
+  "section": "Analíticos",
+  "tag": "mobile",
+  "route": "/machine-learning/mod-01",
+  "actual": "#/machine-learning/mod-01",
+  "file": "mobile/34-machine-learning-id.jpg"
+ },
+ {
+  "path": "/perimetros",
+  "title": "Perímetros",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/perimetros",
+  "actual": "#/perimetros",
+  "file": "mobile/35-perimetros.jpg"
+ },
+ {
+  "path": "/perimetros/novo",
+  "title": "Novo perímetro",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/perimetros/novo",
+  "actual": "#/perimetros/novo",
+  "file": "mobile/36-perimetros-novo.jpg"
+ },
+ {
+  "path": "/perimetros/:id/editar",
+  "title": "Editar perímetro",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/perimetros/per-01/editar",
+  "actual": "#/perimetros/per-01/editar",
+  "file": "mobile/37-perimetros-id-editar.jpg"
+ },
+ {
+  "path": "/perimetros/:id",
+  "title": "Perímetro",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/perimetros/per-01",
+  "actual": "#/perimetros/per-01",
+  "file": "mobile/38-perimetros-id.jpg"
+ },
+ {
+  "path": "/usuarios",
+  "title": "Usuários",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/usuarios",
+  "actual": "#/usuarios",
+  "file": "mobile/39-usuarios.jpg"
+ },
+ {
+  "path": "/usuarios/novo",
+  "title": "Novo usuário",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/usuarios/novo",
+  "actual": "#/usuarios/novo",
+  "file": "mobile/40-usuarios-novo.jpg"
+ },
+ {
+  "path": "/usuarios/perfis",
+  "title": "Perfis de acesso",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/usuarios/perfis",
+  "actual": "#/usuarios/perfis",
+  "file": "mobile/41-usuarios-perfis.jpg"
+ },
+ {
+  "path": "/usuarios/:id/editar",
+  "title": "Editar usuário",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/usuarios/usr-01/editar",
+  "actual": "#/usuarios/usr-01/editar",
+  "file": "mobile/42-usuarios-id-editar.jpg"
+ },
+ {
+  "path": "/usuarios/:id",
+  "title": "Detalhes de usuário",
+  "section": "Gestão",
+  "tag": "mobile",
+  "route": "/usuarios/usr-01",
+  "actual": "#/usuarios/usr-01",
+  "file": "mobile/43-usuarios-id.jpg"
+ },
+ {
+  "path": "/empresas",
+  "title": "Empresas",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/empresas",
+  "actual": "#/empresas",
+  "file": "mobile/44-empresas.jpg"
+ },
+ {
+  "path": "/empresas/nova",
+  "title": "Nova empresa",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/empresas/nova",
+  "actual": "#/empresas/nova",
+  "file": "mobile/45-empresas-nova.jpg"
+ },
+ {
+  "path": "/empresas/:id/editar",
+  "title": "Editar empresa",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/empresas/emp-01/editar",
+  "actual": "#/empresas/emp-01/editar",
+  "file": "mobile/46-empresas-id-editar.jpg"
+ },
+ {
+  "path": "/empresas/:id",
+  "title": "Detalhes de empresa",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/empresas/emp-01",
+  "actual": "#/empresas/emp-01",
+  "file": "mobile/47-empresas-id.jpg"
+ },
+ {
+  "path": "/revendas",
+  "title": "Revendas",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/revendas",
+  "actual": "#/revendas",
+  "file": "mobile/48-revendas.jpg"
+ },
+ {
+  "path": "/revendas/nova",
+  "title": "Nova revenda",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/revendas/nova",
+  "actual": "#/revendas/nova",
+  "file": "mobile/49-revendas-nova.jpg"
+ },
+ {
+  "path": "/revendas/:id/editar",
+  "title": "Editar revenda",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/revendas/rev-01/editar",
+  "actual": "#/revendas/rev-01/editar",
+  "file": "mobile/50-revendas-id-editar.jpg"
+ },
+ {
+  "path": "/revendas/:id",
+  "title": "Detalhes de revenda",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/revendas/rev-01",
+  "actual": "#/revendas/rev-01",
+  "file": "mobile/51-revendas-id.jpg"
+ },
+ {
+  "path": "/ia-telefonica",
+  "title": "IA telefônica",
+  "section": "IA Telefônica",
+  "tag": "mobile",
+  "route": "/ia-telefonica",
+  "actual": "#/ia-telefonica",
+  "file": "mobile/52-ia-telefonica.jpg"
+ },
+ {
+  "path": "/ia-telefonica/configuracao",
+  "title": "Configuração da assistente",
+  "section": "IA Telefônica",
+  "tag": "mobile",
+  "route": "/ia-telefonica/configuracao",
+  "actual": "#/ia-telefonica/configuracao",
+  "file": "mobile/53-ia-telefonica-configuracao.jpg"
+ },
+ {
+  "path": "/ia-telefonica/chamadas/:id",
+  "title": "Detalhes da chamada",
+  "section": "IA Telefônica",
+  "tag": "mobile",
+  "route": "/ia-telefonica/chamadas/call-01",
+  "actual": "#/ia-telefonica/chamadas/call-01",
+  "file": "mobile/54-ia-telefonica-chamadas-id.jpg"
+ },
+ {
+  "path": "/armazenamento",
+  "title": "Armazenamento",
+  "section": "Infraestrutura",
+  "tag": "mobile",
+  "route": "/armazenamento",
+  "actual": "#/armazenamento",
+  "file": "mobile/55-armazenamento.jpg"
+ },
+ {
+  "path": "/servidor",
+  "title": "Status do servidor",
+  "section": "Infraestrutura",
+  "tag": "mobile",
+  "route": "/servidor",
+  "actual": "#/servidor",
+  "file": "mobile/56-servidor.jpg"
+ },
+ {
+  "path": "/email-seguranca",
+  "title": "E-mail e segurança",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/email-seguranca",
+  "actual": "#/email-seguranca",
+  "file": "mobile/57-email-seguranca.jpg"
+ },
+ {
+  "path": "/perfil",
+  "title": "Meu perfil",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/perfil",
+  "actual": "#/perfil",
+  "file": "mobile/58-perfil.jpg"
+ },
+ {
+  "path": "/preferencias",
+  "title": "Preferências",
+  "section": "Administração",
+  "tag": "mobile",
+  "route": "/preferencias",
+  "actual": "#/preferencias",
+  "file": "mobile/59-preferencias.jpg"
+ },
+ {
+  "path": "/mais",
+  "title": "Mais",
+  "section": "Projeto",
+  "tag": "mobile",
+  "route": "/mais",
+  "actual": "#/mais",
+  "file": "mobile/60-mais.jpg"
+ }
+]

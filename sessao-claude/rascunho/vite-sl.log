@@ -1,0 +1,31 @@
+
+  VITE v8.4.1  ready in 132 ms
+
+  ➜  Local:   http://localhost:5302/
+  ➜  Network: use --host to expose
+5:28:05 PM [vite] (client) hmr update /src/pages/supervisao/requests/NewRequest.tsx
+5:28:05 PM [vite] (client) hmr update /src/pages/supervisao/requests/shared.tsx
+5:28:05 PM [vite] (client) hmr update /src/pages/supervisao/requests/RequestDetail.tsx
+5:28:05 PM [vite] (client) hmr update /src/styles/solicitacoes.css
+5:28:20 PM [vite] (client) hmr update /src/pages/supervisao/requests/shared.tsx
+5:28:20 PM [vite] (client) hmr update /src/styles/solicitacoes.css
+5:28:43 PM [vite] (client) hmr update /src/styles/supervisao.css
+5:28:57 PM [vite] (client) hmr update /src/layout/AppLayout.tsx, /src/App.tsx, /src/pages/supervisao/Solicitacoes.tsx, /src/layout/shellActions.tsx, /src/layout/ImpersonationBanner.tsx, /src/layout/CriticalAlert.tsx, /src/pages/administracao/avisos/AlertBell.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/components/CameraTile.tsx, /src/pages/supervisao/requests/RequestDetail.tsx, /src/pages/supervisao/requests/NewRequest.tsx, /src/pages/supervisao/AcessoLiberado.tsx, /src/pages/acesso/StatePages.tsx and 2 more
+5:30:27 PM [vite] (client) hmr update /src/styles/supervisao.css
+5:30:36 PM [vite] (client) hmr update /src/pages/supervisao/requests/RequestDetail.tsx
+5:30:39 PM [vite] (client) hmr update /src/styles/solicitacoes.css
+5:30:52 PM [vite] (client) hmr update /src/pages/supervisao/AcessoLiberado.tsx
+5:30:52 PM [vite] (client) hmr update /src/pages/supervisao/requests/RequestDetail.tsx
+5:30:52 PM [vite] (client) hmr update /src/pages/supervisao/Solicitacoes.tsx
+5:30:52 PM [vite] (client) hmr update /src/pages/supervisao/requests/shared.tsx
+5:32:06 PM [vite] (client) hmr update /src/layout/AppLayout.tsx, /src/App.tsx, /src/pages/supervisao/Solicitacoes.tsx, /src/layout/shellActions.tsx, /src/layout/ImpersonationBanner.tsx, /src/layout/CriticalAlert.tsx, /src/pages/administracao/avisos/AlertBell.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/components/CameraTile.tsx, /src/pages/supervisao/requests/RequestDetail.tsx, /src/pages/supervisao/requests/NewRequest.tsx, /src/pages/supervisao/AcessoLiberado.tsx, /src/pages/acesso/AuthPages.tsx and 4 more
+5:32:06 PM [vite] (client) hmr invalidate /src/layout/shellActions.tsx Could not Fast Refresh ("useShellActions" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:32:06 PM [vite] (client) hmr update /src/layout/AppLayout.tsx
+5:32:06 PM [vite] (client) hmr invalidate /src/pages/administracao/avisos/AlertBell.tsx Could not Fast Refresh ("dndLabel" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:32:06 PM [vite] (client) hmr update /src/layout/AppLayout.tsx
+5:32:06 PM [vite] (client) hmr invalidate /src/components/CameraTile.tsx Could not Fast Refresh ("formatTimestamp" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:32:06 PM [vite] (client) hmr update /src/layout/CriticalAlert.tsx
+5:32:06 PM [vite] (client) hmr invalidate /src/pages/administracao/shared.tsx Could not Fast Refresh ("decimal" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:32:06 PM [vite] (client) hmr update /src/layout/AppLayout.tsx, /src/layout/ImpersonationBanner.tsx
+5:32:06 PM [vite] (client) hmr invalidate /src/pages/supervisao/requests/shared.tsx Could not Fast Refresh ("askText" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:32:06 PM [vite] (client) hmr update /src/pages/supervisao/Solicitacoes.tsx, /src/pages/supervisao/requests/RequestDetail.tsx, /src/pages/supervisao/requests/NewRequest.tsx, /src/pages/supervisao/AcessoLiberado.tsx

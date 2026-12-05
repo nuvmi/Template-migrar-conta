@@ -1,0 +1,19 @@
+NUVMI Vision — notas de origem do conteúdo comercial
+Consulta: 2 de dezembro de 2026.
+
+Fontes:
+- Briefing e captura de tela fornecidos pelo usuário: câmeras, ao vivo, gravações, mosaicos, eventos, pessoas, objetos, placas, perímetros, horários e permissões.
+- https://nuvmi.vision/ — oferta pública de VMS, LPR/OCR, reconhecimento facial e Analytics; página consultada nesta tarefa.
+- https://nuvmi.vision/solucoes/lpr-ocr — confirmação da leitura com imagem/data/hora, listas, busca e dependência do cenário e da integração; página consultada nesta tarefa.
+- https://nuvmi.vision/solucoes/vms — condições de compatibilidade, retenção, perfis e múltiplas unidades; conteúdo consultado pelo coordenador nesta tarefa.
+- https://nuvmi.vision/solucoes/reconhecimento-facial — pessoas cadastradas, finalidade e acesso restrito; conteúdo consultado pelo coordenador nesta tarefa.
+- Documentação e interface demonstrativa já aprovadas de /workspace/sites/nuvmi-vision-mobile: documentação de analíticos e operação. Usadas apenas para descrever cenários de navegação demonstrados, sem sugerir integração de produção concluída.
+
+Decisões editoriais:
+- Textos originais. Nenhum preço, taxa de acerto, garantia, depoimento, número comercial ou parceiro inventado.
+- Os segmentos são aplicações propostas dos recursos; não representam clientes existentes nem implantações confirmadas.
+- LPR/OCR apresentado com foco em placas; não promete leitura genérica de documentos ou caracteres em qualquer situação.
+- Reconhecimento facial delimitado a referências cadastradas e cenários de acesso autorizado. Não oferece identificação irrestrita ou consulta de desconhecidos em bases externas.
+- Analytics descrito a partir das funções visíveis no sistema do usuário; o endereço /solucoes/analytics não estava acessível e não é usado como fonte.
+- Retenção, conectividade, compatibilidade e automação de portão dependem do projeto. Sem afirmação de aplicativos publicados em lojas ou conformidade legal automática.
+- Símbolos para o renderizador: camera, plate, face, scan; building, store, factory, truck, office, network.

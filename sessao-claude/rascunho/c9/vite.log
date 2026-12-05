@@ -1,0 +1,9 @@
+
+  VITE v8.4.1  ready in 161 ms
+
+  ➜  Local:   http://localhost:4193/
+  ➜  Network: use --host to expose
+9:59:25 PM [vite] (client) hmr update /src/components/map/PinPicker.tsx
+10:00:21 PM [vite] (client) hmr update /src/components/map/CameraMap.tsx
+10:02:18 PM [vite] (client) hmr update /src/styles/mapa.css
+10:02:33 PM [vite] (client) hmr update /src/styles/mapa.css

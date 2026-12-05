@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "status": "verified",
+  "scope": "Website institucional local para revisão; domínio público inalterado",
+  "automated": {
+    "tests_passed": 19,
+    "tests_failed": 0,
+    "pages_checked": 11,
+    "checks": [
+      "links internos",
+      "âncoras",
+      "assets",
+      "HTML/title/h1/ids",
+      "labels de formulário",
+      "validação e encoding do contato",
+      "reinicialização idempotente"
+    ]
+  },
+  "browser": {
+    "engine": "Chrome via CUA",
+    "static_site": [
+      "home inspecionada visualmente",
+      "abas por clique e teclado",
+      "vídeo: duração 25 s, readyState 4, reprodução confirmada",
+      "formulário vazio rejeitado",
+      "mensagem preparada e URL de WhatsApp com caracteres especiais, sem envio"
+    ],
+    "responsive": [
+      "viewports locais de 390 px e 320 px",
+      "menu mobile aberto e navegação confirmada",
+      "home compacta: clientWidth 303 px / scrollWidth 303 px com scrollbar do frame",
+      "página do aplicativo: clientWidth 373 px / scrollWidth 373 px com scrollbar do frame",
+      "contato mobile inspecionado"
+    ],
+    "portable": [
+      "home renderizada",
+      "troca de páginas e títulos",
+      "âncora entre home e condomínios",
+      "formulário com texto revisável",
+      "vídeo incorporado: 25 s, readyState 4, reprodução confirmada",
+      "demo mobile: início -> Câmeras",
+      "demo sistema: central de monitoramento -> Câmeras",
+      "modais fecham e retornam ao site"
+    ]
+  },
+  "fixes": [
+    "opção 1 a 8 câmeras reparada",
+    "ícones próprios dos segmentos",
+    "colisão da classe hero removida do componente de produto",
+    "intrínseco mínimo do grid ajustado em largura compacta",
+    "demos incorporadas em Blob URL independente para navegação por hash"
+  ],
+  "limits": [
+    "não publicado em hospedagem final",
+    "não há backend de leads ou integração CRM",
+    "demonstrações sem conexão com câmeras reais",
+    "sem teste em dispositivo físico iOS/Android",
+    "políticas jurídicas externas dependem de conteúdo final da NUVMI"
+  ]
+}

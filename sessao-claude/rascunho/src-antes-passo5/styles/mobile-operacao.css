@@ -1,0 +1,224 @@
+/* Gerado a partir da demo: regras do celular, ativas só abaixo de 768 px. */
+@media (max-width: 767px) {
+
+/* Operação dedicada a celular, inclusive dentro de janelas largas. */
+.mobile-surface :is(.op-detail-grid, .op-map-layout, .op-live-layout, .op-recording-layout, .op-mosaic-form-layout, .op-camera-cards, .op-mosaic-grid, .op-feed-grid) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 14px;
+}
+.mobile-surface :is(.op-toolbar, .op-filters, .op-recording-filters, .op-map-preview, .op-form .form-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 12px;
+}
+.mobile-surface :is(.op-search, .op-filter, .op-entity, .op-live-toolbar-title, .op-live-toolbar-title > div, .op-camera-card-info > span) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mobile-surface :is(.op-filter, .op-speed, .op-layout-label) {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mobile-surface :is(.op-filter .field-control, .op-search input, .op-speed select, .op-form .field-control) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+.mobile-surface :is(.op-toggle, .op-back, .op-table-action, .op-camera-card-info > a, .op-event-seek, .op-slot-summary a) {
+  min-height: 44px;
+  font-size: 14px;
+}
+.mobile-surface :is(.op-toggle, .op-map-controls button, .op-map-pin, .op-feed-open, .op-event-details) {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.mobile-surface :is(.op-entity strong, .op-camera-card-info strong, .op-feed-caption strong, .op-view-slot .camera-meta strong) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.mobile-surface :is(.op-camera-choice small, .op-event-text small, .op-camera-card-info small, .op-slot-summary small, .op-feed-caption small, .op-view-slot .camera-meta span, .op-visual-note) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.mobile-surface .op-view-toggle { width: 100%; }
+.mobile-surface .op-view-toggle .op-toggle { flex: 1; }
+.mobile-surface .op-inventory-page { gap: 14px; }
+.mobile-surface .op-inventory-page .page-header { margin-bottom: 0; }
+.mobile-surface .op-inventory-toolbar { gap: 10px; padding-bottom: 14px; }
+.mobile-surface .op-inventory-card .card-header { align-items: center; padding-block: 16px 12px; }
+.mobile-surface .op-disclosure {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.mobile-surface .op-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 12px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mobile-surface .op-disclosure > summary::-webkit-details-marker { display: none; }
+.mobile-surface .op-disclosure > summary::marker { content: ''; }
+.mobile-surface .op-disclosure > summary > span:first-child { display: flex; align-items: center; flex: 1; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.mobile-surface .op-disclosure > summary .icon { flex: 0 0 auto; color: var(--primary); }
+.mobile-surface .op-disclosure[open] > summary > .icon { transform: rotate(180deg); }
+.mobile-surface .op-disclosure > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 10px; }
+.mobile-surface .op-disclosure-body { display: grid; gap: 14px; padding: 4px 12px 12px; }
+.mobile-surface .op-camera-stats { margin-bottom: 0; }
+.mobile-surface .op-camera-card-info { display: grid; gap: 8px; }
+.mobile-surface .op-entity { width: 100%; }
+.mobile-surface .op-entity > span:last-child { min-width: 0; }
+.mobile-surface .op-definitions > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.mobile-surface .op-definitions dt { font-size: 12px; }
+.mobile-surface .op-definitions dd { font-size: 14px; }
+.mobile-surface .op-form-actions,
+.mobile-surface .op-mosaic-form-actions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  margin-inline: 0;
+  gap: 10px;
+}
+.mobile-surface .op-form-actions .btn { width: 100%; min-height: 48px; }
+.mobile-surface .op-check-row { min-height: 56px; align-items: center; font-size: 14px; }
+.mobile-surface .op-check-row input { width: 22px; height: 22px; margin: 0; }
+.mobile-surface .op-check-row small { font-size: 12px; }
+.mobile-surface .op-map-toolbar { padding: 14px; }
+.mobile-surface .op-map-view { height: 310px; min-height: 0; }
+.mobile-surface .op-map-pin { width: 44px; height: 44px; }
+.mobile-surface .op-map-pin svg { width: 18px; height: 18px; }
+.mobile-surface .op-map-controls { top: 12px; right: 12px; }
+.mobile-surface .op-map-controls button { width: 44px; height: 44px; }
+.mobile-surface .op-map-caption { inset-inline: 12px; bottom: 12px; font-size: 12px; }
+.mobile-surface .op-map-footer { padding: 14px; gap: 12px; font-size: 12px; }
+.mobile-surface .op-map-total { flex-basis: 100%; margin-inline-start: 0; }
+.mobile-surface .op-map-preview-actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+.mobile-surface :is(.op-map-list, .op-source-list) { max-height: none; overflow: visible; padding: 0; }
+.mobile-surface .op-camera-choice { min-height: 64px; padding: 12px; font-size: 14px; }
+.mobile-surface .op-live-panel { padding: 12px; }
+.mobile-surface .op-live-toolbar { display: grid; grid-template-columns: 1fr; padding: 0 0 14px; gap: 14px; }
+.mobile-surface .op-live-toolbar-title strong { font-size: 15px; }
+.mobile-surface .op-live-toolbar-title small { font-size: 12px; }
+.mobile-surface .op-view-tools { width: 100%; gap: 8px; }
+.mobile-surface .op-view-tools > .op-toggle { flex: 1; padding: 10px; }
+.mobile-surface .op-layout-choice { display: grid; gap: 6px; flex: 1 1 100%; min-width: 0; }
+.mobile-surface .op-layout-settings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.mobile-surface .op-layout-settings .op-toggle { min-width: 44px; font-size: 16px; }
+.mobile-surface .op-live-camera-picker { margin-bottom: 14px; }
+.mobile-surface .op-feed-grid { padding: 6px; gap: 12px; }
+.mobile-surface .op-feed-caption { padding: 10px; gap: 3px; }
+.mobile-surface .op-feed-open { top: 8px; right: 8px; width: 44px; height: 44px; }
+.mobile-surface .op-feed-open svg { width: 19px; height: 19px; }
+.mobile-surface .op-view-slot .camera-top { inset: 10px 10px auto; }
+.mobile-surface .op-view-slot .camera-live { max-width: calc(100% - 52px); padding: 5px 7px; font-size: 12px; white-space: normal; }
+.mobile-surface .op-view-slot .camera-demo-label { font-size: 10px; letter-spacing: .04em; }
+.mobile-surface .op-view-slot .camera-unavailable { gap: 6px; font-size: 14px; }
+.mobile-surface .op-view-slot .camera-unavailable :is(svg, span) { display: block; }
+.mobile-surface .op-view-empty { min-height: 130px; }
+.mobile-surface .op-view-empty small { font-size: 13px; }
+.mobile-surface .op-live-panel:is(:fullscreen, .op-expanded-view) {
+  width: min(100%, 480px);
+  max-width: 480px;
+  height: 100dvh;
+  margin-inline: auto;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.mobile-surface .op-recording-filters { margin-bottom: 14px; }
+.mobile-surface .op-day-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mobile-surface .op-day-navigation > button { width: 100%; min-height: 44px; padding: 8px; white-space: normal; }
+.mobile-surface .op-recording-label { font-size: 10px; }
+.mobile-surface .op-recording-gap { min-height: 160px; font-size: 14px; }
+.mobile-surface .op-recording-gap small { font-size: 12px; }
+.mobile-surface .op-transport { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding-block: 16px; }
+.mobile-surface .op-transport-buttons { grid-column: 1 / -1; justify-content: center; gap: 12px; }
+.mobile-surface .op-transport-buttons > .btn { min-height: 48px; min-width: 68px; font-size: 15px; }
+.mobile-surface .op-play { width: 52px; height: 52px; background: var(--primary); }
+.mobile-surface .op-playback-time { align-self: end; display: grid; align-content: center; min-height: 48px; font-size: 16px; text-align: center; }
+.mobile-surface .op-speed { width: 100%; }
+.mobile-surface .op-time-field { margin-bottom: 12px; }
+.mobile-surface .op-timeline-help { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+.mobile-surface .op-time-ticks { font-size: 11px; gap: 0; }
+.mobile-surface .op-time-ticks span:nth-child(even) { display: none; }
+.mobile-surface .op-time-track { height: 48px; margin: 4px 8px 10px; }
+.mobile-surface .op-time-rail { inset-block: 15px; }
+.mobile-surface .op-time-input { height: 48px; touch-action: pan-y; }
+.mobile-surface .op-time-input::-webkit-slider-thumb { width: 24px; height: 24px; border: 3px solid var(--surface); border-radius: 50%; background: var(--primary); }
+.mobile-surface .op-time-input::-moz-range-thumb { width: 20px; height: 20px; border: 3px solid var(--surface); border-radius: 50%; background: var(--primary); }
+.mobile-surface .op-time-cursor { inset-block: 8px; }
+.mobile-surface .op-time-event-dot {
+  position: absolute;
+  z-index: 2;
+  bottom: 2px;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--blue);
+  pointer-events: none;
+}
+.mobile-surface .op-time-legend { gap: 10px 14px; font-size: 12px; }
+.mobile-surface .op-time-events { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mobile-surface .op-time-marker {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  transform: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+}
+.mobile-surface .op-time-marker svg { color: var(--blue); }
+.mobile-surface .op-event-details { width: 44px; height: 44px; }
+.mobile-surface .op-recording-event { gap: 4px; }
+.mobile-surface .op-clip-list > button { min-height: 48px; font-size: 14px; padding: 12px; }
+.mobile-surface .op-mosaic-copy { flex-wrap: wrap; padding: 14px; gap: 10px; }
+.mobile-surface .op-mosaic-copy h3 { font-size: 16px; }
+.mobile-surface .op-mosaic-copy p { font-size: 12px; }
+.mobile-surface .op-mosaic-copy .op-toggle { min-height: 44px; padding: 10px; font-size: 14px; }
+.mobile-surface .op-slot-summary li { grid-template-columns: auto minmax(0, 1fr); padding: 10px; gap: 8px; }
+.mobile-surface .op-slot-summary li > .badge { grid-column: 2; justify-self: start; }
+.mobile-surface .op-slot-summary a { display: grid; align-content: center; }
+.mobile-surface .op-slot-num { width: 32px; height: 32px; font-size: 12px; }
+.mobile-surface .op-form-note { font-size: 13px; }
+
+}
+
+/* Ficha da câmera no celular (≤767 px): uma coluna, botões de toque e nada de rolagem lateral. */
+@media (max-width: 767px) {
+  .mobile-surface :is(.op-cd-health, .op-cd-config, .op-cd-algos) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .mobile-surface .op-cd-col { gap: 14px; }
+  .mobile-surface .op-cd-draft .btn { width: 100%; min-height: 44px; }
+  .mobile-surface .op-cd-uptime { gap: 2px; height: 1.75rem; }
+  .mobile-surface .op-cd-list > li { flex-wrap: wrap; }
+  .mobile-surface .op-cd-list > li > .badge,
+  .mobile-surface .op-cd-drop-time { margin-left: calc(2rem + .7rem); }
+  .mobile-surface .op-cd-reveal .btn { min-height: 44px; white-space: normal; }
+  .mobile-surface .op-cd-guides > summary { min-height: 48px; font-size: 14px; }
+  .mobile-surface .op-cd-guide-list p, .mobile-surface .op-cd-note { font-size: 13px; }
+  .mobile-surface .op-cd-wrap { min-width: 0; }
+  .mobile-surface .op-cd-algo { padding: 14px; }
+}

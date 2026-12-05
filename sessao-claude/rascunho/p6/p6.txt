@@ -1,0 +1,318 @@
+Passo 6. Listas de alerta de placas e faces
+NUVMI Vision (React). Estudo do sistema analítico de referência e proposta para a NUVMI, preparado em
+04/12/2026. Os trechos marcados (dedução) são interpretação minha.
+
+  O que este passo entrega:
+    1. Listas de alerta ( /listas-alerta ): uma tela só para placas, características, comportamento, pessoas e possíveis
+       clones.
+    2. Cadastro de alerta com motivo, categoria, prioridade, validade, onde vale (unidades, câmeras, horário) e quem é
+       avisado.
+    3. Busca por características (modelo, cor, tipo e pedaço da placa) e comportamento (qualquer veículo que passe N
+       vezes em M minutos).
+    4. Tela de conferência do alerta: imagem, leitura × lista, por onde passou e as respostas “É o veículo”, “Não é” e “Não
+       sei”.
+    5. Pessoas de interesse (faces) com as regras da LGPD: quem pode cadastrar, validade obrigatória e conferência
+       humana.
+    6. Possíveis clones: a mesma placa em dois lugares longe demais para o tempo entre as passagens.
+
+
+
+1. Como o sistema de referência faz
+
+1.1 Lista de alertas de placas (“blacklists”)
+
+
+
+
+Figura 1. Lista de blacklists: filtros por placa ou motivo, tipo, restrição, validade, operador e ordenação. Colunas: código colorido,
+placa, dados do veículo, operador, compartilhamento, criação, validade (vermelho quando vencida) e ações (enviar, ver, editar,
+excluir). Placas e nomes foram desfocados.
+
+    Tipos: Padrão (placa exata), Comportamental, Inteligente, Comboio, Coincidência e Controle de tráfego.
+    Restrição: uma lista aberta com 85 opções criadas pelos usuários. Há repetições (“FURTO”, “Furto”, “FURTO DE
+    VEICULO”; “Veiculo Clonado”, “VEÍCULO CLONADO”, “CLONE”), testes esquecidos (“testers”, “tete”, “Teste 2”,
+    “Teste da Plataforma”), opções vazias, nomes de clientes e até listas de permitidos misturadas (“Morador”,
+    “Uber”, “Entregador”, “Funcionário”).
+    Os alertas vencidos continuam aparecendo, com a data em vermelho.
+
+1.2 Cadastro do alerta de placa
+Figura 2. Cadastro em 3 partes: Placa (placa, marca, modelo, tipo, cor), Permissões (compartilhamento, restrição, validade, envio por
+WhatsApp, Telegram, SMS, e-mail e aplicativo, motivo e câmeras alvo) e Calendário (dias da semana). As partes ocultas foram
+mostradas só na tela, sem salvar.
+
+    Compartilhamento: restrito ao usuário, compartilhado com grupo ou com todos.
+    Validade: o padrão é de 3 meses. O motivo é um texto livre e opcional.
+    Câmeras alvo: vazio significa todas. O calendário de disparo pode ser todos os dias ou personalizado (dia da
+    semana com hora inicial e final).
+    Canais sem permissão aparecem apagados com o aviso “você não possui permissão”.
+1.3 Comportamental e Inteligente
+
+
+
+
+Figura 3. Blacklist Comportamental: “se um veículo for capturado 2 ou mais vezes dentro de um intervalo de 2 minutos, uma
+notificação será disparada”, nas câmeras escolhidas.
+
+
+
+
+Figura 4. Blacklist Inteligente: critérios de modelo, cor, tipo e fragmentos da placa, com um manual de “erros comuns em leituras”.
+
+    Comportamental serve para o carro que fica rondando: qualquer placa vista N vezes em M minutos.
+    Inteligente serve quando a testemunha só lembra “Hilux branca, placa começa com NUV”. É muito útil e vale
+    trazer.
+
+1.4 Notificações de blacklist
+Figura 5. Notificações: filtros por câmera, município, grupo e ponto, período, termo, tipo e restrição. Tabela com data, placa, tipo,
+câmera e mensagem. Placas e câmeras foram desfocadas.
+
+    A tabela não mostra a imagem da passagem, nem uma situação (confirmado ou não) ou quem tratou.
+    A mensagem é montada sem cuidado: “Veículo com restrição de ‘Sem restrições’ detectado”.
+    A mesma placa aparece várias vezes seguidas, sem agrupar.
+
+1.5 Faces
+
+
+
+
+Figura 6. Cadastro de faces em grade, com foto, nome e botões Blacklists, Editar e Excluir. As fotos e os nomes foram totalmente
+pixelados, porque são pessoas reais.
+
+
+
+
+Figura 7. Nova face, com as abas Dados básicos (nome, CPF, apelido, sexo, nascimento, nome da mãe, tipo de cadastro, descrição,
+“criar uma blacklist”), Endereço, Fotos, Características, Relações e Mandados de prisão.
+    Filtros: desaparecidos, cadastrados por usuários, com mandado de prisão. A situação pode ser suspeito,
+    ordem protetiva, condicional, tornozeleira, foragido, desaparecido ou localizado. Há também cabelo e
+    tipificação criminal.
+    É um cadastro de perfil policial, com muitos dados pessoais (CPF, mãe, endereço, relações).
+
+1.6 Possíveis placas clonadas
+
+
+
+
+Figura 8. Possíveis placas clonadas: filtros por placa, exclusão de combinações que costumam ser erro de leitura (0↔A, 8↔I, 1↔B),
+tipo de placa, situação (falso positivo, positivo confirmado, sem avaliação), câmera e período. Colunas: última captura, distância em
+linha reta, captura suspeita e ações.
+
+    A ideia é boa: a mesma placa em dois lugares a uma distância impossível de percorrer no tempo entre as
+    passagens. A exclusão de erros comuns de leitura reduz o ruído.
+
+  O que melhorar em relação à referência:
+      Categorias fixas e curtas no lugar de 85 restrições livres, com o motivo detalhado num campo à parte
+      (obrigatório).
+      Separar “alerta” de “permitido”: morador, prestador e funcionário são lista de acesso (Portaria), e não blacklist.
+      Alerta com imagem e conferência: todo aviso mostra a foto, a leitura e o que está na lista, e alguém confirma ou
+      descarta.
+      Validade que avisa antes de vencer (“renovar?”). Alertas vencidos saem da lista principal.
+      Faces só com proteção: dado biométrico é dado sensível na LGPD (seção 5).
+
+
+
+2. O que a NUVMI React tem hoje
+    /ocr-lpr : leituras de placas com câmera, data, confiança, prioridade e revisão (novo, em revisão, resolvido),
+    com a evidência de cada uma.
+    /facial e /facial/:id : eventos faciais. /facial/pessoas é um cadastro de demonstração só com texto
+    (nome fictício, referência, grupo, observação).
+    Na matriz de avisos (Passo 3), o tipo “Listas de alerta: placa ou face de interesse” já existe.
+    Nas regras de alarme (Passo 3), a resposta já pode gerar corte e enviar à central.
+Ainda não existem: o cadastro de alertas de placa, a busca por características, o comportamento, os clones, a
+conferência de alerta de lista e as regras de proteção para faces.
+3. Proposta: tela de listas de alerta
+
+
+
+
+Figura 9. Proposta da NUVMI: as abas Placas, Características, Comportamento, Pessoas e Possíveis clones. Cada linha mostra o alvo, a
+categoria e o motivo, a prioridade, onde vale, quem é avisado, a validade (com “vence em 3 dias / renovar?”) e o que aconteceu nos
+últimos 30 dias. Placas e referências são fictícias.
+
+    Onde fica: /listas-alerta , no menu Inteligência. /facial/pessoas passa a ser a aba “Pessoas”.
+    Categorias fixas (a NUVMI mantém a lista e a empresa só liga ou desliga):
+         Furto ou roubo;
+         Suspeito no local;
+         Proibido de entrar;
+         Desaparecido;
+         Clonado ou adulterado;
+         Comportamento;
+         Outro (pede descrição).
+    Uma categoria pode vir com prioridade padrão. Por exemplo, Furto e Desaparecido são críticas.
+    Coluna “Últimos 30 dias”: quantas passagens ou avisos, quantos confirmados e quantos falsos. Ajuda a ver se
+    o alerta ainda serve.
+    Vencimento: faixa “3 vencem nesta semana”. Aviso ao dono 7 dias antes e no dia, com botão “Renovar” (pede
+    de novo o motivo).
+    Importar planilha: modelo CSV com placa, categoria, motivo, validade e prioridade. Uma prévia mostra os
+    erros antes de salvar.
+    Alertas recebidos de fora: parceiros e órgãos públicos podem compartilhar alertas com a empresa. Eles
+    aparecem com o selo de quem enviou e só quem enviou pode editar.
+
+3.1 Cadastro de alerta (um formulário só, em seções)
+
+ Seção                     Campos
+
+ O quê                     Placa (com validação de formato antigo ou Mercosul e conversão automática entre eles) e,
+                           opcionalmente, tipo, cor e modelo. Na aba Características, os critérios (modelo, cor, tipo) e o
+                           pedaço da placa com curinga ( NUV?M4? ). Em Comportamento, “qualquer veículo” com N
+                           passagens em M minutos.
+ Por quê                Categoria (fixa), motivo obrigatório (ex.: número do B.O.) e anexo opcional.
+
+ Onde e quando          Unidades e/ou câmeras (vazio = todas a que a pessoa tem acesso), horários (pode atravessar a
+                        meia-noite, como no Passo 3) e validade obrigatória (padrão de 90 dias, máximo de 1 ano; para
+                        faces, máximo de 90 dias).
+
+ Quem é avisado         Prioridade, grupos e pessoas, e os canais conforme a matriz do Passo 3. Opções: enviar à central
+                        de monitoramento e gerar corte automático (Passo 2).
+
+ Compartilhar           Só eu, meus grupos, a empresa toda ou parceiros (com a aprovação do administrador).
+
+
+3.2 Leitura parecida e erros comuns
+   A comparação considera as trocas comuns de leitura: 0↔O↔D , 1↔I , 8↔B , 5↔S , 2↔Z .
+   Uma placa com uma letra trocada vira “possível” (atenção, e não crítica) e mostra qual caractere diferiu.
+   O alerta pode exigir “só placa exata”.
+4. Proposta: conferência do alerta
+
+
+
+
+Figura 10. Proposta da NUVMI: o alerta de lista mostra a imagem da passagem com a placa marcada, a placa lida × a placa da lista,
+por que avisou (lista, motivo, validade, o que combinou), por onde o veículo passou nas últimas 24 h e as respostas “É o veículo”,
+“Não é” e “Não sei”. Os dados são fictícios.
+
+    O alerta de lista é uma ocorrência como as outras: entra em /alertas com a etiqueta “Lista”. Abre em
+    /alertas/:id com esta tela.
+    “É o veículo” faz o que o alerta pediu: envia à central, gera o corte (30 s antes e depois), avisa os grupos e
+    marca o alerta como confirmado.
+    “Não é” pede o motivo (leitura errada, placa parecida, veículo já recuperado ou motivo encerrado). Com “já
+    recuperado”, o sistema sugere encerrar o alerta.
+    Agrupar: passagens da mesma placa em até 10 minutos viram um alerta só, com o trajeto.
+    Por onde passou: as passagens das últimas 24 h em câmeras a que a pessoa tem acesso. Nas câmeras de
+    parceiros, aparece só se houver compartilhamento.
+    Comportamento: o alerta mostra as N passagens lado a lado, com horário e câmera, para que o operador
+    confira se é a mesma placa.
+
+4.1 Possíveis clones
+    É uma verificação automática da NUVMI, sem cadastro. Quando a mesma placa é lida em dois pontos com
+    velocidade necessária acima de 150 km/h em linha reta (limite a calibrar), vira um “possível clone”.
+    A tela mostra as duas fotos lado a lado (modelo e cor ajudam a ver se são carros diferentes), a distância, o
+    tempo e a velocidade calculada.
+    As respostas são as mesmas: É clone (cria um alerta da categoria “Clonado ou adulterado” para as duas), Não
+    é (com o motivo, por exemplo erro de leitura) ou Não sei.
+    Os pares de erro comum de leitura (0↔A, 8↔I, 1↔B) já ficam fora por padrão.
+
+
+5. Pessoas de interesse (faces) e LGPD
+
+  Por que é diferente: pela LGPD, foto usada para reconhecer alguém é dado biométrico, ou seja, dado pessoal
+  sensível. Condomínios e empresas precisam de motivo claro, mínimo de dados e controle de quem vê. A NUVMI não
+  deve copiar o cadastro policial da referência (CPF, mãe, relações, tipificação criminal). (Recomendo validar o texto final com
+  o jurídico.)
+  Quem pode cadastrar: só o Administrador da empresa, ou um usuário com a nova permissão
+  listas.pessoas . Todo cadastro entra no registro de atividades (Passo 4).
+  Campos mínimos:
+     referência interna (ex.: PES-0007);
+     nome opcional;
+     categoria (Desaparecido, Proibido de entrar, Suspeito no local);
+     motivo obrigatório e base (B.O., pedido da família, decisão da administração);
+     1 a 5 fotos.
+  Sem CPF, endereço, filiação ou antecedentes.
+  Qualidade da foto: o sistema confere se o rosto está visível, de frente e nítido antes de aceitar. Fotos ruins
+  causam alarmes falsos.
+  Validade obrigatória de até 90 dias, renovável com novo motivo. Quando vence, as fotos são apagadas e
+  fica só o registro de que existiu.
+  Nunca age sozinho: um alerta de face é sempre “possível correspondência (87%)”, com a foto da câmera ao
+  lado da foto cadastrada. Só depois de “É a pessoa” saem os envios externos (central, WhatsApp).
+  Quem vê: as fotos cadastradas só aparecem para quem tem a permissão. Os operadores veem a comparação
+  no alerta, mas não navegam pela galeria.
+  Desaparecidos: esta categoria pode ser compartilhada com parceiros e órgãos públicos (Passo 4, solicitações).
+  Ao achar, a resposta é “Pessoa localizada”, que encerra e apaga.
+
+
+6. Modelo de dados sugerido
+ type CategoriaAlerta = 'furto_roubo' | 'suspeito_local' | 'proibido_entrar' | 'desaparecido' | 'clonado' |
+ 'comportamento' | 'outro';
+
+ interface AlertaLista {
+   id: string; empresaId: string; numero: string;          // LST-2026-0042
+   tipo: 'placa' | 'caracteristicas' | 'comportamento' | 'pessoa';
+   categoria: CategoriaAlerta; prioridade: 'critica' | 'atencao' | 'informativa';
+   motivo: string; base?: string; anexos?: string[];
+   placa?: { texto: string; formato: 'mercosul' | 'antigo'; soExata: boolean };
+   caracteristicas?: { fragmento?: string; modelo?: string[]; cor?: string[]; tipo?: string[] }; //
+ fragmento com '?'
+   comportamento?: { passagens: number; minutos: number };
+   pessoa?: { referencia: string; nome?: string; fotos: string[]; qualidadeOk: boolean };
+   onde: { unidadeIds: string[]; cameraIds: string[]; janelas: Janela[] };   // Janela do Passo 3
+   avisar: { grupoIds: string[]; usuarioIds: string[]; central: boolean; corteAutomatico: boolean };
+   compartilhamento: 'so_eu' | 'grupos' | 'empresa' | 'parceiros';
+   origem?: { tipo: 'parceiro' | 'orgao_publico'; nome: string };        // alerta recebido de fora
+   validade: string; status: 'ativo' | 'pausado' | 'vencido' | 'encerrado';
+   criadoPor: string; criadoEm: string;
+ }
+
+ interface AlertaDeLista {                    // a ocorrência gerada
+   id: string; alertaListaId: string; cameraId: string; quando: string;
+   imagem: string; leitura?: { texto: string; confianca: number; diferencas?: number[] };
+   similaridadeFace?: number;                  // 0–1, só "possível correspondência"
+   passagensAgrupadas: { cameraId: string; quando: string; imagem: string }[];
+   status: 'aguardando' | 'confirmado' | 'descartado' | 'incerto';
+   resposta?: { por: string; quando: string; motivo?: 'leitura_errada' | 'placa_parecida' | 'recuperado' |
+ 'outro'; obs?: string };
+ }
+
+ interface PossivelClone {
+   id: string; placa: string;
+   a: { cameraId: string; quando: string; imagem: string };
+   b: { cameraId: string; quando: string; imagem: string };
+   distanciaKm: number; velocidadeKmh: number;
+   status: 'sem_avaliacao' | 'clone' | 'nao_e' | 'incerto';
+ }
+
+
+
+7. Permissões
+
+Ação                                                        Quem pode
+
+Ver listas de alerta de placas                              Administrador e Coordenador. O Operador vê só os alertas
+                                                            que geram ocorrência para ele.
+
+Criar e editar alerta de placa, características ou          Administrador e Coordenador (só nos grupos dele)
+comportamento ( listas.placas , nova)
+
+Criar e ver pessoas de interesse ( listas.pessoas , nova)   Só Administrador ou quem recebeu a permissão, sempre
+                                                            registrado
+
+Confirmar ou descartar alerta de lista                      Quem recebe o alerta (Operador, Coordenador, Central)
+
+Compartilhar alerta com parceiros                           Administrador
+
+Avaliar possíveis clones                                    Administrador, Coordenador e equipe da central
+
+Importar planilha                                           Administrador
+
+
+8. Como conferir (critérios de aceite)
+  Não é possível salvar um alerta sem categoria, motivo e validade.
+ Cadastrar ABC1D23 como crítica e simular a leitura gera um alerta com imagem, as duas placas lado a lado e o
+ botão “É o veículo”.
+ A leitura ABC1023 (D↔0) gera “possível” (atenção), com o caractere diferente destacado. Se o alerta for “só
+ placa exata”, não gera nada.
+ Três passagens da mesma placa em 10 minutos viram um alerta com o trajeto.
+ “É o veículo” envia à central e gera o corte. “Não é” pede o motivo, e com “recuperado” sugere encerrar o
+ alerta.
+ O fragmento NUV?M4? + “Hilux” + “branca” avisa quando passa uma Hilux branca com placa compatível.
+ No comportamento “3 passagens em 20 min, 22:00 → 05:00”, só há aviso nesse horário.
+ Um alerta que vence em 7 dias avisa o dono. Depois de vencido, sai da lista principal e para de avisar.
+ Um alerta de pessoa vencido apaga as fotos, e o registro de atividades mostra “fotos apagadas por
+ vencimento”.
+ Um alerta de face aparece como “possível correspondência”, e nada sai para canais externos antes da
+ confirmação.
+ Um operador sem listas.pessoas não abre a galeria de fotos.
+ A mesma placa lida em Goiânia e, 20 minutos depois, a 120 km de distância vira “possível clone”.
+
+Próximo passo (7): relatórios de placas (fluxo por câmera, horários de pico, veículos frequentes, comboio e
+coincidência entre câmeras).
+

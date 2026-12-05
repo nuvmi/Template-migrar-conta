@@ -1,0 +1,54 @@
+/* Estilos novos do app React (o resto vem da demonstração, sem alteração). */
+
+/* Vídeo real das câmeras ocupa o mesmo espaço da imagem ilustrativa. */
+.camera-frame .camera-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b1311;display:block}
+.camera-scene.camera-connecting{background:#0b1311}
+
+/* Loading do layout */
+#app > .empty-state[role=status]{min-height:60vh;display:grid;place-content:center;justify-items:center}
+
+/* Menu lateral em grupos que abrem e fecham. */
+.nav-group.nav-home{margin-top:8px}
+.nav-collapsible{margin-top:6px}
+.nav-home + .nav-collapsible{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.nav-group-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:10px 13px;margin:2px 0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:700;line-height:1.3;min-height:39px;text-align:left;cursor:pointer}
+.nav-group-toggle:hover{background:var(--surface-2)}
+.nav-group-toggle:focus-visible,.nav-item:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.nav-group-toggle>.icon:first-child{color:var(--muted)}
+.nav-collapsible.has-active .nav-group-toggle>.icon:first-child{color:var(--primary)}
+.nav-group-text{flex:1;min-width:0}
+.nav-group-toggle .nav-count{font-size:10px;min-width:20px;height:19px;display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);border-radius:5px;font-family:'IBM Plex Mono',monospace;font-weight:500}
+.nav-group-toggle>.icon:last-child{color:var(--muted);transform:rotate(-90deg);transition:transform .15s}
+.nav-collapsible.is-open .nav-group-toggle>.icon:last-child{transform:none}
+.nav-sub{position:relative;margin:0 0 6px 21px;padding-left:5px;border-left:1px solid var(--line)}
+.sidebar .nav-sub .nav-item{min-height:36px;padding:8px 9px;gap:9px;font-size:13px}
+.nav-sub .nav-item>span:not(.nav-count){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-sub .nav-item.active:before{left:-6px}
+.nav-sub .nav-item .icon{width:15px;height:15px;flex-shrink:0}
+@media (prefers-reduced-motion:reduce){.nav-group-toggle>.icon:last-child{transition:none}}
+
+/* Menu da conta (avatar). */
+.account-menu{position:relative}
+.topbar-profile{border:0;background:transparent;color:var(--text);font:inherit;padding:4px;border-radius:8px;cursor:pointer}
+.topbar-profile:hover{background:var(--surface-2)}
+.account-popover{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #14201f1f;padding:6px;z-index:70}
+.account-popover-head{display:flex;flex-direction:column;gap:2px;padding:9px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.account-popover-head strong{font-size:13px}
+.account-popover-head span{font-size:11px;color:var(--muted)}
+.account-popover-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.account-popover-item:hover,.account-popover-item:focus-visible{background:var(--surface-2);outline:none}
+.account-popover-item .icon{color:var(--muted)}
+.m-menu-hint{text-transform:none;letter-spacing:0;font-weight:500;opacity:.8}
+@media (max-width:1240px){.sidebar .nav-sub .nav-item{font-size:12px;padding:8px 6px;gap:7px}.nav-sub{margin-left:16px;padding-left:4px}.nav-scroll{padding-inline:12px}.nav-group-toggle{font-size:12px;padding:9px 11px;gap:10px}}
+.page-slot,.page-host{display:contents}
+
+/* Visão geral (/inicio): tela de boas-vindas neutra */
+.welcome-home{min-height:calc(100vh - 205px);display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:12px;padding:48px 24px;background:radial-gradient(ellipse 70% 60% at 50% 42%,var(--primary-soft),transparent 72%),var(--surface)}
+.welcome-home-inner{display:flex;flex-direction:column;align-items:center;max-width:460px}
+.welcome-home-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.welcome-home-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.welcome-home-title{font-weight:800;font-size:clamp(32px,4vw,46px);line-height:1.12;letter-spacing:-.05em}
+.welcome-home-title span{color:var(--primary)}
+.welcome-home-text{color:var(--muted);font-size:13px;line-height:1.65;margin-top:14px}
+.welcome-home-hint{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin-top:26px}
+@media (max-width:767px){.welcome-home{min-height:calc(100dvh - 230px);padding:40px 20px}}

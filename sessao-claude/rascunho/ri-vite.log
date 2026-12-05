@@ -1,0 +1,14 @@
+8:04:46 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 192 ms
+
+  ➜  Local:   http://localhost:5192/
+  ➜  Network: use --host to expose
+8:05:20 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:06:28 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:06:41 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:06:44 PM [vite] (client) hmr update /src/styles/relatorios-investigacao.css
+8:06:47 PM [vite] (client) hmr update /src/styles/relatorios-investigacao.css
+8:07:01 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:07:05 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:07:47 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css

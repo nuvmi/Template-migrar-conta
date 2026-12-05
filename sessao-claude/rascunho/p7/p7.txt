@@ -1,0 +1,359 @@
+Passo 7. Relatórios de placas
+NUVMI Vision (React). Estudo do sistema analítico de referência e proposta para a NUVMI, preparado em
+04/12/2026. Os trechos marcados (dedução) são interpretação minha.
+
+  O que este passo entrega:
+    1. Central de relatórios ( /relatorios ): um menu lateral com todos os relatórios e os envios agendados da pessoa.
+    2. Movimento de veículos: passagens por hora, dia ou semana, comparadas com um dia normal, por câmera, tipo de
+       veículo e quem passou.
+    3. Veículos frequentes: as placas que mais aparecem, com destaque para as não cadastradas.
+    4. Andaram juntos (comboio): veículos que passam colados em uma placa, mais de uma vez.
+    5. Passaram nos mesmos pontos (coincidência): placas vistas em vários lugares e horários escolhidos.
+    6. Mapa de calor e Leituras para corrigir (placas lidas pela metade).
+    7. Exportar (PDF e planilha) e envio agendado, com as regras de proteção para relatórios que mostram placas.
+
+
+
+1. Como o sistema de referência faz
+O menu Relatórios tem 7 itens: Correção de capturas, Comboio, Coincidências, Fluxo por câmera, Mapa de calor,
+VLM (fica para o Passo 8) e Gestão do integrador. Cada relatório é uma página com um formulário em cima e o
+resultado embaixo.
+
+1.1 Fluxo por câmera
+
+
+
+
+Figura 1. Formulário do relatório de fluxo: câmera, município, grupo de câmeras, ponto de câmeras, escala, tipo de relatório, data e
+hora inicial e final. A barra superior com o nome do usuário foi cortada.
+
+    Escala: 15 min, 30 min, 1 h, 2 h, 6 h, 12 h ou 1 dia.
+    Tipo de relatório: Fluxo de veículos, Documentação, Furto/Roubo ou Veículos com restrição. Os três últimos
+    cruzam a placa com bases externas de situação do veículo (dedução).
+    Se nenhum filtro de local for escolhido, aparece um aviso pedindo para “selecionar no mínimo um município,
+    grupo, ponto ou câmera”. Não há um valor padrão.
+Figura 2. Resultado para um município, no dia de hoje, com escala de 1 hora: cartões Total (7.081), Média (295,04), Pico (956, das
+11:00 às 11:59) e Baixa (0, das 23:00 às 23:59), gráfico de linha por intervalo e botão Exportar.
+
+
+
+
+Figura 3. Mais abaixo: gráficos de pizza “Top 10 modelos”, “Top 10 modelos por ano” e “Top 6 tipos de veículos”, com legenda
+paginada (1/2) e o link “+ver mais modelos”.
+
+
+  Problemas que vi no fluxo:
+      Horas que ainda não chegaram contam como zero. O relatório foi gerado às 14:46, e o gráfico despenca para 0 a
+      partir das 15:00. O cartão “Baixa” mostra 0 às 23:00, um horário que ainda não aconteceu. Parece que as câmeras
+      pararam.
+      “Total de veículos” é, na verdade, total de passagens. O mesmo carro que entra e sai conta duas vezes. Não há a
+      contagem de veículos diferentes.
+      Sem comparação. 7.081 é muito ou pouco? Não há referência de um dia normal.
+      Pizzas com 10 fatias e legenda em duas páginas são difíceis de ler. Barras horizontais ordenadas são melhores.
+      Os cartões “Média dos intervalos” com duas casas decimais (295,04 veículos) não ajudam a decidir nada.
+1.2 Comboio
+
+
+
+
+Figura 4. Relatório de comboio: placa, intervalo de tempo (30 segundos a 1 hora, padrão 5 minutos), início, fim, mínimo de
+incidências (padrão 4) e filtros de câmera, município, grupo e ponto.
+
+    Serve para achar o veículo que acompanha outro: o batedor de um carro roubado, uma moto que segue um
+    morador, um carro que sempre entra “de carona” atrás de outro no portão.
+    O período é só por data (sem hora). O nome “Mínimo incidências” não diz que é “quantas vezes passaram
+    juntos”.
+
+1.3 Coincidências
+
+
+
+
+Figura 5. Relatório de coincidências: até 5 câmeras, cada uma com data, hora inicial e hora final (o padrão é uma janela de 10
+minutos).
+
+    Responde a perguntas como: “qual carro passou na portaria entre 14:46 e 14:56 e na avenida entre 15:00 e
+    15:10?”. O resultado são as placas que aparecem em todos os trechos (dedução).
+    É uma ferramenta de investigação muito boa quando há um fato com hora conhecida em mais de um lugar.
+
+1.4 Mapa de calor e correção de capturas
+
+
+
+
+Figura 6. Mapa de calor: os mesmos filtros de local, tipo de relatório (Fluxo, Documentação, Furto/Roubo, Fluxo + Veículos com
+restrição), data e hora. O resultado tem controles de “Raio” e “Cores” e o botão “Exportar resultados”.
+
+    Mapa de calor: mostra no mapa onde passam mais veículos, usando a posição das câmeras (dedução). Faz
+    sentido para quem tem muitas câmeras espalhadas (integradores e prefeituras). Num condomínio com duas
+    câmeras de placa, ajuda pouco.
+    Correção de capturas: pede câmera e período (padrão: o último mês) e lista as leituras para alguém corrigir à
+    mão (dedução).
+
+  O que melhorar em relação à referência:
+      Dados honestos: hora futura não é zero; passagens e veículos diferentes são números separados.
+      Comparar sempre com um dia normal (a média dos mesmos dias da semana).
+      Filtro padrão com a unidade e as câmeras da pessoa, em vez de travar com um aviso.
+      Nomes em português simples: “Andaram juntos” no lugar de Comboio; “Passaram nos mesmos pontos” no lugar
+      de Coincidências; “Vezes juntos” no lugar de Mínimo incidências.
+      Tudo que mostra placa leva a ação: abrir o vídeo, ver o trajeto, pôr em lista de alerta (Passo 6).
+      Proteção: pesquisas por placa pedem motivo e ficam na auditoria (seção 4.3).
+2. O que a NUVMI React tem hoje
+   /painel : o gráfico “Atividade da operação” por hora e os totais por categoria de evento.
+   /ocr-lpr : a lista de leituras de placa, com câmera, data, confiança e revisão.
+   Passo 5 (se aplicado): o relatório de disponibilidade das câmeras e servidores.
+Ainda não existem: a página /relatorios , os relatórios de movimento, frequentes, andaram juntos, mesmos
+pontos, mapa de calor, leituras para corrigir, a exportação e o envio agendado.
+3. Proposta: central de relatórios e movimento de veículos
+
+
+
+
+Figura 7. Proposta da NUVMI: à esquerda, a lista de relatórios e os envios agendados da pessoa. No centro, o Movimento de veículos
+com filtros em “pílulas”, 4 números principais, o gráfico de hoje × dia normal (a hora em andamento aparece tracejada e o resto do
+dia fica em branco) e, à direita, a divisão por câmera, por tipo de veículo e por quem passou. Os dados são fictícios.
+
+3.1 Central de relatórios ( /relatorios )
+    Fica no menu principal, com o nome Relatórios. A lista lateral mostra só os relatórios a que a pessoa tem
+    acesso (seção 8).
+    Cada item tem nome + uma linha explicando para que serve (“quantos passaram e quando”, “um seguindo o
+    outro”).
+    Embaixo, Seus envios: os relatórios agendados pela pessoa (seção 6).
+    O relatório de disponibilidade do Passo 5 também entra nesta lista.
+
+3.2 Movimento de veículos ( /relatorios/movimento )
+
+ Parte                        Como funciona
+
+ Filtros                      Unidade, câmeras, período e escala. O padrão é a unidade da pessoa, todas as câmeras de placa
+                              dela e hoje. Atalhos de período: hoje, ontem, 7 dias, 30 dias e personalizado. A escala é
+                              automática (até 2 dias → 1 hora; até 31 dias → 1 dia; mais → 1 semana) e pode ser trocada.
+
+ Comparar com                 Padrão: a média dos mesmos dias da semana das últimas 4 semanas (quarta com quarta).
+                              Outras opções: “ontem”, “mesmo dia da semana passada” e “nada”.
+
+ Números principais           Passagens (com a diferença em % sobre o dia normal no mesmo horário), Veículos diferentes
+                              (cada placa contada uma vez), Hora mais cheia e Não cadastrados (% e link para a lista).
+
+ Gráfico                      Linha de hoje e linha do dia normal. A hora em andamento é tracejada. As horas que ainda não
+                              chegaram não são desenhadas para hoje. Clicar numa hora abre /ocr-lpr já filtrado naquela
+                              hora e naquelas câmeras.
+
+ Divisões                     Barras horizontais ordenadas: por câmera, por tipo de veículo e por quem passou (morador,
+                              visitante ou prestador, não cadastrado). Esta última cruza a placa com o cadastro da Portaria, se
+                              a empresa tiver esse módulo (dedução).
+ Qualidade da leitura      “Placas lidas inteiras: 97%”, com link para Leituras para corrigir (seção 5.2).
+
+
+  Sem placa no Movimento: este relatório só mostra números agregados. Por isso pode ser visto por mais perfis e
+  pode ir anexado num e-mail agendado. As listas de placas ficam em Veículos frequentes, que tem regras mais fortes.
+
+
+3.3 Veículos frequentes ( /relatorios/frequentes )
+   Uma tabela com placa, tipo e cor detectados, passagens, dias diferentes em que apareceu, primeira e última
+   vez, horário típico (ex.: “dias úteis, 07h–08h”) e situação (morador, prestador, visitante, não cadastrado, em lista
+   de alerta).
+   Filtros rápidos: “só não cadastrados”, “apareceu em pelo menos N dias” e “só à noite (22h–05h)”.
+   Uso típico: um carro não cadastrado que entra todo dia é um prestador sem cadastro ou alguém usando a
+   carona de outro. Ações na linha: Cadastrar na Portaria, Pôr em lista de alerta (Passo 6), Ver passagens.
+4. Proposta: pesquisas de investigação
+
+
+
+
+Figura 8. Proposta da NUVMI: “Andaram juntos” com a placa pesquisada, a diferença de tempo, as vezes juntos, o período e o local.
+A tabela mostra cada veículo, quantas vezes andou junto, se costuma passar antes ou depois, onde, a última vez e a situação. À
+direita, o detalhe do par escolhido: uma linha do tempo com as duas placas, a lista das passagens e as ações. Embaixo, o aviso de
+que a pesquisa foi registrada na auditoria. Placas, ocorrência e lugares são fictícios.
+
+4.1 Andaram juntos ( /relatorios/andaram-juntos )
+
+ Campo                          Regra
+
+ Placa                          Obrigatória. Aceita formato antigo e Mercosul.
+
+ Diferença de tempo             30 s, 1, 2, 5 ou 10 min. Padrão: 2 min. Vale para antes e para depois.
+
+ Vezes juntos, no mínimo        2 a 10. Padrão: 3. Conta uma vez por passagem da placa pesquisada (se o outro carro aparece
+                                duas vezes na mesma janela, conta 1).
+
+ Período                        Últimos 7, 30 ou 90 dias, ou personalizado com data e hora. Nunca além do tempo de
+                                guarda das leituras da empresa.
+
+ Onde                           Unidades e câmeras. Padrão: todas a que a pessoa tem acesso. Câmeras de parceiros só
+                                entram se houver compartilhamento.
+
+    Resultado: ordenado por vezes juntos. A coluna “Costuma passar” diz se o outro veículo vem antes ou
+    depois e com que diferença média. A situação cruza com o cadastro e as listas do Passo 6.
+    Moradores que saem para o trabalho no mesmo horário aparecem muito. Por isso a dica na tabela e o filtro
+    “esconder moradores”.
+    Detalhe do par: a linha do tempo mostra as duas placas. A lista mostra as passagens com a diferença de
+    tempo. “Ver os 7 vídeos” abre os cortes (Passo 2) de cada vez em que passaram juntos. “Pôr em lista” abre o
+    cadastro de alerta já preenchido.
+
+4.2 Passaram nos mesmos pontos ( /relatorios/mesmos-pontos )
+    De 2 a 5 trechos. Cada trecho tem câmera (ou grupo de câmeras), data, hora inicial e hora final. O padrão é
+    uma janela de 10 minutos.
+    O resultado mostra as placas vistas em todos os trechos. Uma opção permite “pelo menos N de M” (ex.: 2 de
+    3), útil quando uma câmera pode ter perdido a leitura.
+   Exemplo do resultado:
+
+ Placa        Trechos      Portaria · Entrada        Rua lateral (parceiro)   Portaria · Saída     Situação
+                           14:46–14:56               15:00–15:10              15:30–15:40
+
+ RTA4B21      3 de 3       14:51                     15:04                    15:33                Não cadastrado
+
+ KLM7C55      2 de 3       14:49                     —                        15:37                Morador · bloco B
+
+   Cada horário é um link para a imagem e o vídeo da passagem.
+
+4.3 Regras de proteção para pesquisas por placa
+
+ Por quê: a placa leva ao dono do veículo, então “onde esta placa andou” e “quem anda com ela” são dados pessoais
+ de deslocamento. Para a LGPD, a empresa precisa de um motivo legítimo e precisa saber quem pesquisou o quê.
+ (Recomendo validar o texto final com o jurídico.)
+
+     Motivo obrigatório antes de pesquisar (lista curta + texto): ocorrência na unidade, pedido de autoridade, pedido
+     do cliente, outro. Se houver uma ocorrência aberta, ela pode ser escolhida direto.
+     Registro na auditoria (Passo 4): quem, quando, qual placa, qual período e qual motivo. O aviso amarelo na tela
+     deixa isso claro para quem pesquisa.
+     Permissão própria relatorios.investigacao (seção 8). Operadores não têm por padrão.
+     Exportações com marca: o PDF e a planilha levam no rodapé “Exportado por [nome] em [data e hora] · motivo:
+     [motivo]”.
+     Estas pesquisas não podem ser agendadas (seção 6).
+5. Proposta: mapa de calor e leituras para corrigir
+
+5.1 Mapa de calor ( /relatorios/mapa-de-calor )
+   Usa a localização da câmera (latitude e longitude do cadastro do Passo 1). Câmeras sem localização aparecem
+   numa lista ao lado, com o link “definir no mapa”.
+   Cada câmera vira um círculo, com tamanho e cor proporcionais às passagens. Um controle de horário (00h →
+   23h) mostra o movimento ao longo do dia.
+   O mesmo conjunto de filtros do Movimento. Clicar num círculo abre o Movimento daquela câmera.
+   Aparece na lista de relatórios só quando a empresa tem 5 ou mais câmeras de placa com localização
+   (sugestão). Para um condomínio pequeno, o Movimento já basta.
+
+
+5.2 Leituras para corrigir ( /relatorios/leituras-para-corrigir )
+Uma fila de leituras com confiança baixa (ex.: abaixo de 80%) ou com placa incompleta. Cada linha mostra o
+recorte da placa, o que foi lido, uma sugestão e três botões.
+
+ Recorte       Lido       Sugestão    Por quê                                  Câmera e hora       Ações
+
+ [imagem da    ABC1O23    ABC1D23     O↔D, 61%. A sugestão já é uma placa      Portaria ·          Confirmar sugestão ·
+ placa]                               conhecida (na lista “Furto ou roubo”).   Entrada, 19:40      Digitar · Ilegível
+
+ [imagem da    QWE9R8?    —           Último caractere não lido                Portaria · Saída,   Digitar · Ilegível
+ placa]                                                                        07:12
+
+   A sugestão usa os pares de troca comum do Passo 6 ( 0↔O↔D , 1↔I , 8↔B , 5↔S , 2↔Z ) e dá preferência a placas já
+   vistas ou cadastradas.
+   A correção guarda as duas: a leitura original e a corrigida, com quem corrigiu e quando. Os relatórios passam
+   a usar a corrigida.
+   Se a placa corrigida estiver numa lista de alerta, gera um alerta tardio (“lida errado às 19:40, corrigida às
+   19:52”).
+   Qualidade por câmera: o % de leituras inteiras de cada câmera vai para a Saúde (Passo 5). Se uma câmera cai
+   de 97% para 80%, vira o aviso “verificar foco e ângulo da câmera de placa”.
+
+
+6. Exportar e envio agendado
+   Exportar: PDF (com logo da empresa, filtros usados, data e hora de geração) e planilha (CSV e XLSX). Os
+   gráficos vão no PDF. Na planilha vão os números de cada intervalo.
+   Agendar envio: frequência (diária, semanal, mensal), dia e hora, destinatários (só usuários da empresa ou e-
+   mails aprovados pelo administrador) e formato.
+   Regra do anexo: relatórios agregados (Movimento, Mapa de calor, Disponibilidade) podem ir anexados.
+   Relatórios com lista de placas (Frequentes) vão como link que exige login. Pesquisas de investigação (seção
+   4) não podem ser agendadas.
+   Cada envio aparece em “Seus envios”, com botão para pausar e o histórico (“enviado hoje 07:00 para 3
+   pessoas”).
+7. Modelo de dados sugerido
+
+ type TipoRelatorio = 'movimento' | 'frequentes' | 'andaram_juntos' | 'mesmos_pontos'
+                    | 'mapa_calor' | 'leituras_corrigir' | 'disponibilidade';
+
+ interface FiltroRelatorio {
+   unidadeIds: string[]; cameraIds: string[];
+   inicio: string; fim: string;                      // ISO com hora
+   escala?: '15m' | '1h' | '1d' | '1sem' | 'auto';
+   comparar?: 'media_4_semanas' | 'ontem' | 'semana_passada' | 'nada';
+ }
+
+ interface ResultadoMovimento {
+   passagens: number; veiculosDiferentes: number; naoCadastrados: number;
+   variacaoSobreNormal?: number;                     // +0.06 = +6%
+   serie: { inicio: string; passagens: number | null; normal?: number; emAndamento?: boolean }[]; // null =
+ futuro
+   porCamera: { cameraId: string; passagens: number }[];
+   porTipo: { tipo: string; pct: number }[];
+   porSituacao: { situacao: 'morador' | 'visitante_prestador' | 'nao_cadastrado'; pct: number }[];
+   leiturasInteirasPct: number;
+ }
+
+ interface PesquisaInvestigacao {                   // andaram juntos e mesmos pontos
+   id: string; tipo: 'andaram_juntos' | 'mesmos_pontos';
+   motivo: { tipo: 'ocorrencia' | 'autoridade' | 'cliente' | 'outro'; texto: string; ocorrenciaId?: string };
+   parametros: {
+     placa?: string; diferencaSeg?: number; minimoVezes?: number;              // andaram juntos
+     trechos?: { cameraIds: string[]; inicio: string; fim: string }[];         // mesmos pontos
+     minimoTrechos?: number;
+   } & Pick<FiltroRelatorio, 'unidadeIds' | 'cameraIds' | 'inicio' | 'fim'>;
+   feitaPor: string; feitaEm: string;               // vai para a auditoria (Passo 4)
+ }
+
+ interface CorrecaoLeitura {
+   leituraId: string; original: string; corrigida: string | 'ilegivel';
+   sugestao?: string; por: string; quando: string; gerouAlertaTardio?: boolean;
+ }
+
+ interface EnvioAgendado {
+   id: string; relatorio: TipoRelatorio; filtro: FiltroRelatorio;   // período relativo: "semana anterior"
+   frequencia: 'diaria' | 'semanal' | 'mensal'; dia?: number; hora: string;
+   destinatarios: { usuarioIds: string[]; emailsAprovados: string[] };
+   formato: 'pdf' | 'xlsx' | 'link'; ativo: boolean; criadoPor: string;
+   historico: { quando: string; para: number; ok: boolean }[];
+ }
+
+
+
+8. Permissões
+
+Ação                                                 Quem pode
+
+Ver Movimento, Mapa de calor e Disponibilidade       Administrador, Coordenador e Síndico/Cliente (só a própria
+( relatorios.ver , nova)                             unidade)
+
+Ver Veículos frequentes                              Administrador e Coordenador (só nos grupos dele)
+
+Andaram juntos e Passaram nos mesmos pontos          Administrador e quem recebeu a permissão. Sempre com
+( relatorios.investigacao , nova)                    motivo e registro
+
+Corrigir leituras ( leituras.corrigir , nova)        Administrador, Coordenador e Operador
+
+Exportar                                             Quem pode ver o relatório (com marca de quem exportou nos
+                                                     de placa)
+Agendar envio                                            Administrador e Coordenador. Envio para e-mail de fora da
+                                                         empresa só se o Administrador aprovar o endereço
+
+
+9. Como conferir (critérios de aceite)
+  /relatorios abre com a lista lateral e mostra só os relatórios permitidos para o perfil.
+  O Movimento abre sem pedir nada, com a unidade da pessoa e o dia de hoje.
+  Às 15:12, o gráfico de hoje vai até 15h (tracejado na hora em andamento) e não desenha nada depois. A “hora
+  mais cheia” nunca é uma hora futura.
+  Um carro que entra e sai conta 2 passagens e 1 veículo diferente.
+  Com período de 30 dias, a escala muda sozinha para 1 dia.
+  Clicar na barra das 07h abre /ocr-lpr filtrado das 07:00 às 07:59 nas câmeras do filtro.
+  Em Frequentes, “só não cadastrados” esconde moradores e prestadores. “Pôr em lista” abre o cadastro do
+  Passo 6 já preenchido.
+  Andaram juntos não pesquisa sem motivo. A pesquisa aparece na auditoria com placa, período e motivo.
+  Com ABC1D23 , 2 min e mínimo 3, a moto que passou 40 s depois em 7 ocasiões aparece em primeiro, e “Ver os
+  7 vídeos” abre os 7 cortes.
+  Mesmos pontos com 3 trechos mostra só as placas vistas nos 3. Com “2 de 3”, inclui as vistas em 2.
+  Corrigir ABC1O23 para ABC1D23 guarda as duas leituras e gera o alerta tardio da lista “Furto ou roubo”.
+  Um envio semanal do Movimento chega como PDF anexo. Um envio de Frequentes chega como link que pede
+  login. Andaram juntos não tem o botão “Agendar envio”.
+  Um usuário sem relatorios.investigacao não vê “Andaram juntos” nem “Passaram nos mesmos pontos” na
+  lista.
+
+ Próximo passo (8): busca avançada e IA (descrever a cena em texto, “carro vermelho parado na calçada”, e procurar
+ nas gravações; o item VLM da referência).
+

@@ -1,0 +1,12 @@
+// Lista de todas as telas. Cada grupo fica numa pasta de src/pages.
+import { routes as acesso } from '../pages/acesso';
+import { routes as administracao } from '../pages/administracao';
+import { routes as analiticos } from '../pages/analiticos';
+import { routes as inicio } from '../pages/inicio';
+import { routes as operacao } from '../pages/operacao';
+import { routes as plataforma } from '../pages/plataforma';
+import { routes as supervisao } from '../pages/supervisao';
+import type { AppRoute } from './types';
+
+export const appRoutes: AppRoute[] = [...inicio, ...acesso, ...operacao, ...analiticos, ...administracao, ...supervisao, ...plataforma];
+export type { AppRoute } from './types';

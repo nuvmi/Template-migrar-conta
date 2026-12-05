@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:5191/#/login');await p.waitForTimeout(500);
+await p.check('input[name=remember]');await p.click('button[type=submit]');await p.waitForTimeout(700);
+console.log('after login',p.url(),await p.textContent('.toast-stack'));
+await p.goto('http://127.0.0.1:5191/#/recuperar-senha');await p.fill('input[name=email]','a@b.co');await p.click('button[type=submit]');await p.waitForTimeout(500);console.log(p.url());
+await p.goto('http://127.0.0.1:5191/#/redefinir-senha');await p.fill('input[name=password]','12345678');await p.fill('input[name=confirmPassword]','12345678');await p.click('button[type=submit]');await p.waitForTimeout(500);console.log(p.url());
+console.log('prefs',await p.evaluate(()=>localStorage.getItem('nuvmi-vision-prefs')));
+await p.goto('http://127.0.0.1:5191/#/mapa-de-telas?q=senha');await p.waitForTimeout(500);console.log('links',await p.$$eval('.coverage-link',a=>a.map(x=>x.getAttribute('href'))));
+await p.goto('http://127.0.0.1:5191/#/indisponivel');await p.waitForTimeout(400);await p.click('.error-page .btn');await p.waitForTimeout(500);console.log(p.url());
+console.log(errs);await b.close();})();

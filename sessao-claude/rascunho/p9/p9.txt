@@ -1,0 +1,353 @@
+Passo 9. Organização de câmeras e integrações
+NUVMI Vision (React). Estudo do sistema analítico de referência e proposta para a NUVMI, preparado em
+04/12/2026. Os trechos marcados (dedução) são interpretação minha. O mapa de verdade (MapLibre) está no PDF
+separado Passo 9.1.
+
+  O que este passo entrega:
+     0. Ajustes encontrados na conferência do Passo 7 (seção 0).
+     1. Ponto de câmeras: o lugar físico (portão, poste, cruzamento) com endereço e posição, que junta as câmeras do
+        mesmo local.
+     2. Regiões e etiquetas para agrupar sem mexer nas permissões.
+     3. Tela Organização ( /organizacao ) para arrastar câmeras, mover várias de uma vez e achar as que estão sem ponto.
+     4. Seletor “Onde” único para todos os filtros do sistema.
+     5. Central Integrações ( /integracoes ): centrais de monitoramento, webhooks com teste e histórico de envios, e
+        chaves de API.
+
+
+
+0. Ajustes da conferência (Passo 7)
+Conferi a versão exportada em 04/12 (97 telas). O Passo 7 foi aplicado: hub /relatorios com “Relatórios” no
+menu, Movimento sem desenhar horas futuras e com linha de comparação, Frequentes, Andaram juntos e
+Mesmos pontos com motivo obrigatório, Mapa de calor, Leituras para corrigir e envios agendados. Ficaram estes
+detalhes:
+
+ #     O que vi                                                    Como corrigir
+
+ 1     Em Movimento de veículos, o cartão diz “Não                 Escrever a base junto do número: “32,1% dos veículos” e
+       cadastrados 32,1% · 96 veículos” e o bloco “Quem            “19,9% das passagens”. Ou usar a mesma base nos dois
+       passou” diz “Não cadastrados 19,9%”. Um conta               lugares.
+       veículos, o outro conta passagens, e a tela não diz
+       isso.
+
+ 2     A câmera Hall · Elevadores (Bloco C, câmera interna)        Nos relatórios de placa, mostrar só câmeras com leitura de
+       aparece como câmera de placa nos relatórios: no filtro      placas ligada. Se o Hall de fato lê placas, trocar o nome do
+       de câmeras e em “Câmeras por passagens” (7) do Mapa         exemplo.
+       de calor (Figura 1).
+
+ 3     Em Leituras para corrigir, a sugestão ABC1O23 →             Usar no exemplo uma placa que esteja na lista, ou trocar o
+       ABC1D23 diz que a placa está “na lista Furto ou roubo”.     texto para o que ABC1D23 é na demo.
+       Na demonstração, a lista Furto ou roubo tem QWE4R56
+       e JKL3M45.
+
+ 4     Em Veículos frequentes, a moto ZUL8L41 tem 508              Deixar os números realistas: um morador passa de 2 a 6
+       passagens em 30 dias (cerca de 17 por dia).                 vezes por dia (60 a 180 em 30 dias).
+
+
+
+
+Figura 1 (NUVMI hoje). Mapa de calor com “Hall · Elevadores” no filtro de câmeras de placa.
+Ainda pendente do Passo 8: a busca ( /busca , /ocr-lpr/busca ) e os 5 ajustes da seção 0 do PDF do Passo 8 (links
+“demo” do Mapa de telas, painel de Solicitações em tela estreita, IP nas ações automáticas da Auditoria, “Muitos falsos”
+com 1 de 2 e a ordem da trilha da QWE4R56) ainda não estão na versão exportada. Se o PDF do Passo 8 ainda não foi
+enviado, envie ele antes deste.
+1. Como o sistema de referência organiza
+
+1.1 Município → Grupo → Ponto
+As câmeras ficam numa escada de três níveis: município (ex.: Goiânia · GO), grupo e ponto. Esses três níveis
+aparecem como filtro em várias telas (busca por descrição, relatórios de placas).
+
+
+
+
+Figura 2. Lista de grupos de câmeras com um registro, “GOIANIA - GO”. O título diz “Lista de municípios” e o botão diz “Novo grupo
+de câmeras”.
+
+
+
+
+Figura 3. Cadastro de ponto: nome, grupo, CEP, estado, cidade, bairro, endereço, número, latitude e longitude digitadas à mão, e o
+botão “Localizar câmera no mapa”. O título diz “Registrar um novo grupo de câmeras”.
+
+    A ideia de ponto é boa: o lugar físico guarda endereço e posição, e as câmeras desse lugar ficam juntas.
+    Os títulos se confundem: a lista de grupos e a de pontos dizem “Lista de municípios”, e o cadastro de ponto
+    diz “novo grupo”. Quem usa não sabe em que nível está.
+    Latitude e longitude são digitadas. O mapa só ajuda depois, pelo botão (dedução: abre um mapa para conferir).
+
+1.2 Restrições
+
+
+
+
+Figura 4. Restrições: Apoio a furto de veículo, Documentação, Furto, Placa furtada, Sem restrições e Veículo clonado. Todas
+“compartilhada com todos”; algumas “permanente”.
+
+São categorias livres para as listas de placas. “Furto” e “Placa furtada” dizem quase a mesma coisa. A NUVMI já
+resolveu isso no Passo 6 com categorias fixas nas listas de alerta. Não precisa de tela nova; no máximo, mais
+adiante, deixar o parceiro criar uma categoria própria dentro de uma categoria fixa.
+
+1.3 Integradores de alarmes
+Figura 5. Integradores de alarmes: três integrações SigmaWeb com URL “NULL”. Os nomes das empresas foram desfocados.
+
+A NUVMI já tem isso em /minha-empresa (Central de monitoramento: SigmaWeb pelo parceiro, código da conta,
+partição). A proposta só muda o lugar: tudo que liga o NUVMI a outro sistema vai para uma central de
+Integrações (seção 4).
+1.4 Modelos de webhook
+
+
+
+
+Figura 6. Três modelos de webhook (Facial, Placa e Alarme). Os três mandam para o mesmo endereço,
+ https://webhook.n8n.nuvmi.cloud/webhook/face-alerta .
+
+
+
+
+Figura 7. Cadastro de modelo: tipo de disparo, nome, método, URL, cabeçalho e corpo da requisição. À direita, as variáveis no
+formato @codcam@ , @dircam@ , @refcam@ , @nomcam@ , @latcam@ e outras.
+
+Tipos de disparo: Blacklist de placa, Disparo de alarme, Blacklist de face e Faces conhecidas. Métodos: GET, POST,
+PUT, PATCH e DELETE. O que falta:
+    Não há botão para testar e ver a resposta antes de salvar.
+    Não há histórico de envios: se o outro sistema caiu, ninguém fica sabendo.
+    Não há assinatura: o outro lado não tem como saber se o aviso veio mesmo do sistema.
+    O corpo é texto livre. Um erro de vírgula quebra o JSON e só se descobre quando o alerta não chega.
+
+  Achado para conferir no n8n da NUVMI. Os três modelos da Figura 6 apontam para o n8n da própria NUVMI, todos
+  para o mesmo caminho /webhook/face-alerta , inclusive o de Placa e o de Alarme. Também vi duas coisas nos corpos:
+      Os valores vêm com HTML dentro do JSON, como "nomcam": "<b style="color:red">@nomcam@</b>" . O n8n vai
+      receber as marcas <b> junto com o dado.
+      No modelo Placa não achei um campo com a placa lida. O corpo traz "evento": "placa" e os dados da câmera.
+  (dedução) Se o fluxo do n8n foi feito para rosto, os avisos de placa e de alarme podem estar chegando sem a
+  informação principal. Vale abrir o fluxo face-alerta no n8n e ver o que chega de cada tipo.
+2. Como está o NUVMI hoje
+
+
+
+
+Figura 8 (NUVMI hoje). Editar câmera, etapa 5 “Localização”: CEP, cidade, bairro, rua, número, direção em graus, latitude, longitude e
+um mapinha desenhado. Embaixo, “Agrupamento”: Região ou município e Ponto de câmeras como campos de texto livre.
+
+    A organização é Empresa → Unidade (Portaria, Garagem, Áreas comuns) → Câmera.
+    O wizard já pede região e ponto, mas como texto livre. “Acesso principal” escrito de dois jeitos vira dois
+    pontos; não dá para filtrar por ponto nem mover várias câmeras de uma vez.
+    Não existe tela de webhooks nem chave de API. A central SigmaWeb fica dentro de Minha empresa.
+
+
+3. Proposta: organização das câmeras
+
+3.1 A escada
+
+ Nível                   O que é                                               Exemplo
+
+ Parceiro                Quem revende e atende várias empresas (já             Integradora X
+                         existe).
+
+ Empresa                 O cliente (já existe).                                Residencial Aurora
+
+ Unidade                 Área de uso dentro da empresa (já existe).            Portaria, Garagem
+
+ Ponto (novo)            O lugar físico. Guarda endereço, posição no           Portão principal (Entrada + Saída)
+                         mapa e foto do local. Junta as câmeras que
+                         estão ali.
+
+ Câmera                  Herda endereço e posição do ponto. Guarda a           Portaria · Entrada, 70°, entrando
+                         direção e o sentido de quem passa.
+Ao lado da escada, duas formas de agrupar que não mudam permissão:
+   Região: para o parceiro juntar empresas ou pontos (ex.: “Goiânia · Sul”). Útil em relatórios e no mapa.
+   Etiqueta: marcação livre na câmera ou no ponto (ex.: “acesso de veículos”, “24 h”, “área externa”).
+
+  Quem pode ver cada câmera continua decidido por empresa, unidade e grupos de acesso (Passo 1). Região e etiqueta
+  só agrupam.
+3.2 Tela Organização ( /organizacao )
+
+
+
+
+Figura 9 (proposta). À esquerda, a árvore Empresa › Ponto › Câmera, onde se arrasta a câmera. No meio, o ponto “Portão principal”
+com endereço, posição, região, etiquetas e as duas câmeras com direção e sentido. À direita, as câmeras sem ponto, com ações em
+lote, e as regiões.
+
+    Trocar a visão: por empresa, por região ou por etiqueta.
+    Arrastar câmera de um ponto para outro; marcar várias e usar “Mover para…” ou “Etiqueta”.
+    Caixa “Câmeras sem ponto”: as que ainda não têm ponto ou não têm endereço. Elas aparecem também em
+    Saúde das câmeras como pendência de cadastro.
+    Criar ponto aqui ou dentro do wizard da câmera.
+    Toda mudança entra no Registro de atividades (“Portaria · Saída movida de Rampa da garagem para Portão
+    principal”).
+
+3.3 O ponto e a câmera
+    Ponto: nome, unidade, endereço (o CEP preenche rua, bairro e cidade), posição no mapa, foto do local
+    (opcional) e observação (“poste do lado esquerdo do portão”).
+    Câmera: herda endereço e posição; pode ter um ajuste fino próprio (câmeras do mesmo poste olhando para
+    lados diferentes).
+    Direção (0 a 359°) e sentido de quem passa (entrando, saindo ou os dois). A busca de placas do Passo 8 e o
+    Movimento do Passo 7 usam o sentido.
+
+3.4 Mudança no wizard da câmera (etapa 5, Localização)
+    Trocar os dois textos livres por um seletor Ponto com “+ Criar ponto”. Escolher o ponto preenche endereço e
+    posição.
+    A região vem do ponto. O campo “Região ou município” sai da câmera.
+    O mapinha desenhado vira o seletor de posição do PDF 9.1 (arrastar o pino e o cone da direção).
+
+3.5 Seletor “Onde”, igual em todo lugar
+Um só componente para escolher câmeras, usado em Relatórios, Busca, Gravações, Mapa, Saúde e Listas de alerta:
+    Abre em árvore: Empresa › Unidade › Ponto › Câmera, com busca por nome.
+    Abas para escolher por Região ou por Etiqueta.
+    Mostra o resumo no botão: “Residencial Aurora · Portão principal · 2 câmeras”.
+    Respeita o tipo: nos relatórios de placa, só lista câmeras que leem placa (resolve o ajuste 2 da seção 0).
+3.6 Passagem dos dados de hoje
+  Para cada unidade, os textos iguais de “Ponto de câmeras” viram um ponto (comparar sem acento e sem
+  diferença de maiúscula).
+  Os textos de “Região ou município” viram regiões.
+  O endereço e a posição do ponto vêm da primeira câmera; as diferenças ficam como ajuste fino na câmera.
+  Câmera sem texto de ponto vai para “Câmeras sem ponto”.
+4. Proposta: central de Integrações ( /integracoes )
+Uma página com cartões, cada um com estado (ligado, com erro, desligado):
+
+ Cartão                         O que faz
+
+ Centrais de monitoramento      SigmaWeb e outras. É o que hoje está em Minha empresa; lá fica só um link para cá.
+
+ Webhooks (novo)                Avisar outro sistema quando algo acontece no NUVMI.
+
+ Chaves de API (novo)           Deixar outro sistema consultar o NUVMI.
+
+ Botões e órgãos públicos       Continuam por câmera, na etapa 7 do wizard. O cartão só mostra quantas câmeras usam.
+
+
+4.1 Webhooks
+
+
+
+
+Figura 10 (proposta). Novo webhook: evento, filtros, URL https, formato padrão NUVMI, assinatura, imagens por link temporário,
+rosto desligado e novas tentativas. À direita, o que será enviado, o resultado do “Enviar exemplo” e os últimos envios.
+
+ Evento                                 Nome técnico                           Quando
+
+ Placa de lista apareceu                 lista.placa.detectada                 Uma placa de lista de alerta foi lida.
+
+ Pessoa de lista apareceu                lista.pessoa.detectada                Reconhecimento facial achou alguém da lista
+                                                                               (exige a opção de rosto).
+
+ Regra disparou                          regra.disparada                       Uma regra de alarme (Passo 3) disparou.
+
+ Câmera sem sinal                        camera.offline /                      Mudou o estado da câmera (Passo 5).
+                                         camera.online
+
+ Ocorrência confirmada                   ocorrencia.confirmada                 O operador confirmou a ocorrência.
+
+ Corte pronto                            corte.pronto                          Terminou um corte ou timelapse (Passo 2).
+
+ Pedido de acesso                        solicitacao.criada                    Chegou um pedido em Solicitações (Passo 4).
+
+    Filtros: empresa, ponto ou câmera (seletor “Onde”), lista e categoria.
+    Formato: “Padrão NUVMI (v1)”, o JSON da Figura 10, igual para todos e com versão. Ou “Modelo próprio” com
+    {{camera.nome}} , {{placa.texto}} etc. No modelo próprio, o NUVMI escapa os valores para o JSON não
+    quebrar e não aceita HTML.
+  Enviar exemplo manda um evento de demonstração e mostra o código e o corpo da resposta.
+  Modelos prontos: “n8n da NUVMI” (já com um caminho por evento: /placa-alerta , /face-alerta , /alarme )
+  e “Genérico (JSON)”.
+
+4.2 Segurança e entrega
+  Só https. Recusar endereços de rede interna (localhost, 10.x, 172.16 a 31.x, 192.168.x).
+  Cada envio leva X-Nuvmi-Signature: t=<hora>,v1=<HMAC-SHA256> com o segredo do webhook, e X-Nuvmi-
+  Event-Id para o outro lado ignorar repetidos.
+  O segredo aparece inteiro só ao criar; depois, só os 4 últimos caracteres. Botão “Gerar novo segredo”.
+  Espera de até 10 s. Resposta 2xx é sucesso. Se falhar, tenta de novo em 1 min, 5 min, 30 min e 2 h.
+  Últimos envios guardados por 30 dias, com corpo enviado, código, tempo e botão “Reenviar”.
+  Depois de 20 falhas seguidas, o webhook pausa sozinho e avisa o administrador (aviso no sino e e-mail).
+
+ Dados pessoais. Imagens vão como link temporário (24 h), nunca a foto dentro do corpo. Dados de rosto e de
+ pessoas da lista só saem com a opção “Incluir dados de rosto” ligada, e só quem tem a permissão integracoes.faces
+ pode ligar. Nunca enviar CPF. Criar, mudar ou apagar webhook entra no Registro de atividades.
+
+
+4.3 Chaves de API
+  Nome, escopos (ler câmeras, ler eventos, ler leituras de placa, criar ocorrência), empresa e validade (30, 90, 365
+  dias ou sem validade com aviso).
+  A chave aparece uma vez ao criar ( nvm_live_… ). Depois só o começo e o fim.
+  Lista com “último uso” (data e IP), “Revogar” e “Renovar”.
+  Toda chamada com a chave entra no Registro de atividades como “Integração: <nome da chave>”.
+5. Modelo de dados (TypeScript)
+
+  type Ponto = {
+     id: string; empresaId: string; unidadeId: string; nome: string;
+     endereco: { cep?: string; rua?: string; numero?: string; bairro?: string; cidade?: string; uf?: string };
+     lat?: number; lng?: number; fotoUrl?: string; observacao?: string;
+     regiaoId?: string; etiquetas: string[]; criadoEm: string;
+  };
+  type Regiao = { id: string; parceiroId: string; nome: string; empresaIds: string[]; pontoIds: string[] };
+
+  // Câmera ganha:
+  //   pontoId?: string; direcaoGraus?: number; sentido?: 'entrando'|'saindo'|'ambos';
+  //   ajusteLat?: number; ajusteLng?: number; etiquetas: string[]
+
+  type EventoWebhook = 'lista.placa.detectada'|'lista.pessoa.detectada'|'regra.disparada'
+    |'camera.offline'|'camera.online'|'ocorrencia.confirmada'|'corte.pronto'|'solicitacao.criada';
+
+  type Webhook = {
+     id: string; empresaId: string; nome: string; ativo: boolean; pausadoPorFalha: boolean;
+     eventos: EventoWebhook[];
+     filtros: { pontoIds?: string[]; cameraIds?: string[]; listaIds?: string[]; categorias?: string[] };
+     metodo: 'POST'|'PUT'; url: string; cabecalhos: Record<string,string>;
+     formato: 'nuvmi_v1'|'modelo'; modelo?: string;
+     segredoFim: string;            // só os 4 últimos
+     imagensComoLink: boolean; incluirRosto: boolean;
+     falhasSeguidas: number; criadoPor: string; criadoEm: string;
+  };
+  type EnvioWebhook = {
+     id: string; webhookId: string; eventoId: string; evento: EventoWebhook; quando: string;
+     tentativa: number; status?: number; ms?: number; erro?: string;
+     corpoEnviado: string; corpoResposta?: string;   // guardados por 30 dias
+  };
+  type ChaveApi = {
+     id: string; empresaId: string; nome: string; prefixo: string; fim: string;
+     escopos: ('cameras.ler'|'eventos.ler'|'placas.ler'|'ocorrencias.criar')[];
+     expiraEm?: string; ultimoUso?: { quando: string; ip: string }; revogadaEm?: string;
+  };
+
+
+
+6. Permissões
+
+ Permissão                         Libera
+
+ organizacao.ver                   Ver a árvore, os pontos e as regiões das câmeras que a pessoa já pode ver.
+
+ organizacao.editar                Criar e editar pontos e etiquetas; mover câmeras.
+
+ regioes.editar                    Criar regiões (parceiro).
+
+ integracoes.ver /                 Ver ou mexer em centrais, webhooks e chaves.
+ integracoes.editar
+
+ integracoes.faces                 Ligar “Incluir dados de rosto” num webhook.
+
+Perfis: Administrador da empresa tem todas menos regioes.editar ; Parceiro tem todas; Operador tem só
+organizacao.ver .
+
+
+7. Telas novas
+/organizacao , /organizacao/pontos/:id , /integracoes , /integracoes/centrais , /integracoes/webhooks ,
+/integracoes/webhooks/novo , /integracoes/webhooks/:id (com Últimos envios), /integracoes/chaves . Pôr no
+menu: “Organização” dentro de Equipamentos e “Integrações” dentro de Administração. No Mapa de telas, usar
+IDs que existem na demonstração.
+
+
+8. Como saber que ficou pronto
+ 1. Os 4 ajustes da seção 0 corrigidos.
+ 2. Criar o ponto “Portão principal”, pôr Entrada e Saída nele, e as duas câmeras mostram o endereço do ponto.
+ 3. Arrastar uma câmera para outro ponto e ver a mudança no Registro de atividades.
+ 4. Marcar duas câmeras sem ponto e mover as duas de uma vez.
+ 5. No wizard, etapa 5, escolher o ponto preenche o endereço; os campos de texto livre sumiram.
+ 6. O seletor “Onde” é o mesmo em Relatórios, Busca, Gravações e Mapa; nos relatórios de placa não aparece o
+    Hall · Elevadores.
+ 7. Criar um webhook, clicar “Enviar exemplo” e ver o código da resposta.
+ 8. Um envio com erro aparece em Últimos envios com “Reenviar”; depois de 20 falhas o webhook pausa e avisa.
+ 9. Modelo próprio com HTML ou JSON quebrado não salva.
+10. Criar uma chave de API: ela aparece uma vez e depois só o começo e o fim.
+
+  Próximo: o PDF 9.1 (mapa de verdade com MapLibre) completa este passo: o seletor de posição do ponto, o mapa da
+  Organização e o mapa em /mapa . Depois vem o Passo 10: ajuda, feedback e conforto.
+

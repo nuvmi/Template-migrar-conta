@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext()).newPage();
+await p.goto('http://localhost:4191/#/organizacao');await p.waitForTimeout(2500);
+const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('nuvmi-vision-app-v3')));
+const c=s.collections;
+console.log(JSON.stringify(c.points.map(x=>[x.id,x.companyId,x.unitId,x.name,x.address,x.lat,x.lng,x.regionId,x.tags,x.photoUrl])));
+console.log(JSON.stringify(c.regions));
+console.log(JSON.stringify(c.cameras.map(x=>[x.id,x.name,x.companyId,x.unitId,x.pointId,x.status,x.fineTune,x.sense,x.address&&x.address.heading,x.tags,x.lat,x.lng])));
+console.log(JSON.stringify(c.companies.map(x=>[x.id,x.name,x.resellerId,x.units])));
+console.log(Object.keys(s));
+await b.close();})();

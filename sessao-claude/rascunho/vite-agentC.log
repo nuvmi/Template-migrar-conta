@@ -1,0 +1,34 @@
+1:29:34 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 146 ms
+
+  ➜  Local:   http://127.0.0.1:5283/
+1:29:56 PM [vite] (client) hmr update /src/styles/plataforma.css
+1:30:36 PM [vite] (client) hmr update /src/styles/comercial.css
+1:30:48 PM [vite] (client) hmr update /src/styles/comercial.css
+1:30:48 PM [vite] (client) hmr update /src/pages/plataforma/Opportunities.tsx
+1:30:54 PM [vite] (client) hmr update /src/styles/comercial.css
+1:31:00 PM [vite] (client) hmr update /src/styles/comercial.css
+1:31:08 PM [vite] (client) hmr update /src/styles/plataforma.css
+1:31:10 PM [vite] (client) hmr update /src/styles/comercial.css
+1:31:10 PM [vite] (client) hmr update /src/pages/administracao/shared.tsx
+1:31:23 PM [vite] (client) hmr update /src/styles/plataforma.css
+1:31:48 PM [vite] (client) hmr update /src/styles/comercial.css
+1:31:48 PM [vite] (client) hmr update /src/pages/plataforma/Opportunities.tsx
+1:31:48 PM [vite] (client) hmr update /src/pages/plataforma/Billing.tsx
+1:31:52 PM [vite] (client) hmr update /src/styles/comercial.css
+1:32:05 PM [vite] (client) hmr update /src/styles/comercial.css
+1:32:11 PM [vite] (client) hmr update /src/pages/plataforma/Billing.tsx
+1:32:11 PM [vite] (client) hmr update /src/styles/comercial.css
+1:32:27 PM [vite] (client) hmr update /src/styles/comercial.css
+1:32:36 PM [vite] (client) hmr update /src/styles/comercial.css
+1:32:36 PM [vite] (client) hmr update /src/pages/plataforma/Opportunities.tsx
+1:32:52 PM [vite] (client) hmr update /src/App.tsx, /src/layout/AppLayout.tsx, /src/layout/shellActions.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/pages/plataforma/Opportunities.tsx, /src/pages/plataforma/Billing.tsx, /src/pages/acesso/StatePages.tsx, /src/pages/administracao/shared.tsx, /src/pages/plataforma/shared.tsx
+1:32:52 PM [vite] (client) hmr invalidate /src/layout/shellActions.tsx Could not Fast Refresh ("useShellActions" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+1:32:52 PM [vite] (client) hmr update /src/layout/AppLayout.tsx
+1:32:52 PM [vite] (client) hmr invalidate /src/pages/plataforma/Opportunities.tsx Could not Fast Refresh ("opportunityStatuses" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+1:32:52 PM [vite] (client) hmr update /src/pages/plataforma/index.tsx
+1:32:52 PM [vite] (client) hmr invalidate /src/pages/administracao/shared.tsx Could not Fast Refresh ("decimal" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+1:32:52 PM [vite] (client) hmr update /src/pages/plataforma/Opportunities.tsx, /src/pages/plataforma/shared.tsx, /src/pages/plataforma/Billing.tsx
+1:32:52 PM [vite] (client) hmr invalidate /src/pages/plataforma/shared.tsx Could not Fast Refresh ("sampleWatermarkValues" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+1:32:52 PM [vite] (client) hmr update /src/pages/plataforma/Opportunities.tsx, /src/pages/plataforma/Billing.tsx

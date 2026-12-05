@@ -1,0 +1,322 @@
+/* Mapas (Passo 9.1): mapa real (MapLibre) e mapa simplificado, pinos, grupos, cones, janelinha, rota e calor. Prefixo nm-.
+   A folha do próprio MapLibre só é carregada junto com o mapa real (import dinâmico). */
+
+:root { --nm-online: var(--primary); --nm-offline: #7a8783; --nm-falha: var(--danger); }
+.nm-map {
+  position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
+  width: 100%; min-height: 180px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.nm-map:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.nm-real, .nm-sketch, .nm-map .nm-real.maplibregl-map { position: absolute; inset: 0; }
+.nm-real .maplibregl-canvas { outline: none; }
+.nm-sketch { cursor: grab; touch-action: none; }
+.nm-sketch:active { cursor: grabbing; }
+.nm-sketch-bg { display: block; }
+
+/* Fundo desenhado: tons do app (como os mapas desenhados de /mapa e do mapa de calor). */
+.nm-sk-block { fill: color-mix(in srgb, var(--surface-2) 78%, var(--line)); }
+.nm-sk-park { fill: color-mix(in srgb, var(--primary) 15%, var(--surface-2)); }
+.nm-sk-water { fill: none; stroke: color-mix(in srgb, var(--blue) 30%, var(--surface-2)); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.nm-sk-fine { fill: none; stroke: var(--surface); stroke-width: 1.6; opacity: .75; }
+.nm-sk-minor { fill: none; stroke: var(--surface); stroke-width: 5; }
+.nm-sk-major-edge { fill: none; stroke: color-mix(in srgb, var(--line) 70%, var(--primary)); stroke-width: 11; }
+.nm-sk-major { fill: none; stroke: color-mix(in srgb, var(--surface) 88%, var(--accent)); stroke-width: 8; }
+[data-theme=dark] .nm-sk-block { fill: var(--surface); }
+[data-theme=dark] :is(.nm-sk-minor, .nm-sk-fine) { stroke: var(--surface-3); }
+[data-theme=dark] .nm-sk-major { stroke: color-mix(in srgb, var(--surface-3) 80%, var(--primary)); }
+[data-theme=dark] .nm-sk-major-edge { stroke: var(--surface-2); }
+
+/* Camada desenhada por cima. */
+.nm-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.nm-hit { pointer-events: auto; }
+.nm-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+
+.nm-state-online { --nm-c: var(--nm-online); }
+.nm-state-offline { --nm-c: var(--nm-offline); }
+.nm-state-falha { --nm-c: var(--nm-falha); }
+
+.nm-cone { fill: color-mix(in srgb, var(--nm-c, var(--primary)) 20%, transparent); stroke: color-mix(in srgb, var(--nm-c, var(--primary)) 50%, transparent); stroke-width: 1; }
+.nm-cone.is-selected { fill: color-mix(in srgb, var(--nm-c, var(--primary)) 28%, transparent); }
+.nm-cone-other { --nm-c: var(--nm-offline); }
+
+.nm-pin {
+  position: absolute; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; transform: translate(-50%, -50%);
+  border: 2px solid var(--surface); border-radius: 50%; background: var(--nm-c); color: var(--surface);
+  box-shadow: 0 2px 8px #102b2933; cursor: pointer; transition: transform .15s;
+}
+.nm-pin:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 3; }
+.nm-pin.is-selected { width: 36px; height: 36px; z-index: 4; box-shadow: 0 0 0 5px color-mix(in srgb, var(--nm-c) 25%, transparent), 0 3px 10px #102b2940; }
+.nm-pin:focus-visible, .nm-cluster:focus-visible, .nm-drop:focus-visible, .nm-cone-handle:focus-visible, .nm-heat-spot:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; z-index: 5; }
+
+.nm-cluster {
+  --nm-ring: color-mix(in srgb, var(--primary) 24%, transparent);
+  position: absolute; display: grid; place-items: center; width: var(--nm-size, 34px); height: var(--nm-size, 34px); padding: 0; transform: translate(-50%, -50%);
+  border: 2px solid var(--surface); border-radius: 50%; background: var(--primary); color: var(--surface);
+  font-size: 13px; font-weight: 800; box-shadow: 0 0 0 7px var(--nm-ring), 0 2px 8px #102b2933; cursor: pointer;
+}
+.nm-cluster:hover { box-shadow: 0 0 0 9px var(--nm-ring), 0 2px 10px #102b2940; }
+.nm-cluster-offline { --nm-ring: color-mix(in srgb, var(--nm-offline) 35%, transparent); }
+.nm-cluster-falha { --nm-ring: color-mix(in srgb, var(--danger) 35%, transparent); }
+
+/* Controles, rótulos e crédito. */
+.nm-controls {
+  position: absolute; z-index: 4; top: 10px; right: 10px; display: grid; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 2px 8px #102b2914;
+}
+.nm-controls button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font-size: 18px; line-height: 1; }
+.nm-controls button:last-child { border-bottom: 0; }
+.nm-controls button:hover:not(:disabled) { background: var(--surface-2); color: var(--primary); }
+.nm-compact .nm-controls button { width: 28px; height: 28px; }
+.nm-sketch-label {
+  position: absolute; z-index: 3; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 20px);
+  padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px; background: color-mix(in srgb, var(--surface) 92%, transparent);
+  font-size: 11px; color: var(--muted); pointer-events: none;
+}
+.nm-sketch-label strong { color: var(--text); font-weight: 700; }
+.nm-credit {
+  position: absolute; z-index: 3; right: 0; bottom: 0; max-width: 100%; padding: 2px 7px; border-top-left-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nm-credit-compact { display: flex; align-items: center; gap: 6px; padding: 3px; border-radius: 99px 0 0 0; background: none; }
+.nm-credit-compact.open { background: color-mix(in srgb, var(--surface) 92%, transparent); padding-left: 8px; }
+.nm-credit-compact button {
+  display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--muted); font: italic 700 11px Georgia, serif;
+}
+.nm-loading, .nm-hint {
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); box-shadow: var(--shadow);
+  font-size: 12px; color: var(--muted); pointer-events: none; white-space: nowrap;
+}
+.nm-loading { top: 50%; transform: translate(-50%, -50%); }
+.nm-hint { top: 12px; color: var(--text); }
+.nm-is-real .maplibregl-ctrl-bottom-left { z-index: 3; }
+.nm-is-real .maplibregl-ctrl-scale { border-color: var(--muted); color: var(--muted); background: color-mix(in srgb, var(--surface) 80%, transparent); font-size: 10px; }
+
+/* Janelinha da câmera. */
+.nm-popup {
+  position: absolute; z-index: 6; width: 308px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); box-shadow: 0 12px 32px #102b2933; user-select: text; -webkit-user-select: text; touch-action: auto;
+}
+.nm-popup-media .camera-scene { filter: saturate(.65) brightness(.92); }
+.nm-popup:has(.nm-state-offline, .nm-state-falha) .nm-popup-media .camera-scene { filter: grayscale(1) brightness(.85); }
+.nm-popup-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #24372f; }
+.nm-popup-media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nm-popup-noimg { position: absolute; inset: 0; display: grid; place-items: center; color: #cedbd1; }
+.nm-popup-state {
+  position: absolute; left: 9px; top: 9px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 4px;
+  background: #102b24c4; color: #fff; font: 600 10px 'IBM Plex Mono', monospace;
+}
+.nm-popup-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--nm-c); }
+.nm-popup-state.nm-state-online i { background: #00d6a0; }
+.nm-popup-body { display: grid; gap: 2px; padding: 11px 13px 0; }
+.nm-popup-title { font-size: 14px; font-weight: 750; letter-spacing: -.02em; line-height: 1.35; padding-right: 4px; }
+.nm-popup-body small { font-size: 11px; color: var(--muted); line-height: 1.45; }
+.nm-popup-actions { display: flex; gap: 5px; padding: 10px 12px 12px; }
+.nm-popup-actions .btn { flex: 1 1 auto; padding-inline: 8px; white-space: nowrap; }
+.nm-popup-close {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  background: #0b1a16a6; color: #fff;
+}
+.nm-popup-close:hover { background: #0b1a16d9; }
+.nm-popup-dock {
+  left: 8px !important; right: 8px; bottom: 30px; top: auto !important; width: auto; transform: none !important;
+  display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-areas: "media body" "actions actions";
+}
+.nm-popup-dock .nm-popup-media { grid-area: media; aspect-ratio: auto; min-height: 78px; margin: 8px 0 0 8px; border-radius: 7px; }
+.nm-popup-dock .nm-popup-body { grid-area: body; padding: 8px 38px 0 10px; align-content: start; }
+.nm-popup-dock .nm-popup-title { font-size: 13px; }
+.nm-popup-dock .nm-popup-state { font-size: 8.5px; left: 5px; top: 5px; padding: 2px 5px; }
+.nm-popup-dock .nm-popup-actions { grid-area: actions; padding: 8px; gap: 6px; }
+.nm-popup-dock .nm-popup-actions .btn { min-height: 36px; min-width: 0; padding: 6px 8px; font-size: 12px; }
+.nm-popup-dock .nm-popup-close { background: var(--surface-2); color: var(--text); }
+
+.nm-grouplist {
+  position: absolute; z-index: 6; width: 228px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  box-shadow: 0 10px 28px #102b2930; touch-action: auto;
+}
+.nm-grouplist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.nm-grouplist-head button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); }
+.nm-grouplist ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.nm-grouplist li button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 7px; background: none; color: var(--text); font-size: 12px; font-weight: 650; text-align: left; }
+.nm-grouplist li button:hover { background: var(--surface-2); }
+.nm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nm-c); flex: none; }
+
+/* Escolher a posição (PinPicker). */
+.nm-picker.is-dragging, .nm-picker.is-dragging .nm-sketch { cursor: grabbing; }
+.nm-drop {
+  position: absolute; z-index: 4; padding: 0; border: 0; background: none; transform: translate(-50%, -100%); cursor: grab; touch-action: none;
+  filter: drop-shadow(0 3px 4px #102b2940);
+}
+.nm-drop svg { display: block; overflow: visible; }
+.nm-drop svg path { fill: var(--primary); stroke: var(--surface); stroke-width: 1.5; }
+.nm-drop svg circle { fill: var(--surface); }
+.nm-drop.is-locked { cursor: default; opacity: 1; }
+.nm-drop.is-locked svg path { fill: color-mix(in srgb, var(--primary) 60%, var(--nm-offline)); }
+.nm-drop:active { cursor: grabbing; }
+.nm-drop-tip {
+  position: absolute; right: calc(100% + 6px); top: 3px; padding: 4px 8px; border-radius: 6px; background: var(--text); color: var(--surface);
+  font-size: 11px; font-weight: 650; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s;
+}
+.nm-drop:hover .nm-drop-tip, .nm-drop:focus-visible .nm-drop-tip { opacity: 1; }
+.nm-cone-pick { fill: color-mix(in srgb, var(--primary) 20%, transparent); stroke: color-mix(in srgb, var(--primary) 55%, transparent); stroke-width: 1.2; }
+.nm-cone-pick.is-unset { fill: color-mix(in srgb, var(--primary) 7%, transparent); stroke-dasharray: 4 4; }
+.nm-cone-axis { stroke: color-mix(in srgb, var(--primary) 55%, transparent); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.nm-cone-handle {
+  position: absolute; z-index: 5; width: 18px; height: 18px; padding: 0; transform: translate(-50%, -50%); border: 3px solid var(--primary); border-radius: 50%;
+  background: var(--surface); cursor: grab; touch-action: none; box-shadow: 0 1px 4px #102b2933;
+}
+.nm-cone-handle.is-unset { border-style: dashed; }
+.nm-cone-hint { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); padding: 2px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 10.5px; font-weight: 650; white-space: nowrap; pointer-events: none; }
+.nm-cone-handle::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+.nm-other { position: absolute; width: 12px; height: 12px; transform: translate(-50%, -50%); border: 2px solid var(--surface); border-radius: 50%; background: var(--nm-offline); box-shadow: 0 1px 3px #102b2933; pointer-events: auto; }
+.nm-found {
+  position: absolute; z-index: 3; left: 10px; bottom: 26px; display: grid; gap: 2px; max-width: min(380px, calc(100% - 20px)); padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 4px 14px #102b2918;
+}
+.nm-found strong { font-size: 12px; font-weight: 750; line-height: 1.4; }
+.nm-found small { font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+.nm-picker .nm-sketch-label { bottom: auto; top: 10px; }
+/* No seletor o aviso "Toque no mapa" fica embaixo, longe da etiqueta do topo. */
+.nm-picker .nm-hint { top: auto; bottom: 28px; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+.nm-picker.is-disabled .nm-sketch { cursor: default; }
+
+/* Rota (Possível clone, "Por onde passou"). */
+.nm-route-line-edge { fill: none; stroke: var(--surface); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.nm-route-line { fill: none; stroke: var(--primary); stroke-width: 3; stroke-dasharray: 9 7; stroke-linecap: round; stroke-linejoin: round; }
+.nm-route-km {
+  position: absolute; transform: translate(-50%, -50%); padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--line)); border-radius: 99px;
+  background: var(--surface); color: var(--primary); font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 4px #102b2918;
+}
+.nm-route-stop { position: absolute; width: 0; height: 0; z-index: 3; }
+.nm-route-num {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; transform: translate(-50%, -50%);
+  border: 2px solid var(--surface); border-radius: 50%; background: var(--primary); color: var(--surface); font-size: 13px; font-weight: 800; box-shadow: 0 2px 8px #102b2933;
+}
+.nm-route-chip {
+  position: absolute; left: 20px; top: 0; transform: translateY(-50%); display: grid; width: max-content; max-width: min(220px, 46cqw); padding: 4px 9px;
+  border: 1px solid var(--line); border-radius: 7px; background: color-mix(in srgb, var(--surface) 95%, transparent); box-shadow: 0 1px 4px #102b2918; line-height: 1.3;
+}
+.nm-route-stop.to-left .nm-route-chip { left: auto; right: 20px; text-align: right; }
+.nm-route-chip strong { font-size: 11.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nm-route-chip small { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nm-route-total {
+  position: absolute; z-index: 3; left: 10px; top: 10px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  font-size: 12px; color: var(--muted); box-shadow: 0 1px 4px #102b2914;
+}
+.nm-route-total strong { color: var(--text); font-size: 13px; }
+.nm-route .nm-sketch-label { left: auto; right: 10px; bottom: 20px; }
+
+/* Calor. */
+.nm-heat-spot {
+  position: absolute; z-index: 1; width: var(--nm-size); height: var(--nm-size); padding: 0; transform: translate(-50%, -50%);
+  border: 0; background: none; color: var(--text); cursor: pointer;
+}
+.nm-heat-spot:disabled { cursor: default; opacity: 1; }
+.nm-heat-spot:hover { z-index: 3; }
+.nm-heat-dot {
+  position: absolute; inset: 0; border-radius: 50%; background: var(--nm-color); border: 2px solid var(--surface);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nm-color) 28%, transparent), 0 2px 8px #102b2926;
+}
+.nm-heat-spot.is-dot .nm-heat-dot { box-shadow: 0 1px 4px #102b2933; }
+.nm-heat-spot:hover .nm-heat-dot { outline: 2px solid var(--primary); outline-offset: 3px; }
+.nm-heat-label {
+  position: absolute; z-index: 2; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; width: max-content;
+  max-width: 9.5rem; padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 1px 4px #102b2918; line-height: 1.25; text-align: left; pointer-events: none;
+}
+.nm-heat-label.to-left { align-items: flex-end; text-align: right; }
+.nm-heat-label strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+.nm-heat-label small { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9rem; }
+
+@container (max-width: 520px) {
+  .nm-found small { display: none; }
+  .nm-found { bottom: 24px; padding: 6px 10px; }
+  .nm-sketch-label { font-size: 10px; padding: 3px 7px; }
+  .nm-pin { width: 32px; height: 32px; }
+  .nm-controls button { width: 34px; height: 34px; }
+  .nm-route-chip small { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .nm-pin, .nm-drop-tip { transition: none; } }
+
+/* Tela /mapa. */
+.nm-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: 1rem; align-items: start; min-width: 0; }
+.nm-page-map { overflow: visible; }
+.nm-page-map > .nm-map, .nm-page-empty { border-radius: 0; border-left: 0; border-right: 0; }
+.nm-page-empty { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 2rem 1rem; background: var(--surface-2); }
+.nm-page-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; }
+.nm-page-states button { display: inline-flex; align-items: center; gap: 6px; }
+.nm-page-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 11px 16px; font-size: 11px; color: var(--muted); }
+.nm-page-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.nm-legend-group { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: var(--surface); font-size: 10px; font-style: normal; font-weight: 800; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent); }
+.nm-page-count { margin-left: auto; }
+.nm-page-count strong { color: var(--text); }
+.nm-page-list .card-body { padding-top: 0; }
+.nm-page-cams { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nm-page-cam {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px;
+  background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.nm-page-cam > span { display: grid; min-width: 0; flex: 1; }
+.nm-page-cam strong { font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+.nm-page-cam small { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-page-cam > .icon { color: var(--muted); flex: none; }
+.nm-page-cam:hover, .nm-page-cam.active { border-color: color-mix(in srgb, var(--primary) 30%, var(--line)); background: var(--primary-soft); }
+.nm-page-cam.active strong { color: var(--primary); }
+.nm-page-cam.is-static { cursor: default; }
+.nm-page-cam.is-static:hover { background: none; border-color: transparent; }
+.nm-page-sub { margin: 14px 0 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.nm-page-nopos { display: grid; gap: 8px; margin-bottom: 10px; padding: 10px 12px; border-radius: 9px; background: var(--warning-soft); color: var(--warning); font-size: 12px; }
+.nm-page-nopos p { display: flex; gap: 7px; align-items: flex-start; line-height: 1.45; }
+.nm-page-nopos strong { color: var(--text); }
+.nm-page-nopos .btn { justify-self: start; }
+.nm-page-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 14px; font-size: 10.5px !important; color: var(--muted); line-height: 1.5; }
+.nm-page-note .icon { flex: none; margin-top: 2px; }
+@media (max-width: 1080px) { .nm-page { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .nm-page-tools { padding: 12px; }
+  .nm-page-tools > * { max-width: 100%; }
+  .nm-page .nm-page-states.segmented { display: flex; flex-wrap: nowrap; width: 100%; }
+  .nm-page .nm-page-states.segmented button { flex: 1 1 auto; justify-content: center; min-width: 0; min-height: 40px; padding: 6px 6px; font-size: 13px; white-space: nowrap; }
+  .nm-page-legend { padding: 10px 12px; }
+  .nm-page-count { margin-left: 0; flex-basis: 100%; }
+}
+
+/* Wizard da câmera, etapa 5 (Localização). */
+.nm-loc-point { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: start; }
+.nm-loc-point-actions { padding-top: 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+.nm-loc-note { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.nm-loc-note .icon { flex: none; margin-top: 2px; }
+.nm-loc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; align-items: start; }
+.nm-loc-fields { align-content: start; }
+.nm-loc-cep { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.nm-loc-cep > .btn { margin-top: 26px; min-height: 39px; }
+.nm-loc-cepmsg { display: flex; gap: 7px; align-items: flex-start; margin: -6px 0 0; padding: 8px 11px; border-radius: 8px; font-size: 12px; line-height: 1.45; }
+.nm-loc-cepmsg .icon { flex: none; margin-top: 1px; }
+.nm-loc-cepmsg.ok { background: var(--primary-soft); color: var(--primary); }
+.nm-loc-cepmsg.warn { background: var(--warning-soft); color: var(--warning); }
+.nm-loc-fields input[readonly] { background: var(--surface-2); color: var(--muted); cursor: default; }
+.nm-loc-sense { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 7px; }
+.nm-loc-sense .chip { min-height: 34px; }
+.nm-quick { display: grid; gap: 14px; }
+.nm-quick-summary { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); }
+.nm-quick-summary > .icon { flex: none; color: var(--primary); margin-top: 2px; }
+.nm-quick-summary > div { display: grid; gap: 2px; min-width: 0; }
+.nm-quick-summary strong { font-size: 12px; }
+.nm-quick-summary span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.nm-quick-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 767px) {
+  .nm-loc-point { grid-template-columns: minmax(0, 1fr); }
+  .nm-loc-point-actions { padding-top: 0; }
+}
+
+/* Possível clone: mapa dos dois lugares. */
+.nm-clone-route .card-body { display: grid; gap: 10px; }
+.nm-clone-note { font-size: 12px; margin: 0; }
+
+/* Mapa de calor (relatório). */
+.nm-heat-wrap { position: relative; }
+.nm-heat-wrap > .nm-map { border-radius: 0; border-left: 0; border-right: 0; }
+.nm-heat-wrap .nm-heat-legend { position: absolute; left: .7rem; top: .7rem; z-index: 4; display: flex; align-items: center; padding: 5px 9px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.nm-heat-wrap .rm-map-message { z-index: 4; bottom: 36px; }

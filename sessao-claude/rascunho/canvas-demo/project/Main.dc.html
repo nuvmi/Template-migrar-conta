@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NUVMI Vision Demo · Mapa de telas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#00665C;text-decoration:none}a:hover{color:#0A3D37;text-decoration:underline}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 72px 88px; background: #F4F1EA; color: #14201E; font-family: Manrope, system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: #00665C">NUVMI Vision · Demonstração</p>
+<h1 style="margin: 0; font-size: 72px; line-height: 1.02; font-weight: 800; letter-spacing: -0.03em">Mapa de telas</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.5; color: #3D4A47">Todas as telas da demonstração, capturadas do sistema web (1440 × 900) e da versão para celular (390 × 844), com os dados fictícios de exemplo. Cada prancheta mostra o nome da tela e a rota.</p>
+</div>
+<div style="display: flex; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DDD7CB; border-radius: 16px; padding: 24px 28px; min-width: 150px">
+<p style="margin: 0; font-size: 56px; font-weight: 800; color: #00665C; line-height: 1">59</p>
+<p style="margin: 8px 0 0; font-size: 16px; color: #3D4A47">telas web</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDD7CB; border-radius: 16px; padding: 24px 28px; min-width: 150px">
+<p style="margin: 0; font-size: 56px; font-weight: 800; color: #00665C; line-height: 1">60</p>
+<p style="margin: 8px 0 0; font-size: 16px; color: #3D4A47">telas no celular</p>
+</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div style="background: #FFFFFF; border: 1px solid #DDD7CB; border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">Sistema web</h2>
+<p style="margin: 0; font-size: 15px; color: #3D4A47">Página “Sistema web” · arquivo dist/index.html</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; font-size: 16px; font-weight: 600">
+<a href="web-01-dashboard.dc.html">Operação · 10</a>
+<a href="web-22-facial-pessoas.dc.html">Analíticos · 11</a>
+<a href="web-14-cameras.dc.html">Gestão · 13</a>
+<a href="web-44-empresas.dc.html">Administração · 11</a>
+<a href="web-52-ia-telefonica.dc.html">IA Telefônica · 3</a>
+<a href="web-55-armazenamento.dc.html">Infraestrutura · 2</a>
+<a href="web-04-login.dc.html">Acesso · 4</a>
+<a href="web-08-acesso-negado.dc.html">Estados · 3</a>
+<a href="web-02-design-system.dc.html">Projeto · 2</a>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDD7CB; border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">Celular</h2>
+<p style="margin: 0; font-size: 15px; color: #3D4A47">Página “Celular” · arquivo dist/mobile.html</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; font-size: 16px; font-weight: 600">
+<a href="mobile-03-dashboard.dc.html">Operação · 10</a>
+<a href="mobile-22-facial-pessoas.dc.html">Analíticos · 11</a>
+<a href="mobile-14-cameras.dc.html">Gestão · 13</a>
+<a href="mobile-44-empresas.dc.html">Administração · 11</a>
+<a href="mobile-52-ia-telefonica.dc.html">IA Telefônica · 3</a>
+<a href="mobile-55-armazenamento.dc.html">Infraestrutura · 2</a>
+<a href="mobile-04-login.dc.html">Acesso · 4</a>
+<a href="mobile-08-acesso-negado.dc.html">Estados · 3</a>
+<a href="mobile-01-design-system.dc.html">Projeto · 3</a>
+</div>
+</div>
+</div>
+<p style="margin: 0; margin-top: auto; font-size: 15px; line-height: 1.5; color: #3D4A47">A demonstração é um projeto separado do site institucional (pasta NUVMI-Vision-Demo). Capturas de 04/12/2026. Nomes, placas e eventos são fictícios. Para atualizar, rode o build da demo e capture as telas de novo.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

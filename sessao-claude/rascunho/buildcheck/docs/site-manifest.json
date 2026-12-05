@@ -1,0 +1,64 @@
+{
+  "name": "NUVMI Vision — Site",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "path": "index.html",
+      "title": "NUVMI Vision — Videomonitoramento inteligente em nuvem"
+    },
+    {
+      "path": "plataforma.html",
+      "title": "Plataforma de monitoramento em nuvem | NUVMI Vision"
+    },
+    {
+      "path": "solucoes.html",
+      "title": "Soluções de videomonitoramento | NUVMI Vision"
+    },
+    {
+      "path": "solucoes/vms.html",
+      "title": "VMS em nuvem | NUVMI Vision"
+    },
+    {
+      "path": "solucoes/lpr-ocr.html",
+      "title": "LPR / OCR | NUVMI Vision"
+    },
+    {
+      "path": "solucoes/reconhecimento-facial.html",
+      "title": "Reconhecimento facial | NUVMI Vision"
+    },
+    {
+      "path": "solucoes/analytics.html",
+      "title": "Analytics | NUVMI Vision"
+    },
+    {
+      "path": "aplicativo.html",
+      "title": "NUVMI Vision Mobile — Sua operação por perto"
+    },
+    {
+      "path": "segmentos.html",
+      "title": "Aplicações por segmento | NUVMI Vision"
+    },
+    {
+      "path": "contato.html",
+      "title": "Fale com um especialista | NUVMI Vision"
+    },
+    {
+      "path": "404.html",
+      "title": "Página não encontrada | NUVMI Vision"
+    }
+  ],
+  "demo": {
+    "project": "../NUVMI-Vision-Demo",
+    "urls": {
+      "sistema": "https://demo.nuvmi.vision/",
+      "mobile": "https://demo.nuvmi.vision/mobile.html"
+    }
+  },
+  "portable": "NUVMI-Vision-Site.html",
+  "contact": {
+    "whatsapp": "5562993099719",
+    "email": "contato@nuvmi.com"
+  },
+  "remoteDependencies": [],
+  "publication": "Local para revisão; não publicado"
+}

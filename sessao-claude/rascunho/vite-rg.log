@@ -1,0 +1,18 @@
+4:25:25 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 284 ms
+
+  ➜  Local:   http://localhost:5184/
+  ➜  Network: use --host to expose
+4:25:39 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:26:10 PM [vite] (client) hmr update /src/App.tsx, /src/layout/AppLayout.tsx, /src/layout/CriticalAlert.tsx, /src/pages/analiticos/PerimeterPages.tsx, /src/pages/analiticos/EventPages.tsx, /src/layout/shellActions.tsx, /src/layout/ImpersonationBanner.tsx, /src/pages/administracao/avisos/AlertBell.tsx, /src/components/CameraTile.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/pages/analiticos/regras/RuleForm.tsx, /src/pages/analiticos/regras/EventTriage.tsx
+4:26:13 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:26:13 PM [vite] (client) hmr update /src/pages/analiticos/PerimeterPages.tsx
+4:26:13 PM [vite] (client) hmr update /src/styles/regras.css
+4:26:23 PM [vite] (client) hmr update /src/pages/analiticos/regras/ruleUi.tsx
+4:26:33 PM [vite] (client) hmr update /src/pages/analiticos/regras/RuleForm.tsx
+4:26:33 PM [vite] (client) hmr update /src/styles/regras.css
+4:26:43 PM [vite] (client) hmr update /src/styles/avisos.css
+4:27:45 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:27:57 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:28:18 PM [vite] (client) hmr update /src/styles/arquivos.css

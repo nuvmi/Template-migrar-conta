@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('http://localhost:4191/#/inicio');await p.waitForTimeout(800);
+await p.evaluate(()=>{const k='nuvmi-vision-app-v3';const s=JSON.parse(localStorage.getItem(k));s.impersonation={userId:'usr-05',reason:'x',startedAt:new Date().toISOString()};localStorage.setItem(k,JSON.stringify(s));});
+await p.goto('http://localhost:4191/#/organizacao');await p.reload();await p.waitForTimeout(1500);
+console.log('regiao btn:',await p.getByRole('button',{name:'Região',exact:true}).count(),'draggable:',await p.locator('[draggable=true]').count());
+await p.locator('.og-checkall input').check();
+await p.locator('.og-np-actions').getByRole('button',{name:'Mover para…'}).click();await p.waitForTimeout(300);
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/shots/a9-sofia-mover-m.png'});
+await p.locator('.og-move-opt',{hasText:'Acesso de visitantes'}).click();
+await p.getByRole('button',{name:'Mover',exact:true}).click();await p.waitForTimeout(1000);
+const c=await p.evaluate(()=>JSON.parse(localStorage.getItem('nuvmi-vision-app-v3')).collections.cameras.filter(x=>['cam-09','cam-10'].includes(x.id)).map(x=>x.pointId));
+console.log('moved:',c, 'sx',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/shots/a9-sofia-m.png',fullPage:true});
+console.log(errs);await b.close();})();

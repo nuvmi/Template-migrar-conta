@@ -1,0 +1,11 @@
+import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+await page.goto('http://127.0.0.1:5180/#/usuarios/usr-08/editar');
+await page.waitForTimeout(900);
+await page.locator('#uf-blockId').scrollIntoViewIfNeeded();
+await page.screenshot({ path: '/tmp/claude-0/s/106239091815/scratchpad/uf-crop.png' });
+await page.selectOption('#uf-companyId', 'emp-02');
+await page.waitForTimeout(200);
+console.log(await page.locator('.us-notes').textContent().catch(()=>'none'), await page.locator('#uf-blockId').count(), await page.locator('.us-housing-hint').count());
+await browser.close();

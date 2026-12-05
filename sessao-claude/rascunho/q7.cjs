@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:1440,height:900}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('http://localhost:4180/#/relatorios/leituras-para-corrigir');await p.waitForTimeout(900);
+await p.evaluate(()=>{const k='nuvmi-vision-app-v3';const s=JSON.parse(localStorage.getItem(k));s.impersonation={userId:'usr-02',reason:'Conferir a fila de leituras',startedAt:new Date().toISOString()};localStorage.setItem(k,JSON.stringify(s));});
+await p.reload();await p.waitForTimeout(1800);
+const el=p.getByRole('heading',{name:'Qualidade por câmera'});await el.scrollIntoViewIfNeeded();
+const txt=await p.evaluate(()=>[...document.querySelectorAll('.rm-quality')].map(x=>x.innerText.replace(/\n/g,' | ')));
+await p.screenshot({path:'shots/q7-ana.png'});
+await p.goto('http://localhost:4180/#/relatorios/mapa-de-calor');await p.waitForTimeout(1500);
+await p.screenshot({path:'shots/q7-heat-ana.png'});
+console.log(JSON.stringify({txt,errs},null,1));await b.close();})();

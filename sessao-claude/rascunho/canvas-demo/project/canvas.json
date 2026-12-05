@@ -1,0 +1,1257 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-04T15:00:00Z"
+ },
+ "title": "NUVMI Vision Demo — Mapa de telas",
+ "launch": {
+  "view": "canvas",
+  "page": "visao"
+ },
+ "pages": [
+  {
+   "id": "visao",
+   "name": "Visão geral"
+  },
+  {
+   "id": "web",
+   "name": "Sistema web"
+  },
+  {
+   "id": "celular",
+   "name": "Celular"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Capa",
+   "page": "visao"
+  },
+  "web-02-design-system.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1440,
+   "h": 900,
+   "title": "Sistema de design · /design-system",
+   "page": "web"
+  },
+  "web-03-mapa-de-telas.dc.html": {
+   "x": 1520,
+   "y": 260,
+   "w": 1440,
+   "h": 900,
+   "title": "Mapa de telas · /mapa-de-telas",
+   "page": "web"
+  },
+  "web-04-login.dc.html": {
+   "x": 0,
+   "y": 1620,
+   "w": 1440,
+   "h": 900,
+   "title": "Entrar · /login",
+   "page": "web"
+  },
+  "web-05-recuperar-senha.dc.html": {
+   "x": 1520,
+   "y": 1620,
+   "w": 1440,
+   "h": 900,
+   "title": "Recuperar acesso · /recuperar-senha",
+   "page": "web"
+  },
+  "web-06-redefinir-senha.dc.html": {
+   "x": 3040,
+   "y": 1620,
+   "w": 1440,
+   "h": 900,
+   "title": "Redefinir senha · /redefinir-senha",
+   "page": "web"
+  },
+  "web-07-sessao-expirada.dc.html": {
+   "x": 4560,
+   "y": 1620,
+   "w": 1440,
+   "h": 900,
+   "title": "Sessão expirada · /sessao-expirada",
+   "page": "web"
+  },
+  "web-08-acesso-negado.dc.html": {
+   "x": 0,
+   "y": 2980,
+   "w": 1440,
+   "h": 900,
+   "title": "Acesso negado · /acesso-negado",
+   "page": "web"
+  },
+  "web-09-indisponivel.dc.html": {
+   "x": 1520,
+   "y": 2980,
+   "w": 1440,
+   "h": 900,
+   "title": "Serviço indisponível · /indisponivel",
+   "page": "web"
+  },
+  "web-10-404.dc.html": {
+   "x": 3040,
+   "y": 2980,
+   "w": 1440,
+   "h": 900,
+   "title": "Página não encontrada · /404",
+   "page": "web"
+  },
+  "web-01-dashboard.dc.html": {
+   "x": 0,
+   "y": 4340,
+   "w": 1440,
+   "h": 900,
+   "title": "Central de monitoramento · /dashboard",
+   "page": "web"
+  },
+  "web-11-mapa.dc.html": {
+   "x": 1520,
+   "y": 4340,
+   "w": 1440,
+   "h": 900,
+   "title": "Mapa · /mapa",
+   "page": "web"
+  },
+  "web-12-ao-vivo.dc.html": {
+   "x": 3040,
+   "y": 4340,
+   "w": 1440,
+   "h": 900,
+   "title": "Ao vivo · /ao-vivo",
+   "page": "web"
+  },
+  "web-13-gravacoes.dc.html": {
+   "x": 4560,
+   "y": 4340,
+   "w": 1440,
+   "h": 900,
+   "title": "Gravações · /gravacoes",
+   "page": "web"
+  },
+  "web-18-mosaicos.dc.html": {
+   "x": 6080,
+   "y": 4340,
+   "w": 1440,
+   "h": 900,
+   "title": "Mosaicos · /mosaicos",
+   "page": "web"
+  },
+  "web-19-mosaicos-novo.dc.html": {
+   "x": 0,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "Novo mosaico · /mosaicos/novo",
+   "page": "web"
+  },
+  "web-20-mosaicos-id.dc.html": {
+   "x": 1520,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "Detalhes do mosaico · /mosaicos/:id",
+   "page": "web"
+  },
+  "web-21-mosaicos-id-editar.dc.html": {
+   "x": 3040,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "Editar mosaico · /mosaicos/:id/editar",
+   "page": "web"
+  },
+  "web-23-alertas.dc.html": {
+   "x": 4560,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "Alertas · /alertas",
+   "page": "web"
+  },
+  "web-24-alertas-id.dc.html": {
+   "x": 6080,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "Alerta · /alertas/:id",
+   "page": "web"
+  },
+  "web-22-facial-pessoas.dc.html": {
+   "x": 0,
+   "y": 6760,
+   "w": 1440,
+   "h": 900,
+   "title": "Pessoas de referência · /facial/pessoas",
+   "page": "web"
+  },
+  "web-25-facial.dc.html": {
+   "x": 1520,
+   "y": 6760,
+   "w": 1440,
+   "h": 900,
+   "title": "Reconhecimento facial · /facial",
+   "page": "web"
+  },
+  "web-26-facial-id.dc.html": {
+   "x": 3040,
+   "y": 6760,
+   "w": 1440,
+   "h": 900,
+   "title": "Evento facial · /facial/:id",
+   "page": "web"
+  },
+  "web-27-objetos.dc.html": {
+   "x": 4560,
+   "y": 6760,
+   "w": 1440,
+   "h": 900,
+   "title": "Detecção de objetos · /objetos",
+   "page": "web"
+  },
+  "web-28-objetos-id.dc.html": {
+   "x": 6080,
+   "y": 6760,
+   "w": 1440,
+   "h": 900,
+   "title": "Detecção de objeto · /objetos/:id",
+   "page": "web"
+  },
+  "web-29-prevencao-de-perdas.dc.html": {
+   "x": 0,
+   "y": 7820,
+   "w": 1440,
+   "h": 900,
+   "title": "Prevenção de perdas · /prevencao-de-perdas",
+   "page": "web"
+  },
+  "web-30-prevencao-de-perdas-id.dc.html": {
+   "x": 1520,
+   "y": 7820,
+   "w": 1440,
+   "h": 900,
+   "title": "Ocorrência de prevenção · /prevencao-de-perdas/:id",
+   "page": "web"
+  },
+  "web-31-ocr-lpr.dc.html": {
+   "x": 3040,
+   "y": 7820,
+   "w": 1440,
+   "h": 900,
+   "title": "OCR / LPR · /ocr-lpr",
+   "page": "web"
+  },
+  "web-32-ocr-lpr-id.dc.html": {
+   "x": 4560,
+   "y": 7820,
+   "w": 1440,
+   "h": 900,
+   "title": "Leitura OCR / LPR · /ocr-lpr/:id",
+   "page": "web"
+  },
+  "web-33-machine-learning.dc.html": {
+   "x": 6080,
+   "y": 7820,
+   "w": 1440,
+   "h": 900,
+   "title": "Machine learning · /machine-learning",
+   "page": "web"
+  },
+  "web-34-machine-learning-id.dc.html": {
+   "x": 0,
+   "y": 8880,
+   "w": 1440,
+   "h": 900,
+   "title": "Modelo · /machine-learning/:id",
+   "page": "web"
+  },
+  "web-14-cameras.dc.html": {
+   "x": 0,
+   "y": 10240,
+   "w": 1440,
+   "h": 900,
+   "title": "Câmeras · /cameras",
+   "page": "web"
+  },
+  "web-15-cameras-nova.dc.html": {
+   "x": 1520,
+   "y": 10240,
+   "w": 1440,
+   "h": 900,
+   "title": "Nova câmera · /cameras/nova",
+   "page": "web"
+  },
+  "web-16-cameras-id.dc.html": {
+   "x": 3040,
+   "y": 10240,
+   "w": 1440,
+   "h": 900,
+   "title": "Detalhes da câmera · /cameras/:id",
+   "page": "web"
+  },
+  "web-17-cameras-id-editar.dc.html": {
+   "x": 4560,
+   "y": 10240,
+   "w": 1440,
+   "h": 900,
+   "title": "Editar câmera · /cameras/:id/editar",
+   "page": "web"
+  },
+  "web-35-perimetros.dc.html": {
+   "x": 6080,
+   "y": 10240,
+   "w": 1440,
+   "h": 900,
+   "title": "Perímetros · /perimetros",
+   "page": "web"
+  },
+  "web-36-perimetros-novo.dc.html": {
+   "x": 0,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "Novo perímetro · /perimetros/novo",
+   "page": "web"
+  },
+  "web-37-perimetros-id-editar.dc.html": {
+   "x": 1520,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "Editar perímetro · /perimetros/:id/editar",
+   "page": "web"
+  },
+  "web-38-perimetros-id.dc.html": {
+   "x": 3040,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "Perímetro · /perimetros/:id",
+   "page": "web"
+  },
+  "web-39-usuarios.dc.html": {
+   "x": 4560,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "Usuários · /usuarios",
+   "page": "web"
+  },
+  "web-40-usuarios-novo.dc.html": {
+   "x": 6080,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "Novo usuário · /usuarios/novo",
+   "page": "web"
+  },
+  "web-41-usuarios-perfis.dc.html": {
+   "x": 0,
+   "y": 12360,
+   "w": 1440,
+   "h": 900,
+   "title": "Perfis de acesso · /usuarios/perfis",
+   "page": "web"
+  },
+  "web-42-usuarios-id-editar.dc.html": {
+   "x": 1520,
+   "y": 12360,
+   "w": 1440,
+   "h": 900,
+   "title": "Editar usuário · /usuarios/:id/editar",
+   "page": "web"
+  },
+  "web-43-usuarios-id.dc.html": {
+   "x": 3040,
+   "y": 12360,
+   "w": 1440,
+   "h": 900,
+   "title": "Detalhes de usuário · /usuarios/:id",
+   "page": "web"
+  },
+  "web-52-ia-telefonica.dc.html": {
+   "x": 0,
+   "y": 13720,
+   "w": 1440,
+   "h": 900,
+   "title": "IA telefônica · /ia-telefonica",
+   "page": "web"
+  },
+  "web-53-ia-telefonica-configuracao.dc.html": {
+   "x": 1520,
+   "y": 13720,
+   "w": 1440,
+   "h": 900,
+   "title": "Configuração da assistente · /ia-telefonica/configuracao",
+   "page": "web"
+  },
+  "web-54-ia-telefonica-chamadas-id.dc.html": {
+   "x": 3040,
+   "y": 13720,
+   "w": 1440,
+   "h": 900,
+   "title": "Detalhes da chamada · /ia-telefonica/chamadas/:id",
+   "page": "web"
+  },
+  "web-55-armazenamento.dc.html": {
+   "x": 0,
+   "y": 15080,
+   "w": 1440,
+   "h": 900,
+   "title": "Armazenamento · /armazenamento",
+   "page": "web"
+  },
+  "web-56-servidor.dc.html": {
+   "x": 1520,
+   "y": 15080,
+   "w": 1440,
+   "h": 900,
+   "title": "Status do servidor · /servidor",
+   "page": "web"
+  },
+  "web-44-empresas.dc.html": {
+   "x": 0,
+   "y": 16440,
+   "w": 1440,
+   "h": 900,
+   "title": "Empresas · /empresas",
+   "page": "web"
+  },
+  "web-45-empresas-nova.dc.html": {
+   "x": 1520,
+   "y": 16440,
+   "w": 1440,
+   "h": 900,
+   "title": "Nova empresa · /empresas/nova",
+   "page": "web"
+  },
+  "web-46-empresas-id-editar.dc.html": {
+   "x": 3040,
+   "y": 16440,
+   "w": 1440,
+   "h": 900,
+   "title": "Editar empresa · /empresas/:id/editar",
+   "page": "web"
+  },
+  "web-47-empresas-id.dc.html": {
+   "x": 4560,
+   "y": 16440,
+   "w": 1440,
+   "h": 900,
+   "title": "Detalhes de empresa · /empresas/:id",
+   "page": "web"
+  },
+  "web-48-revendas.dc.html": {
+   "x": 6080,
+   "y": 16440,
+   "w": 1440,
+   "h": 900,
+   "title": "Revendas · /revendas",
+   "page": "web"
+  },
+  "web-49-revendas-nova.dc.html": {
+   "x": 0,
+   "y": 17500,
+   "w": 1440,
+   "h": 900,
+   "title": "Nova revenda · /revendas/nova",
+   "page": "web"
+  },
+  "web-50-revendas-id-editar.dc.html": {
+   "x": 1520,
+   "y": 17500,
+   "w": 1440,
+   "h": 900,
+   "title": "Editar revenda · /revendas/:id/editar",
+   "page": "web"
+  },
+  "web-51-revendas-id.dc.html": {
+   "x": 3040,
+   "y": 17500,
+   "w": 1440,
+   "h": 900,
+   "title": "Detalhes de revenda · /revendas/:id",
+   "page": "web"
+  },
+  "web-57-email-seguranca.dc.html": {
+   "x": 4560,
+   "y": 17500,
+   "w": 1440,
+   "h": 900,
+   "title": "E-mail e segurança · /email-seguranca",
+   "page": "web"
+  },
+  "web-58-perfil.dc.html": {
+   "x": 6080,
+   "y": 17500,
+   "w": 1440,
+   "h": 900,
+   "title": "Meu perfil · /perfil",
+   "page": "web"
+  },
+  "web-59-preferencias.dc.html": {
+   "x": 0,
+   "y": 18560,
+   "w": 1440,
+   "h": 900,
+   "title": "Preferências · /preferencias",
+   "page": "web"
+  },
+  "mobile-01-design-system.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "Sistema de design · /design-system",
+   "page": "celular"
+  },
+  "mobile-02-mapa-de-telas.dc.html": {
+   "x": 470,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "Mapa de telas · /mapa-de-telas",
+   "page": "celular"
+  },
+  "mobile-60-mais.dc.html": {
+   "x": 940,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "Mais · /mais",
+   "page": "celular"
+  },
+  "mobile-04-login.dc.html": {
+   "x": 0,
+   "y": 1564,
+   "w": 390,
+   "h": 844,
+   "title": "Entrar · /login",
+   "page": "celular"
+  },
+  "mobile-05-recuperar-senha.dc.html": {
+   "x": 470,
+   "y": 1564,
+   "w": 390,
+   "h": 844,
+   "title": "Recuperar acesso · /recuperar-senha",
+   "page": "celular"
+  },
+  "mobile-06-redefinir-senha.dc.html": {
+   "x": 940,
+   "y": 1564,
+   "w": 390,
+   "h": 844,
+   "title": "Redefinir senha · /redefinir-senha",
+   "page": "celular"
+  },
+  "mobile-07-sessao-expirada.dc.html": {
+   "x": 1410,
+   "y": 1564,
+   "w": 390,
+   "h": 844,
+   "title": "Sessão expirada · /sessao-expirada",
+   "page": "celular"
+  },
+  "mobile-08-acesso-negado.dc.html": {
+   "x": 0,
+   "y": 2868,
+   "w": 390,
+   "h": 844,
+   "title": "Acesso negado · /acesso-negado",
+   "page": "celular"
+  },
+  "mobile-09-indisponivel.dc.html": {
+   "x": 470,
+   "y": 2868,
+   "w": 390,
+   "h": 844,
+   "title": "Serviço indisponível · /indisponivel",
+   "page": "celular"
+  },
+  "mobile-10-404.dc.html": {
+   "x": 940,
+   "y": 2868,
+   "w": 390,
+   "h": 844,
+   "title": "Página não encontrada · /404",
+   "page": "celular"
+  },
+  "mobile-03-dashboard.dc.html": {
+   "x": 0,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Início · /dashboard",
+   "page": "celular"
+  },
+  "mobile-11-mapa.dc.html": {
+   "x": 470,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Mapa · /mapa",
+   "page": "celular"
+  },
+  "mobile-12-ao-vivo.dc.html": {
+   "x": 940,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Ao vivo · /ao-vivo",
+   "page": "celular"
+  },
+  "mobile-13-gravacoes.dc.html": {
+   "x": 1410,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Gravações · /gravacoes",
+   "page": "celular"
+  },
+  "mobile-18-mosaicos.dc.html": {
+   "x": 1880,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Mosaicos · /mosaicos",
+   "page": "celular"
+  },
+  "mobile-19-mosaicos-novo.dc.html": {
+   "x": 2350,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Novo mosaico · /mosaicos/novo",
+   "page": "celular"
+  },
+  "mobile-20-mosaicos-id.dc.html": {
+   "x": 2820,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes do mosaico · /mosaicos/:id",
+   "page": "celular"
+  },
+  "mobile-21-mosaicos-id-editar.dc.html": {
+   "x": 3290,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Editar mosaico · /mosaicos/:id/editar",
+   "page": "celular"
+  },
+  "mobile-23-alertas.dc.html": {
+   "x": 3760,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Alertas · /alertas",
+   "page": "celular"
+  },
+  "mobile-24-alertas-id.dc.html": {
+   "x": 4230,
+   "y": 4172,
+   "w": 390,
+   "h": 844,
+   "title": "Alerta · /alertas/:id",
+   "page": "celular"
+  },
+  "mobile-22-facial-pessoas.dc.html": {
+   "x": 0,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Pessoas de referência · /facial/pessoas",
+   "page": "celular"
+  },
+  "mobile-25-facial.dc.html": {
+   "x": 470,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Reconhecimento facial · /facial",
+   "page": "celular"
+  },
+  "mobile-26-facial-id.dc.html": {
+   "x": 940,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Evento facial · /facial/:id",
+   "page": "celular"
+  },
+  "mobile-27-objetos.dc.html": {
+   "x": 1410,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Detecção de objetos · /objetos",
+   "page": "celular"
+  },
+  "mobile-28-objetos-id.dc.html": {
+   "x": 1880,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Detecção de objeto · /objetos/:id",
+   "page": "celular"
+  },
+  "mobile-29-prevencao-de-perdas.dc.html": {
+   "x": 2350,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Prevenção de perdas · /prevencao-de-perdas",
+   "page": "celular"
+  },
+  "mobile-30-prevencao-de-perdas-id.dc.html": {
+   "x": 2820,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Ocorrência de prevenção · /prevencao-de-perdas/:id",
+   "page": "celular"
+  },
+  "mobile-31-ocr-lpr.dc.html": {
+   "x": 3290,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "OCR / LPR · /ocr-lpr",
+   "page": "celular"
+  },
+  "mobile-32-ocr-lpr-id.dc.html": {
+   "x": 3760,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Leitura OCR / LPR · /ocr-lpr/:id",
+   "page": "celular"
+  },
+  "mobile-33-machine-learning.dc.html": {
+   "x": 4230,
+   "y": 5476,
+   "w": 390,
+   "h": 844,
+   "title": "Machine learning · /machine-learning",
+   "page": "celular"
+  },
+  "mobile-34-machine-learning-id.dc.html": {
+   "x": 0,
+   "y": 6480,
+   "w": 390,
+   "h": 844,
+   "title": "Modelo · /machine-learning/:id",
+   "page": "celular"
+  },
+  "mobile-14-cameras.dc.html": {
+   "x": 0,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Câmeras · /cameras",
+   "page": "celular"
+  },
+  "mobile-15-cameras-nova.dc.html": {
+   "x": 470,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Nova câmera · /cameras/nova",
+   "page": "celular"
+  },
+  "mobile-16-cameras-id.dc.html": {
+   "x": 940,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes da câmera · /cameras/:id",
+   "page": "celular"
+  },
+  "mobile-17-cameras-id-editar.dc.html": {
+   "x": 1410,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Editar câmera · /cameras/:id/editar",
+   "page": "celular"
+  },
+  "mobile-35-perimetros.dc.html": {
+   "x": 1880,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Perímetros · /perimetros",
+   "page": "celular"
+  },
+  "mobile-36-perimetros-novo.dc.html": {
+   "x": 2350,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Novo perímetro · /perimetros/novo",
+   "page": "celular"
+  },
+  "mobile-37-perimetros-id-editar.dc.html": {
+   "x": 2820,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Editar perímetro · /perimetros/:id/editar",
+   "page": "celular"
+  },
+  "mobile-38-perimetros-id.dc.html": {
+   "x": 3290,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Perímetro · /perimetros/:id",
+   "page": "celular"
+  },
+  "mobile-39-usuarios.dc.html": {
+   "x": 3760,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Usuários · /usuarios",
+   "page": "celular"
+  },
+  "mobile-40-usuarios-novo.dc.html": {
+   "x": 4230,
+   "y": 7784,
+   "w": 390,
+   "h": 844,
+   "title": "Novo usuário · /usuarios/novo",
+   "page": "celular"
+  },
+  "mobile-41-usuarios-perfis.dc.html": {
+   "x": 0,
+   "y": 8788,
+   "w": 390,
+   "h": 844,
+   "title": "Perfis de acesso · /usuarios/perfis",
+   "page": "celular"
+  },
+  "mobile-42-usuarios-id-editar.dc.html": {
+   "x": 470,
+   "y": 8788,
+   "w": 390,
+   "h": 844,
+   "title": "Editar usuário · /usuarios/:id/editar",
+   "page": "celular"
+  },
+  "mobile-43-usuarios-id.dc.html": {
+   "x": 940,
+   "y": 8788,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes de usuário · /usuarios/:id",
+   "page": "celular"
+  },
+  "mobile-52-ia-telefonica.dc.html": {
+   "x": 0,
+   "y": 10092,
+   "w": 390,
+   "h": 844,
+   "title": "IA telefônica · /ia-telefonica",
+   "page": "celular"
+  },
+  "mobile-53-ia-telefonica-configuracao.dc.html": {
+   "x": 470,
+   "y": 10092,
+   "w": 390,
+   "h": 844,
+   "title": "Configuração da assistente · /ia-telefonica/configuracao",
+   "page": "celular"
+  },
+  "mobile-54-ia-telefonica-chamadas-id.dc.html": {
+   "x": 940,
+   "y": 10092,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes da chamada · /ia-telefonica/chamadas/:id",
+   "page": "celular"
+  },
+  "mobile-55-armazenamento.dc.html": {
+   "x": 0,
+   "y": 11396,
+   "w": 390,
+   "h": 844,
+   "title": "Armazenamento · /armazenamento",
+   "page": "celular"
+  },
+  "mobile-56-servidor.dc.html": {
+   "x": 470,
+   "y": 11396,
+   "w": 390,
+   "h": 844,
+   "title": "Status do servidor · /servidor",
+   "page": "celular"
+  },
+  "mobile-44-empresas.dc.html": {
+   "x": 0,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Empresas · /empresas",
+   "page": "celular"
+  },
+  "mobile-45-empresas-nova.dc.html": {
+   "x": 470,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Nova empresa · /empresas/nova",
+   "page": "celular"
+  },
+  "mobile-46-empresas-id-editar.dc.html": {
+   "x": 940,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Editar empresa · /empresas/:id/editar",
+   "page": "celular"
+  },
+  "mobile-47-empresas-id.dc.html": {
+   "x": 1410,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes de empresa · /empresas/:id",
+   "page": "celular"
+  },
+  "mobile-48-revendas.dc.html": {
+   "x": 1880,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Revendas · /revendas",
+   "page": "celular"
+  },
+  "mobile-49-revendas-nova.dc.html": {
+   "x": 2350,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Nova revenda · /revendas/nova",
+   "page": "celular"
+  },
+  "mobile-50-revendas-id-editar.dc.html": {
+   "x": 2820,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Editar revenda · /revendas/:id/editar",
+   "page": "celular"
+  },
+  "mobile-51-revendas-id.dc.html": {
+   "x": 3290,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes de revenda · /revendas/:id",
+   "page": "celular"
+  },
+  "mobile-57-email-seguranca.dc.html": {
+   "x": 3760,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "E-mail e segurança · /email-seguranca",
+   "page": "celular"
+  },
+  "mobile-58-perfil.dc.html": {
+   "x": 4230,
+   "y": 12700,
+   "w": 390,
+   "h": 844,
+   "title": "Meu perfil · /perfil",
+   "page": "celular"
+  },
+  "mobile-59-preferencias.dc.html": {
+   "x": 0,
+   "y": 13704,
+   "w": 390,
+   "h": 844,
+   "title": "Preferências · /preferencias",
+   "page": "celular"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "web-02-design-system.dc.html",
+  "web-03-mapa-de-telas.dc.html",
+  "web-04-login.dc.html",
+  "web-05-recuperar-senha.dc.html",
+  "web-06-redefinir-senha.dc.html",
+  "web-07-sessao-expirada.dc.html",
+  "web-08-acesso-negado.dc.html",
+  "web-09-indisponivel.dc.html",
+  "web-10-404.dc.html",
+  "web-01-dashboard.dc.html",
+  "web-11-mapa.dc.html",
+  "web-12-ao-vivo.dc.html",
+  "web-13-gravacoes.dc.html",
+  "web-18-mosaicos.dc.html",
+  "web-19-mosaicos-novo.dc.html",
+  "web-20-mosaicos-id.dc.html",
+  "web-21-mosaicos-id-editar.dc.html",
+  "web-23-alertas.dc.html",
+  "web-24-alertas-id.dc.html",
+  "web-22-facial-pessoas.dc.html",
+  "web-25-facial.dc.html",
+  "web-26-facial-id.dc.html",
+  "web-27-objetos.dc.html",
+  "web-28-objetos-id.dc.html",
+  "web-29-prevencao-de-perdas.dc.html",
+  "web-30-prevencao-de-perdas-id.dc.html",
+  "web-31-ocr-lpr.dc.html",
+  "web-32-ocr-lpr-id.dc.html",
+  "web-33-machine-learning.dc.html",
+  "web-34-machine-learning-id.dc.html",
+  "web-14-cameras.dc.html",
+  "web-15-cameras-nova.dc.html",
+  "web-16-cameras-id.dc.html",
+  "web-17-cameras-id-editar.dc.html",
+  "web-35-perimetros.dc.html",
+  "web-36-perimetros-novo.dc.html",
+  "web-37-perimetros-id-editar.dc.html",
+  "web-38-perimetros-id.dc.html",
+  "web-39-usuarios.dc.html",
+  "web-40-usuarios-novo.dc.html",
+  "web-41-usuarios-perfis.dc.html",
+  "web-42-usuarios-id-editar.dc.html",
+  "web-43-usuarios-id.dc.html",
+  "web-52-ia-telefonica.dc.html",
+  "web-53-ia-telefonica-configuracao.dc.html",
+  "web-54-ia-telefonica-chamadas-id.dc.html",
+  "web-55-armazenamento.dc.html",
+  "web-56-servidor.dc.html",
+  "web-44-empresas.dc.html",
+  "web-45-empresas-nova.dc.html",
+  "web-46-empresas-id-editar.dc.html",
+  "web-47-empresas-id.dc.html",
+  "web-48-revendas.dc.html",
+  "web-49-revendas-nova.dc.html",
+  "web-50-revendas-id-editar.dc.html",
+  "web-51-revendas-id.dc.html",
+  "web-57-email-seguranca.dc.html",
+  "web-58-perfil.dc.html",
+  "web-59-preferencias.dc.html",
+  "mobile-01-design-system.dc.html",
+  "mobile-02-mapa-de-telas.dc.html",
+  "mobile-60-mais.dc.html",
+  "mobile-04-login.dc.html",
+  "mobile-05-recuperar-senha.dc.html",
+  "mobile-06-redefinir-senha.dc.html",
+  "mobile-07-sessao-expirada.dc.html",
+  "mobile-08-acesso-negado.dc.html",
+  "mobile-09-indisponivel.dc.html",
+  "mobile-10-404.dc.html",
+  "mobile-03-dashboard.dc.html",
+  "mobile-11-mapa.dc.html",
+  "mobile-12-ao-vivo.dc.html",
+  "mobile-13-gravacoes.dc.html",
+  "mobile-18-mosaicos.dc.html",
+  "mobile-19-mosaicos-novo.dc.html",
+  "mobile-20-mosaicos-id.dc.html",
+  "mobile-21-mosaicos-id-editar.dc.html",
+  "mobile-23-alertas.dc.html",
+  "mobile-24-alertas-id.dc.html",
+  "mobile-22-facial-pessoas.dc.html",
+  "mobile-25-facial.dc.html",
+  "mobile-26-facial-id.dc.html",
+  "mobile-27-objetos.dc.html",
+  "mobile-28-objetos-id.dc.html",
+  "mobile-29-prevencao-de-perdas.dc.html",
+  "mobile-30-prevencao-de-perdas-id.dc.html",
+  "mobile-31-ocr-lpr.dc.html",
+  "mobile-32-ocr-lpr-id.dc.html",
+  "mobile-33-machine-learning.dc.html",
+  "mobile-34-machine-learning-id.dc.html",
+  "mobile-14-cameras.dc.html",
+  "mobile-15-cameras-nova.dc.html",
+  "mobile-16-cameras-id.dc.html",
+  "mobile-17-cameras-id-editar.dc.html",
+  "mobile-35-perimetros.dc.html",
+  "mobile-36-perimetros-novo.dc.html",
+  "mobile-37-perimetros-id-editar.dc.html",
+  "mobile-38-perimetros-id.dc.html",
+  "mobile-39-usuarios.dc.html",
+  "mobile-40-usuarios-novo.dc.html",
+  "mobile-41-usuarios-perfis.dc.html",
+  "mobile-42-usuarios-id-editar.dc.html",
+  "mobile-43-usuarios-id.dc.html",
+  "mobile-52-ia-telefonica.dc.html",
+  "mobile-53-ia-telefonica-configuracao.dc.html",
+  "mobile-54-ia-telefonica-chamadas-id.dc.html",
+  "mobile-55-armazenamento.dc.html",
+  "mobile-56-servidor.dc.html",
+  "mobile-44-empresas.dc.html",
+  "mobile-45-empresas-nova.dc.html",
+  "mobile-46-empresas-id-editar.dc.html",
+  "mobile-47-empresas-id.dc.html",
+  "mobile-48-revendas.dc.html",
+  "mobile-49-revendas-nova.dc.html",
+  "mobile-50-revendas-id-editar.dc.html",
+  "mobile-51-revendas-id.dc.html",
+  "mobile-57-email-seguranca.dc.html",
+  "mobile-58-perfil.dc.html",
+  "mobile-59-preferencias.dc.html"
+ ],
+ "notes": {
+  "web-projeto-0": {
+   "x": 0,
+   "y": 0,
+   "text": "Projeto · 2 telas",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "web"
+  },
+  "web-acesso-1": {
+   "x": 0,
+   "y": 1360,
+   "text": "Acesso · 4 telas",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "web"
+  },
+  "web-estados-2": {
+   "x": 0,
+   "y": 2720,
+   "text": "Estados · 3 telas",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "web"
+  },
+  "web-operao-3": {
+   "x": 0,
+   "y": 4080,
+   "text": "Operação · 10 telas",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web"
+  },
+  "web-analticos-4": {
+   "x": 0,
+   "y": 6500,
+   "text": "Analíticos · 11 telas",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web"
+  },
+  "web-gesto-5": {
+   "x": 0,
+   "y": 9980,
+   "text": "Gestão · 13 telas",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web"
+  },
+  "web-ia-telefnica-6": {
+   "x": 0,
+   "y": 13460,
+   "text": "IA Telefônica · 3 telas",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "web"
+  },
+  "web-infraestrutura-7": {
+   "x": 0,
+   "y": 14820,
+   "text": "Infraestrutura · 2 telas",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "web"
+  },
+  "web-administrao-8": {
+   "x": 0,
+   "y": 16180,
+   "text": "Administração · 11 telas",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web"
+  },
+  "mobile-projeto-9": {
+   "x": 0,
+   "y": 0,
+   "text": "Projeto · 3 telas",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "celular"
+  },
+  "mobile-acesso-10": {
+   "x": 0,
+   "y": 1304,
+   "text": "Acesso · 4 telas",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "celular"
+  },
+  "mobile-estados-11": {
+   "x": 0,
+   "y": 2608,
+   "text": "Estados · 3 telas",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "celular"
+  },
+  "mobile-operao-12": {
+   "x": 0,
+   "y": 3912,
+   "text": "Operação · 10 telas",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "celular"
+  },
+  "mobile-analticos-13": {
+   "x": 0,
+   "y": 5216,
+   "text": "Analíticos · 11 telas",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "celular"
+  },
+  "mobile-gesto-14": {
+   "x": 0,
+   "y": 7524,
+   "text": "Gestão · 13 telas",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "celular"
+  },
+  "mobile-ia-telefnica-15": {
+   "x": 0,
+   "y": 9832,
+   "text": "IA Telefônica · 3 telas",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "celular"
+  },
+  "mobile-infraestrutura-16": {
+   "x": 0,
+   "y": 11136,
+   "text": "Infraestrutura · 2 telas",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "celular"
+  },
+  "mobile-administrao-17": {
+   "x": 0,
+   "y": 12440,
+   "text": "Administração · 11 telas",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "celular"
+  }
+ },
+ "designSystems": []
+}

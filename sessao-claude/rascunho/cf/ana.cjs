@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');
+const B='http://localhost:4192/#';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto(B+'/alertas');await p.waitForTimeout(800);
+await p.evaluate(()=>{const k='nuvmi-vision-app-v3';const s=JSON.parse(localStorage.getItem(k));s.impersonation={userId:'usr-02',reason:'Conferir alertas de lista',startedAt:new Date().toISOString()};localStorage.setItem(k,JSON.stringify(s));});
+await p.goto(B+'/alertas/evt-022');await p.reload();await p.waitForTimeout(1200);
+console.log('cadastro link:',await p.getByText('Ver cadastro do alerta').count());
+await p.getByRole('button',{name:'É a pessoa'}).click();await p.waitForTimeout(300);
+const d=p.locator('[role=dialog]');console.log((await d.innerText()).replace(/\n/g,' | '));
+await d.getByRole('button',{name:'Confirmar: é a pessoa'}).click();await p.waitForTimeout(900);
+console.log((await d.innerText()).replace(/\n/g,' | '));
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/shots/cf-ana-m-face-close.png'});
+await d.getByRole('button',{name:'Entendi'}).click();await p.waitForTimeout(400);
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/shots/cf-ana-m-face-done.png',fullPage:true});
+await p.goto(B+'/alertas/evt-020');await p.waitForTimeout(1000);
+await p.getByRole('button',{name:'Não sei'}).click();await p.locator('[role=dialog]').getByRole('button',{name:'Deixar em análise'}).click();await p.waitForTimeout(800);
+console.log('unsure:',(await p.locator('.cf-answer-card').innerText()).replace(/\n/g,' | '));
+console.log('errs',errs);await b.close();})();

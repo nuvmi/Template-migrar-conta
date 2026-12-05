@@ -1,0 +1,86 @@
+/* Oportunidades e cobrança (Plataforma). Complementa as classes ad-* e pl-*. */
+
+.cm-small { font-size: .75rem; }
+.cm-num { font-variant-numeric: tabular-nums; }
+.cm-client, .cm-value, .cm-status { display: grid; gap: 3px; min-width: 0; justify-items: start; }
+.cm-client small, .cm-value small { font-size: .72rem; }
+.cm-client strong { white-space: normal; }
+.cm-reason { display: block; max-width: 16rem; white-space: normal; color: var(--danger); font-size: .72rem; line-height: 1.45; }
+.cm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-table .data-table td { vertical-align: middle; }
+
+/* Janelas */
+.cm-modal-copy { display: grid; gap: 12px; }
+.cm-modal-copy p { font-size: .85rem; line-height: 1.55; }
+.cm-error { color: var(--danger); font-size: .8rem; font-weight: 600; }
+
+/* Formulário */
+.cm-doc-check { font-size: .78rem; line-height: 1.5; margin-top: -1px; padding: 8px 10px; border-radius: 7px; }
+.cm-doc-check.is-conflict { color: var(--danger); background: var(--danger-soft); font-weight: 600; }
+.cm-doc-check.is-ok { color: var(--primary); background: var(--primary-soft); }
+.cm-doc-check.is-conflict::before { content: "Conflito: "; font-weight: 750; }
+.cm-steps { display: grid; gap: 10px; margin: 0; padding-inline-start: 1.2rem; font-size: .82rem; line-height: 1.55; }
+.cm-steps strong { font-weight: 700; }
+
+/* Cobrança */
+.cm-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
+.cm-toolbar .field { flex: 0 1 20rem; min-width: 0; }
+.cm-partner-fixed { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; }
+.cm-partner-fixed .icon { color: var(--primary); }
+.cm-notice { display: inline-flex; align-items: flex-start; gap: 7px; max-width: 40rem; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.cm-notice .icon { flex: none; margin-top: 2px; }
+.cm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 18px; }
+.cm-rates { color: var(--muted); font-size: .78rem; line-height: 1.55; margin-bottom: 12px; }
+.cm-total { display: flex; justify-content: flex-end; align-items: baseline; gap: 14px; padding-top: 14px; font-size: .85rem; }
+.cm-total strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+.cm-analytic-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.cm-analytic-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .82rem; }
+.cm-analytic-list li:last-child { border-bottom: 0; }
+.cm-analytic-value { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cm-analytic-value strong { color: var(--text); }
+
+/* Histórico em barras: o valor e o mês ficam escritos em cada barra. */
+.cm-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start; min-height: 13rem; padding-top: 4px; }
+.cm-bar { display: grid; grid-template-rows: auto 9rem auto; gap: 6px; justify-items: center; min-width: 0; text-align: center; }
+.cm-bar-value { font-size: .68rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm-bar-track { display: flex; align-items: flex-end; width: 100%; max-width: 3rem; height: 100%; border-radius: 6px 6px 0 0; background: var(--surface-2); }
+.cm-bar-fill { display: block; width: 100%; height: var(--cm-size, 0%); border-radius: 6px 6px 0 0; background: var(--primary); }
+.cm-bar-label { display: grid; font-size: .72rem; color: var(--muted); }
+.cm-bar-label small { font-size: .65rem; font-weight: 700; color: var(--text); }
+.cm-bar.is-estimate .cm-bar-fill {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 55%, transparent) 0 5px, transparent 5px 9px);
+  border: 1.5px dashed var(--primary); border-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+  .cm-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .cm-toolbar { display: grid; }
+  .cm-toolbar .field { flex: none; }
+  .cm-total { justify-content: space-between; }
+}
+
+/* Tabela de oportunidades: cabe sem rolagem em telas largas. */
+.cm-opp-table .cm-client { min-width: 10.5rem; max-width: 15rem; white-space: normal; }
+.cm-opp-table .cm-actions .btn { white-space: normal; min-width: 7.5rem; max-width: 9.5rem; }
+.cm-opp-table .pl-badges { max-width: 10.5rem; }
+.cm-opp-table .cm-reason { max-width: 10rem; }
+.cm-opp-table .cm-actions { flex-direction: column; align-items: stretch; }
+.cm-opp-table .data-table th, .cm-opp-table .data-table td { padding-inline: 12px; }
+.mobile-surface .cm-opp-table .cm-actions { flex-direction: row; }
+.mobile-surface .cm-opp-table :is(.cm-client, .pl-badges, .cm-reason) { max-width: none; }
+.cm-opp-table .data-table td > .link { white-space: normal; display: inline-block; min-width: 6.5rem; }
+
+/* Celular: o histórico vira barras horizontais (mês · barra · valor), para os rótulos não se sobreporem. */
+@media (max-width: 767px) {
+  .cm-bars { grid-auto-flow: row; grid-auto-columns: auto; gap: 8px; min-height: 0; }
+  .cm-bar { grid-template-rows: none; grid-template-columns: 5.2rem minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 10px; text-align: start; }
+  .cm-bar-label { order: 1; font-size: .8rem; }
+  .cm-bar-track { order: 2; height: 14px; max-width: none; border-radius: 0 6px 6px 0; align-items: stretch; }
+  .cm-bar-fill { height: 100%; width: var(--cm-size, 0%); border-radius: 0 6px 6px 0; }
+  .cm-bar-value { order: 3; font-size: .8rem; }
+  .cm-bar.is-estimate .cm-bar-fill { border: 1.5px dashed var(--primary); border-left: 0; }
+}
+.mobile-surface .cm-opp-table .cm-actions .btn { max-width: none; flex: 1 1 auto; }

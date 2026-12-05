@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+const S='/tmp/claude-0/s/106239091815/scratchpad/shots/';
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+await p.goto('http://localhost:5301/#/auditoria');await p.waitForTimeout(1500);
+await p.screenshot({path:S+'sv-m-v1.png'});
+await p.evaluate(()=>window.scrollBy(0,700));await p.waitForTimeout(300);
+await p.screenshot({path:S+'sv-m-v2.png'});
+await p.goto('http://localhost:5301/#/auditoria?registro=aud-33');await p.reload();await p.waitForTimeout(1500);
+await p.screenshot({path:S+'sv-m-v3.png'});
+await b.close();})();

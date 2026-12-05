@@ -1,0 +1,195 @@
+Passo 9.1. Mapa de verdade (MapLibre)
+NUVMI Vision (React). Complemento do Passo 9, preparado em 04/12/2026. Troca o mapa desenhado por um
+mapa real de ruas, nas telas onde a posição das câmeras importa.
+
+  Em resumo:
+      Biblioteca: MapLibre GL JS, livre e gratuita (licença BSD), usada no React com react-map-gl/maplibre .
+      Mapa base: dados do OpenStreetMap (livres, com o crédito “© colaboradores do OpenStreetMap” sempre visível),
+      servidos por um provedor de mapas (MapTiler ou Stadia Maps) com uma chave presa ao domínio da NUVMI.
+      Mais tarde, para não depender de provedor: hospedar o próprio mapa com Protomaps (PMTiles).
+      Se não houver chave, sem internet ou sem WebGL, volta o mapa desenhado de hoje. Nada quebra.
+      O provedor de mapa nunca recebe placa, nome, rosto ou evento. Só o pedaço do mapa que está na tela e, na
+      busca de endereço, o CEP ou o endereço digitado.
+
+
+  Sobre ser gratuito. Os dados do OpenStreetMap e o MapLibre são gratuitos. O que custa é servir o mapa:
+      O servidor de mapas da própria OpenStreetMap tem regras de uso e não é feito para alimentar um produto
+      comercial. O sistema de referência usa Leaflet com OpenStreetMap; a NUVMI não deve copiar isso em produção.
+      Os planos gratuitos dos provedores têm limite mensal e, em alguns, valem só para uso não comercial ou de teste.
+      Antes de publicar, conferir os termos e contratar o plano adequado. Valores mudam; não estão neste PDF.
+      O Protomaps (mapa hospedado pela própria NUVMI) tira o limite do provedor; o custo passa a ser só o
+      armazenamento e a transferência.
+
+
+
+1. Como está hoje
+
+
+
+
+Figura 1 (NUVMI hoje). /mapa : “Mapa esquemático” desenhado, com as câmeras em grade (não na posição real), filtros de unidade
+e estado, lista ao lado e “12 de 12 com coordenadas”.
+Figura 2. Wizard da câmera, etapa 5: latitude e longitude
+digitadas e um mapinha desenhado.                               Figura 3. Possível clone: 120,1 km em linha reta e 20 min, mas
+                                                                sem mapa mostrando os dois lugares.
+
+
+
+
+Figura 4 (NUVMI hoje). Mapa de calor desenhado: os círculos crescem com as passagens, mas o fundo não é o lugar de verdade.
+
+As câmeras já têm latitude e longitude no cadastro. Por isso a troca é só de visual e de componentes: não
+precisa mudar o cadastro das câmeras.
+2. Onde o mapa entra
+
+ Tela                              O que o mapa mostra                                    Componentes                Prioridade
+
+  /mapa                            Todas as câmeras na posição real, cor pelo estado      NuvmiMap,                  1
+                                   (online, offline, com falha), grupos que se abrem      CameraLayer,
+                                   com zoom, janelinha com prévia e botão Ao vivo,        CameraPopup
+                                   cone da direção.
+
+ Wizard da câmera, etapa 5, e      Pino para arrastar, cone da direção, busca de          PinPicker, DirectionCone   1
+ cadastro de ponto                 endereço e CEP, endereço achado pela posição do
+ ( /organizacao/pontos/:id )       pino.
+
+  /organizacao                     Mapinha do ponto escolhido com as câmeras              NuvmiMap (pequeno)         2
+                                   dele.
+
+ /listas-                          Os dois lugares, a linha entre eles, a distância e o   RouteLine                  2
+ alerta/clones/:id                 tempo.
+
+ Ocorrência / alerta de placa      As câmeras por onde a placa passou, numeradas          RouteLine                  2
+ (“Por onde passou”, Passo 8)      na ordem, com a hora.
+
+ /relatorios/mapa-de-              Círculos ou mancha de calor sobre o mapa real,         HeatLayer                  2
+ calor                             com a barra de horas que já existe.
+
+ Relatórios “Andaram juntos”       As câmeras em comum entre os veículos.                 CameraLayer                3
+ e “Mesmos pontos” (Passo 7)
+
+  /busca e /ocr-lpr/busca          Desenhar uma área para escolher as câmeras e           AreaDraw                   3
+ (Passo 8)                         “Ver no mapa” nos resultados.
+
+  /saude                           Camada com as câmeras offline ou com falha             CameraLayer                3
+                                   (ajuda a ver se é um bairro inteiro sem internet).
+
+
+3. Como fica (proposta)
+
+
+
+
+Figura 5 (proposta, mapa ilustrativo). /mapa com ruas, pinos pela cor do estado, um grupo “4” que se abre com zoom, cone da
+direção, janelinha com prévia e Ao vivo, escala e o crédito do mapa no canto.
+Figura 6 (proposta, mapa ilustrativo). Etapa 5 do wizard: escolher o ponto, buscar pelo CEP, arrastar o pino e o cone da direção.
+Embaixo, o endereço achado pela posição do pino.
+4. Tecnologia
+
+ Peça                         Escolha
+
+ Mapa no navegador             maplibre-gl + react-map-gl (importar de react-map-gl/maplibre ). Carregar só nas
+                              telas com mapa ( React.lazy ), para não pesar as outras.
+
+ Mapa base                    Estilo do provedor pela URL em variável de ambiente: VITE_MAP_STYLE_LIGHT ,
+                               VITE_MAP_STYLE_DARK , VITE_MAP_KEY . Chave presa aos domínios da NUVMI (produção e
+                              localhost de teste) no painel do provedor.
+
+ Visual NUVMI                 Estilo claro e escuro com as cores do sistema (fundo creme, parques verdes, água azul-
+                              acinzentada, ruas brancas). Segue o botão de tema do app.
+
+ Grupos de pinos              Fonte GeoJSON do MapLibre com cluster: true . Clicar no grupo aproxima o mapa.
+
+ Calor                        Camada heatmap ou circle do próprio MapLibre, com o tamanho pelas passagens.
+
+ Desenhar área                 terra-draw (MIT) com o adaptador para MapLibre.
+
+ Distância e linhas            @turf/distance e @turf/helpers (MIT).
+
+ CEP → endereço               ViaCEP (gratuito, sem chave): preenche rua, bairro, cidade e UF.
+
+ Endereço ↔ posição           Busca de endereço do mesmo provedor do mapa. De preferência chamada pelo servidor
+                              da NUVMI, para esconder a chave e controlar o limite. O endereço pela posição do pino só
+                              é pedido quando o pino é solto, não a cada movimento. Não usar o Nominatim público
+                              em produção (limite de 1 pedido por segundo e proibido uso pesado).
+
+ Satélite (opcional)          Botão “Satélite” no PinPicker, se o plano do provedor incluir. Ajuda a achar o poste certo.
+
+ Futuro                       Protomaps: um arquivo PMTiles com o mapa do Brasil (ou só da região atendida)
+                              guardado no armazenamento da NUVMI e servido por CDN. Mesmo código, só muda a
+                              URL do estilo.
+
+
+4.1 Quando o mapa não carrega
+   Sem VITE_MAP_KEY , sem WebGL, ou se o estilo não abrir em 8 segundos: mostrar o mapa desenhado de hoje
+   com a etiqueta “Mapa simplificado”.
+   No PinPicker sem mapa, continuam valendo latitude e longitude digitadas e o CEP.
+   Erro do provedor fica registrado no console; a pessoa nunca vê tela vazia.
+
+4.2 Crédito do mapa
+O crédito “© colaboradores do OpenStreetMap” e o do provedor ficam sempre visíveis no canto do mapa (é
+condição da licença dos dados). Pode ser compacto (botão “i”) em mapas pequenos, mas não pode sumir.
+
+
+5. Componentes
+// src/components/map/
+<NuvmiMap
+  center?: [lng, lat]; zoom?: number; bounds?: LngLatBoundsLike;   // ajusta para caber todas as câmeras
+  height?: number; compact?: boolean;                               // compact = sem filtros, crédito em "i"
+  fallback?: ReactNode;                                             // o mapa desenhado de hoje
+  children />
+
+<CameraLayer cameras={CameraGeo[]} cluster onSelect={(id) => …} showCones />
+<CameraPopup camera={…} actions={['aoVivo','gravacoes','detalhes']} />
+
+<PinPicker value={{lat, lng}} direcaoGraus={70}
+  onChange={({lat, lng}) => …} onDirecaoChange={(g) => …}
+  onEnderecoEncontrado={(e) => …} />                                 // endereço pela posição, ao soltar o
+pino
+
+<HeatLayer pontos={{ lat, lng, peso }[]} modo="circulos" | "mancha" />
+<RouteLine pontos={{ lat, lng, rotulo, hora }[]} mostrarDistancia />
+<AreaDraw onChange={(poligono) => …} />                              // devolve as câmeras dentro
+
+type CameraGeo = {
+   id: string; nome: string; estado: 'online'|'offline'|'falha';
+   lat: number; lng: number; direcaoGraus?: number; campoVisaoGraus?: number; // padrão 60°
+   pontoNome?: string; empresaNome?: string; previaUrl?: string;
+};
+6. Privacidade e segurança
+
+    O provedor do mapa recebe só os pedidos de “pedaço do mapa” da área na tela e, na busca, o CEP ou o endereço
+    digitado. Nunca placa, nome, rosto, evento ou lista.
+    Pinos, janelinhas, linhas e calor são desenhados no navegador, com dados que vêm da NUVMI.
+    A posição de uma câmera só vai para quem pode ver essa câmera. A API filtra antes; o mapa não recebe câmeras
+    escondidas.
+    A chave do mapa no navegador é normal para esse tipo de serviço, mas deve estar presa ao domínio no painel do
+    provedor. A chave de busca de endereço fica no servidor.
+
+
+
+7. Ordem para fazer
+1. NuvmiMap com estilos claro e escuro, crédito e volta ao mapa desenhado. Trocar o /mapa (pinos, grupos,
+   janelinha, cone).
+2. PinPicker na etapa 5 do wizard e no cadastro de ponto, com ViaCEP e endereço pela posição.
+3. RouteLine em Possível clone e em “Por onde passou”.
+4. HeatLayer no Mapa de calor e o mapinha da Organização.
+5. AreaDraw nas buscas e a camada de câmeras com problema na Saúde.
+6. Mais adiante: Protomaps, trocando só a URL do estilo.
+
+
+8. Como saber que ficou pronto
+1. Em /mapa , as 12 câmeras da demonstração aparecem na posição real, com a cor do estado. Câmeras próximas
+   viram um grupo que se abre com zoom.
+2. Clicar num pino abre a janelinha com prévia, Ao vivo, Gravações e Detalhes.
+3. No wizard, digitar o CEP preenche o endereço; arrastar o pino muda latitude e longitude e mostra o endereço;
+   girar o cone muda a direção.
+4. Em Possível clone, o mapa mostra os dois lugares, a linha e “120,1 km”.
+5. O tema escuro do app troca o estilo do mapa.
+6. Apagando a chave do mapa, todas essas telas voltam ao mapa desenhado sem erro.
+7. O crédito do OpenStreetMap e do provedor aparece em todos os mapas.
+8. Nas ferramentas do navegador (aba Rede), nenhum pedido ao provedor leva placa, nome ou ID de evento.
+
+ Este PDF depende do Passo 9 só no “ponto” (cadastro de ponto e Organização). O /mapa , o wizard e o clone podem
+ ser feitos antes.
+

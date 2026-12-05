@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');
+const S='/tmp/claude-0/s/106239091815/scratchpad/shots/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900}});const p=await ctx.newPage();const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('http://localhost:5193/#/relatorios/leituras-para-corrigir');await p.waitForTimeout(3000);
+// validação Digitar na primeira linha
+const first=p.locator('.rm-fix').first();
+await first.getByRole('button',{name:'Digitar'}).click();
+const inp=first.locator('input');await inp.fill('XX1');await first.getByRole('button',{name:'Salvar'}).click();await p.waitForTimeout(300);
+console.log('erro:',await first.locator('.rm-fix-error').textContent());
+await first.getByRole('button',{name:'Cancelar'}).click();
+const row=p.locator('.rm-fix',{has:p.locator('[aria-label="Placa ABC1O23"]')});
+console.log('rows ABC1O23',await row.count());
+await row.getByRole('button',{name:'Confirmar sugestão'}).click();await p.waitForTimeout(1500);
+const late=await p.locator('.rm-late').textContent().catch(()=>null);console.log('late:',late);
+const href=await p.locator('.rm-late a').getAttribute('href').catch(()=>null);console.log('href',href);
+await p.keyboard.press('Escape');await p.waitForTimeout(400);await p.evaluate(()=>window.scrollTo(0,0));
+await p.screenshot({path:S+'rm-fix-late-1440.png'});
+const done=await p.locator('.rm-done li').first().textContent();console.log('done:',done);
+await p.locator('.rm-done').scrollIntoViewIfNeeded();await p.screenshot({path:S+'rm-fix-done-1440.png'});
+await p.goto('http://localhost:5193/'+href);await p.waitForTimeout(1500);
+console.log('url',p.url(),'h1',await p.locator('h1').textContent());
+await p.screenshot({path:S+'rm-fix-late-alert-1440.png'});
+console.log('errs',errs);await b.close();})();

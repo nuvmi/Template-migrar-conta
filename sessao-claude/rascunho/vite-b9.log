@@ -1,0 +1,17 @@
+9:43:01 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 184 ms
+
+  ➜  Local:   http://localhost:4192/
+  ➜  Network: use --host to expose
+9:43:46 PM [vite] (client) hmr update /src/pages/integracoes/WebhookDetail.tsx
+9:43:46 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:43:50 PM [vite] (client) hmr update /src/pages/integracoes/WebhookForm.tsx
+9:44:20 PM [vite] (client) hmr update /src/pages/integracoes/Chaves.tsx
+9:44:20 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:44:33 PM [vite] (client) hmr update /src/styles/organizacao.css
+9:45:00 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:45:07 PM [vite] (client) page reload src/main.tsx
+9:46:01 PM [vite] (client) hmr update /src/styles/mapa.css
+9:46:46 PM [vite] (client) hmr update /src/styles/integracoes.css
+9:47:13 PM [vite] (client) hmr update /src/styles/organizacao.css

@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('http://localhost:5302/#/acesso-liberado/req-04');await p.waitForTimeout(900);
+await p.getByRole('button',{name:'Assistir'}).click();await p.waitForTimeout(2500);
+await p.getByRole('button',{name:'Pausar'}).click();await p.waitForTimeout(500);
+const v=await p.inputValue('input[type=range]');
+const live=await p.getByRole('button',{name:'Ao vivo'}).isDisabled();
+const aud=await p.evaluate(()=>JSON.parse(localStorage.getItem('nuvmi-vision-app-v3')).collections.audit.filter(a=>a.video).slice(0,2).map(a=>a.text));
+console.log(v,live,aud,errs);await b.close();})();

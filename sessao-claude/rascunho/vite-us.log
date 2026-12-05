@@ -1,0 +1,21 @@
+6:43:13 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 201 ms
+
+  ➜  Local:   http://localhost:5197/
+  ➜  Network: use --host to expose
+6:43:25 AM [vite] (client) hmr update /src/styles/plataforma.css
+6:43:31 AM [vite] (client) hmr update /src/styles/plataforma.css
+6:43:37 AM [vite] (client) hmr update /src/pages/plataforma/Resellers.tsx
+6:43:37 AM [vite] (client) hmr update /src/pages/plataforma/Companies.tsx
+6:43:54 AM [vite] (client) hmr update /src/styles/usuarios.css
+6:44:09 AM [vite] (client) hmr update /src/pages/administracao/users/UserDetail.tsx, /src/pages/administracao/users/UserForm.tsx, /src/pages/administracao/users/common.tsx, /src/pages/administracao/users/MfaPanel.tsx, /src/pages/administracao/users/SessionsTable.tsx, /src/pages/administracao/users/PermissionEditor.tsx, /src/pages/administracao/users/AccessForm.tsx
+6:44:09 AM [vite] (client) hmr update /src/pages/administracao/users/UserForm.tsx
+6:45:39 AM [vite] (client) hmr update /src/pages/plataforma/Plans.tsx
+6:45:39 AM [vite] (client) hmr update /src/pages/plataforma/Resellers.tsx
+6:46:58 AM [vite] (client) hmr update /src/pages/plataforma/Companies.tsx
+6:46:58 AM [vite] (client) hmr update /src/pages/plataforma/Resellers.tsx
+6:49:44 AM [vite] (client) hmr update /src/pages/administracao/users/MfaPanel.tsx
+6:50:20 AM [vite] (client) hmr update /src/pages/administracao/users/AccessForm.tsx
+6:50:20 AM [vite] (client) hmr update /src/styles/usuarios.css
+6:51:37 AM [vite] (client) hmr update /src/styles/usuarios.css

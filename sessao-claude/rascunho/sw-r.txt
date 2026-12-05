@@ -1,0 +1,7 @@
+/cobranca
+/solicitacoes
+/parceiros
+/cameras/nova
+/saude
+/servidores
+/inicio

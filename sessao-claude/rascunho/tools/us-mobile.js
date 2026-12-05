@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const OUT='/tmp/claude-0/s/106239091815/scratchpad/agent-usuarios/m/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const go=async(r,n,fn)=>{await p.goto('http://127.0.0.1:5198/#'+r);await p.waitForTimeout(700);if(fn)await fn();await p.waitForTimeout(200);
+ const sx=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);console.log(n,'scrollX',sx);
+ const h=await p.evaluate(()=>document.documentElement.scrollHeight);await p.setViewportSize({width:390,height:Math.min(h,5000)});await p.waitForTimeout(150);await p.screenshot({path:OUT+n+'.png'});await p.setViewportSize({width:390,height:844});};
+await go('/usuarios','lista');
+await go('/usuarios/usr-02/editar','acesso',async()=>{await p.getByRole('tab',{name:'Acesso'}).click();});
+await go('/usuarios/usr-02/editar','perm',async()=>{await p.getByRole('tab',{name:'Permissões'}).click();});
+await go('/usuarios/usr-02','ficha');
+await go('/usuarios/usr-01?aba=sessoes','sessoes');
+await go('/usuarios/usr-06?aba=autenticador','mfa',async()=>{await p.getByRole('button',{name:'Ativar',exact:true}).click();});
+await go('/usuarios/perfis','perfis',async()=>{await p.locator('details.us-group summary').first().click();});
+await go('/perfil','perfil');
+console.log('ERROS',errs);await b.close();})();

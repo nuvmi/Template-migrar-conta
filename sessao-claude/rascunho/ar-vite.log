@@ -1,0 +1,26 @@
+
+  VITE v8.4.1  ready in 205 ms
+
+  ➜  Local:   http://localhost:5182/
+  ➜  Network: use --host to expose
+4:24:57 PM [vite] (client) hmr update /src/styles/avisos.css
+4:25:05 PM [vite] (client) page reload src/main.tsx
+4:25:39 PM [vite] (client) hmr update /src/pages/operacao/arquivos/Clips.tsx
+4:25:39 PM [vite] (client) hmr update /src/pages/operacao/arquivos/ClipCalendar.tsx
+4:25:39 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:26:10 PM [vite] (client) hmr update /src/App.tsx, /src/layout/AppLayout.tsx, /src/layout/CriticalAlert.tsx, /src/pages/operacao/arquivos/Clips.tsx, /src/pages/operacao/arquivos/shared.tsx, /src/pages/operacao/arquivos/Timelapses.tsx, /src/layout/shellActions.tsx, /src/layout/ImpersonationBanner.tsx, /src/pages/administracao/avisos/AlertBell.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/pages/operacao/shared.tsx, /src/components/CameraTile.tsx
+4:26:13 PM [vite] (client) hmr update /src/pages/operacao/arquivos/shared.tsx
+4:26:13 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:26:13 PM [vite] (client) hmr update /src/pages/operacao/arquivos/Timelapses.tsx
+4:26:13 PM [vite] (client) hmr update /src/styles/regras.css
+4:26:33 PM [vite] (client) hmr update /src/styles/regras.css
+4:26:43 PM [vite] (client) hmr update /src/styles/avisos.css
+4:26:49 PM [vite] (client) hmr update /src/pages/operacao/arquivos/Clips.tsx
+4:26:49 PM [vite] (client) hmr update /src/pages/operacao/arquivos/Timelapses.tsx
+4:27:45 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:27:57 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:27:57 PM [vite] (client) hmr update /src/pages/operacao/arquivos/Timelapses.tsx
+4:28:18 PM [vite] (client) hmr update /src/pages/operacao/arquivos/shared.tsx
+4:28:18 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:28:58 PM [vite] (client) hmr update /src/styles/arquivos.css
+4:29:13 PM [vite] (client) hmr update /src/layout/CriticalAlert.tsx, /src/layout/AppLayout.tsx, /src/pages/acesso/StatePages.tsx, /src/App.tsx, /src/pages/operacao/arquivos/Clips.tsx, /src/pages/operacao/arquivos/shared.tsx, /src/pages/operacao/arquivos/Timelapses.tsx, /src/layout/shellActions.tsx, /src/layout/ImpersonationBanner.tsx, /src/pages/administracao/avisos/AlertBell.tsx, /src/pages/inicio/VisaoGeral.tsx, /src/pages/operacao/shared.tsx, /src/components/CameraTile.tsx, /src/pages/administracao/shared.tsx and 1 more

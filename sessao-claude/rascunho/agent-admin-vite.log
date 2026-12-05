@@ -1,0 +1,11 @@
+
+  VITE v8.4.1  ready in 201 ms
+
+  ➜  Local:   http://localhost:5194/
+  ➜  Network: use --host to expose
+5:16:47 AM [vite] (client) hmr update /src/App.tsx, /src/layout/shellActions.tsx, /src/pages/inicio/MapaDeTelas.tsx
+5:16:47 AM [vite] (client) hmr invalidate /src/layout/shellActions.tsx Could not Fast Refresh ("useShellActions" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:16:47 AM [vite] (client) hmr update /src/layout/AppLayout.tsx, /src/pages/inicio/Mais.tsx
+5:16:47 AM [vite] (client) hmr invalidate /src/pages/inicio/MapaDeTelas.tsx Could not Fast Refresh ("exampleRoute" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:16:47 AM [vite] (client) page reload src/pages/inicio/MapaDeTelas.tsx (circular import invalidate)
+5:17:28 AM [vite] (client) hmr update /src/App.tsx, /src/layout/shellActions.tsx, /src/pages/inicio/MapaDeTelas.tsx

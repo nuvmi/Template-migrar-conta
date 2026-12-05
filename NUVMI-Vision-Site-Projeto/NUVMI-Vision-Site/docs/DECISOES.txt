@@ -1,0 +1,31 @@
+NUVMI VISION — DECISÕES DA ENTREGA
+Data: 02/12/2026
+
+1. O site é a frente comercial da plataforma. A estrutura preserva os quatro eixos divulgados: VMS, LPR/OCR, reconhecimento facial e Analytics.
+2. Dez páginas principais e uma página de erro. As quatro soluções têm conteúdo próprio; não são apenas âncoras da página inicial.
+3. A identidade segue papel/grafite/turquesa e as fontes aprovadas. O símbolo original é reaproveitado. O contraste escuro organiza a demonstração operacional e o rodapé.
+4. Demonstrações e imagens têm indicação de exemplo. Não foram adicionados clientes, depoimentos, métricas comerciais ou preços inventados.
+5. O contato prepara uma mensagem e encaminha ao WhatsApp público apenas quando o visitante escolhe continuar. Não há falsa confirmação de recebimento por um servidor.
+6. A versão portátil contém o projeto de apresentação completo e as duas demos. A saída de produção separa páginas e ativos para evitar o carregamento inicial de todo o material.
+7. Não foi alterado nem publicado conteúdo no domínio nuvmi.vision. Sistema e aplicativo anteriores permanecem em seus projetos originais.
+8. Links jurídicos remetem ao site oficial atual. A política de privacidade observada contém campos institucionais pendentes, registrados no README para definição antes de publicação.
+
+FONTES OFICIAIS CONSULTADAS
+https://nuvmi.vision/
+https://nuvmi.vision/solucoes/vms
+https://nuvmi.vision/solucoes/lpr-ocr
+https://nuvmi.vision/solucoes/reconhecimento-facial
+https://nuvmi.vision/privacidade
+https://nuvmi.vision/termos-de-uso
+https://nuvmi.vision/politica-de-cookies
+
+CONTATOS OBSERVADOS NA HOME OFICIAL
+WhatsApp: +55 (62) 99309-9719
+E-mail: contato@nuvmi.com
+Instagram: https://instagram.com/nuvmi.vision
+
+ARQUIVOS REAPROVEITADOS
+NUVMI-Vision.html: demonstração do sistema, cópia sem alteração.
+NUVMI-Vision-Mobile.html: demonstração mobile, cópia sem alteração.
+NUVMI-Vision-Reel-25s.mp4: vídeo anterior, cópia sem alteração.
+Marca, fontes e exemplos visuais dos projetos aprovados.

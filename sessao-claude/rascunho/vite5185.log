@@ -1,0 +1,38 @@
+
+  VITE v8.4.1  ready in 161 ms
+
+  ➜  Local:   http://localhost:5185/
+  ➜  Network: use --host to expose
+4:22:30 PM [vite] (client) Pre-transform error: Failed to resolve import "./styles/avisos.css" from "src/main.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/src/main.tsx:20:7
+  18 |  import "./styles/camera-wizard.css";
+  19 |  import "./styles/gravacoes.css";
+  20 |  import "./styles/avisos.css";
+     |          ^
+  21 |  var _jsxFileName = "/home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/src/main.tsx";
+  22 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+4:22:30 PM [vite] Internal server error: Failed to resolve import "./styles/avisos.css" from "src/main.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/src/main.tsx:20:7
+  18 |  import "./styles/camera-wizard.css";
+  19 |  import "./styles/gravacoes.css";
+  20 |  import "./styles/avisos.css";
+     |          ^
+  21 |  var _jsxFileName = "/home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/src/main.tsx";
+  22 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:8811:39)
+      at TransformPluginContext.error (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:8808:14)
+      at resolveId (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:27769:18)
+      at async file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:27868:23
+      at async Promise.all (index 19)
+      at async TransformPluginContext.transform (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:27841:4)
+      at async EnvironmentPluginContainer.transform (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:8581:14)
+      at async loadAndTransform (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:19126:26)
+      at async viteTransformMiddleware (file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-App/node_modules/vite/dist/node/chunks/node.js:19349:20)
+4:22:39 PM [vite] (client) page reload src/styles/avisos.css
+4:23:16 PM [vite] (client) hmr update /src/pages/plataforma/Centrals.tsx
+4:23:20 PM [vite] (client) hmr update /src/styles/plataforma.css
+4:23:41 PM [vite] (client) hmr update /src/styles/plataforma.css
+4:24:15 PM [vite] (client) page reload src/main.tsx
+4:24:36 PM [vite] (client) hmr update /src/styles/avisos.css

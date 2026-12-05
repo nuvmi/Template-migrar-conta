@@ -1,0 +1,142 @@
+// Configurações da empresa (/minha-empresa): o administrador da empresa liga a central de monitoramento
+// e define o horário comercial sem precisar do cadastro de empresas do parceiro.
+// Equipe NUVMI e do parceiro (sem empresa própria) escolhem a empresa num seletor.
+import { useState } from 'react';
+import { useCollection, useCollectionActions, useSession } from '../../api/hooks';
+import type { Company, SupervisionLimits } from '../../api/types';
+import { useFeedback } from '../../components/feedback';
+import { Badge, Button, Card, EmptyState, Loading, PageHeader, SelectField, TextField } from '../../components/ui';
+import { DEFAULT_SUPERVISION, supervisionOf } from '../../lib/audit';
+import { useMyPermissions } from '../../hooks/usePermissions';
+import { useQueryParam, useSetQuery } from '../../hooks/useQueryParams';
+import { BusinessHoursFields, MonitoringFields, centralsForCompany, monitoringDraft, monitoringProblem, monitoringRecord, type MonitoringDraft } from './Centrals';
+import { FormSection } from './shared';
+import { typeLabel } from './rules';
+
+/** Supervisão (Passo 4): código para pedir acesso e limites de acesso fora do padrão (null = padrão da NUVMI). */
+interface SupervisionDraft { accessCode: string; custom: boolean; downloadsPerHour: string; camerasPer10Min: string; requestHours: string }
+const supervisionDraft = (c: Company): SupervisionDraft => {
+  const l = supervisionOf(c.supervision);
+  return { accessCode: c.accessCode ?? '', custom: !!c.supervision, downloadsPerHour: String(l.downloadsPerHour), camerasPer10Min: String(l.camerasPer10Min), requestHours: String(l.requestHours) };
+};
+const intIn = (v: string, min: number, max: number) => /^\d+$/.test(v.trim()) && Number(v) >= min && Number(v) <= max;
+const supervisionFields: Array<{ key: keyof SupervisionLimits; id: string; label: string; help: string; max: number }> = [
+  { key: 'downloadsPerHour', id: 'sv-downloads', label: 'Cortes e downloads por pessoa em 1 hora', help: 'Acima disso, o administrador recebe um aviso.', max: 500 },
+  { key: 'camerasPer10Min', id: 'sv-cameras', label: 'Câmeras diferentes em 10 minutos', help: 'Uma pessoa abrindo muitas câmeras seguidas gera aviso.', max: 500 },
+  { key: 'requestHours', id: 'sv-hours', label: 'Horas até um pedido sem resposta expirar', help: 'Pedidos de acesso que ninguém decidiu nesse prazo expiram.', max: 72 }
+];
+function supervisionProblem(d: SupervisionDraft, companies: Company[], companyId: string): [string, string] | null {
+  const code = d.accessCode.trim();
+  if (code && !/^[A-Z0-9-]{4,20}$/.test(code)) return ['sv-code', 'Código para pedir acesso: de 4 a 20 letras, números ou hífen.'];
+  if (code && companies.some(c => c.id !== companyId && (c.accessCode ?? '').toUpperCase() === code)) return ['sv-code', 'Este código já é usado por outra empresa. Escolha outro.'];
+  if (d.custom) for (const f of supervisionFields) {
+    if (!intIn(d[f.key], 1, f.max)) return [f.id, `${f.label}: informe um número inteiro de 1 a ${f.max}.`];
+  }
+  return null;
+}
+const supervisionRecord = (d: SupervisionDraft): Pick<Company, 'accessCode' | 'supervision'> => ({
+  accessCode: d.accessCode.trim(),
+  supervision: d.custom ? { downloadsPerHour: Number(d.downloadsPerHour), camerasPer10Min: Number(d.camerasPer10Min), requestHours: Number(d.requestHours) } : null
+});
+
+export function CompanySettingsPage() {
+  const { data: session } = useSession();
+  const { data: companies, isLoading } = useCollection('companies');
+  const chosen = useQueryParam('empresa');
+  const setQuery = useSetQuery();
+  const u = session?.user;
+  if (isLoading || !u) return <Loading />;
+  // Empresas que a pessoa pode configurar: a própria; o parceiro, as que vende ou atende; a NUVMI, todas.
+  const options = u.companyId ? companies.filter(c => c.id === u.companyId)
+    : u.tier === 'plataforma' ? companies
+      : companies.filter(c => c.resellerId === u.resellerId || c.integratorId === u.resellerId);
+  const company = options.find(c => c.id === chosen) ?? options[0] ?? null;
+  const picker = !u.companyId && options.length > 1 ? (
+    <div className="pl-company-picker">
+      <SelectField label="Empresa" value={company?.id ?? ''} onChange={e => setQuery({ empresa: e.target.value })}
+        options={options.map(c => ({ value: c.id, label: c.name }))} />
+    </div>
+  ) : null;
+  return (
+    <div className="section-stack">
+      <PageHeader title="Configurações da empresa" description="Central de monitoramento, horário comercial e supervisão dos acessos." />
+      {picker}
+      {company ? <SettingsBody key={company.id} company={company} /> : <EmptyState title="Nenhuma empresa" description="Sua conta não está ligada a uma empresa." />}
+    </div>
+  );
+}
+
+function SettingsBody({ company }: { company: Company }) {
+  const { toast } = useFeedback();
+  const { can } = useMyPermissions();
+  const { data: centrals } = useCollection('centrals');
+  const { data: resellers } = useCollection('resellers');
+  const { data: plans } = useCollection('plans');
+  const { update, isSaving } = useCollectionActions('companies');
+  const [draft, setDraft] = useState<MonitoringDraft>(() => monitoringDraft(company));
+  const [sup, setSup] = useState<SupervisionDraft>(() => supervisionDraft(company));
+  const { data: allCompanies } = useCollection('companies');
+  const editable = can('company.manage') || can('companies.manage');
+  const options = centralsForCompany(company, centrals, company.monitoring?.centralId);
+  const reseller = resellers.find(r => r.id === company.resellerId);
+  const integrator = resellers.find(r => r.id === company.integratorId);
+  const owners = [reseller?.name, integrator && integrator.id !== reseller?.id ? integrator.name : null].filter(Boolean).join(' e ') || 'nenhum parceiro';
+  const plan = plans.find(p => p.id === company.planId);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(monitoringDraft(company)) || JSON.stringify(sup) !== JSON.stringify(supervisionDraft(company));
+  const D = DEFAULT_SUPERVISION;
+
+  const save = async () => {
+    const problem = monitoringProblem(draft, options);
+    if (problem) { toast(problem[1], 'warning'); document.getElementById(problem[0])?.focus(); return; }
+    const supProblem = supervisionProblem(sup, allCompanies, company.id);
+    if (supProblem) { toast(supProblem[1], 'warning'); document.getElementById(supProblem[0])?.focus(); return; }
+    try {
+      await update(company.id, { ...monitoringRecord(draft), ...supervisionRecord(sup) });
+      toast('Configurações da empresa salvas.', 'success');
+    } catch (err) { toast(err instanceof Error ? err.message : 'Não foi possível salvar.', 'danger'); }
+  };
+
+  return <>
+    <Card title={company.name} action={<Badge>{typeLabel(company.type)}</Badge>}>
+      <dl className="pl-facts">
+        <div><dt>Plano</dt><dd>{plan?.name ?? '—'}</dd></div>
+        <div><dt>Parceiro</dt><dd>{owners}</dd></div>
+        <div><dt>Unidades</dt><dd>{company.units.length}</dd></div>
+      </dl>
+      <p className="muted">Nome, plano e unidades são alterados pelo parceiro ({owners}).</p>
+    </Card>
+    <fieldset disabled={!editable} className="pl-plain-fieldset section-stack">
+      <FormSection title="Central de monitoramento" icon="server" description="Para qual central vão os disparos das regras de alarme. Só aparecem centrais ativas de quem vende ou de quem instala.">
+        <MonitoringFields value={draft} onChange={patch => setDraft(d => ({ ...d, ...patch }))} options={options} partnersNamed={owners} />
+      </FormSection>
+      <FormSection title="Horário comercial" icon="clock" description="Usado pelas regras “fora do horário comercial”. Fim menor que o início atravessa a meia-noite.">
+        <BusinessHoursFields value={draft.businessHours} onChange={businessHours => setDraft(d => ({ ...d, businessHours }))} />
+      </FormSection>
+      <FormSection title="Supervisão" icon="shield" description="Código para moradores e equipe pedirem conta, e quando um acesso é considerado fora do padrão."
+        action={sup.custom ? <Badge tone="info">Personalizado</Badge> : <Badge>Padrão da NUVMI</Badge>}>
+        <div className="form-grid ad-form-grid">
+          <TextField id="sv-code" label="Código para pedir acesso" value={sup.accessCode} maxLength={20} autoCapitalize="characters" spellCheck={false}
+            onChange={e => setSup(s => ({ ...s, accessCode: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') }))} placeholder="Ex.: AURORA-2026"
+            help="Passe este código a quem vai pedir conta: na tela de login, em “Pedir acesso”. De 4 a 20 letras, números ou hífen. Vazio, ninguém pede conta pela tela de login." />
+        </div>
+        <h3 className="at-sub">Acesso fora do padrão</h3>
+        <p className="pl-section-help">Padrão da NUVMI: {D.downloadsPerHour} cortes e downloads por hora / {D.camerasPer10Min} câmeras em 10 minutos / pedidos expiram em {D.requestHours} h.</p>
+        <div className="form-grid ad-form-grid pl-grid-3">
+          {supervisionFields.map(f => (
+            <TextField key={f.key} id={f.id} label={f.label} type="number" min={1} max={f.max} step={1} inputMode="numeric" value={sup[f.key]}
+              onChange={e => setSup(s => ({ ...s, custom: true, [f.key]: e.target.value }))} help={`${f.help} De 1 a ${f.max}.`} />
+          ))}
+        </div>
+        {sup.custom && <div className="at-sub-actions">
+          <Button variant="ghost" icon="refresh" onClick={() => setSup(s => ({ ...s, custom: false, downloadsPerHour: String(D.downloadsPerHour), camerasPer10Min: String(D.camerasPer10Min), requestHours: String(D.requestHours) }))}>Usar o padrão da NUVMI</Button>
+        </div>}
+      </FormSection>
+    </fieldset>
+    {editable
+      ? <div className="pl-form-actions">
+        <Button variant="secondary" disabled={!dirty || isSaving} onClick={() => { setDraft(monitoringDraft(company)); setSup(supervisionDraft(company)); }}>Descartar</Button>
+        <Button variant="primary" icon="save" disabled={!dirty || isSaving} onClick={save}>{isSaving ? 'Salvando…' : 'Salvar'}</Button>
+      </div>
+      : <p className="muted">Só o administrador da empresa e a equipe do parceiro alteram estas configurações.</p>}
+  </>;
+}

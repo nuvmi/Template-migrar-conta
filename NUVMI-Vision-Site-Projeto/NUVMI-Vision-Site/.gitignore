@@ -1,0 +1,5 @@
+# Mesma regra da raiz do repositório: só dependências e segredos ficam de fora.
+node_modules/
+.env
+.env.*
+!.env.example

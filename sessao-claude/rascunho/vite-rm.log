@@ -1,0 +1,23 @@
+8:00:07 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 189 ms
+
+  ➜  Local:   http://localhost:5193/
+  ➜  Network: use --host to expose
+8:04:16 PM [vite] (client) hmr update /src/pages/relatorios/Central.tsx
+8:04:35 PM [vite] (client) hmr update /src/styles/relatorios-investigacao.css
+8:04:57 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:05:11 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:05:20 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:06:28 PM [vite] (client) hmr update /src/pages/relatorios/MapaDeCalor.tsx
+8:06:28 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:06:41 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:06:44 PM [vite] (client) hmr update /src/styles/relatorios-investigacao.css
+8:06:47 PM [vite] (client) hmr update /src/styles/relatorios-investigacao.css
+8:07:01 PM [vite] (client) hmr update /src/pages/relatorios/Corrigir.tsx
+8:07:01 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:07:05 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:07:47 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css
+8:08:24 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:08:43 PM [vite] (client) hmr update /src/styles/relatorios.css
+8:09:05 PM [vite] (client) hmr update /src/styles/relatorios-mapa.css

@@ -1,0 +1,117 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T01:30:14Z"
+  },
+  "title": "NUVMI Vision Site",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6610,
+      "title": "Início",
+      "expand": "fill"
+    },
+    "plataforma.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 4168,
+      "title": "Plataforma",
+      "expand": "fill"
+    },
+    "solucoes.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 3022,
+      "title": "Soluções",
+      "expand": "fill"
+    },
+    "solucoes-vms.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 3549,
+      "title": "VMS em nuvem",
+      "expand": "fill"
+    },
+    "solucoes-lpr-ocr.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 3472,
+      "title": "LPR / OCR",
+      "expand": "fill"
+    },
+    "solucoes-reconhecimento-facial.dc.html": {
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 3424,
+      "title": "Reconhecimento facial",
+      "expand": "fill"
+    },
+    "solucoes-analytics.dc.html": {
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 3411,
+      "title": "Analytics",
+      "expand": "fill"
+    },
+    "aplicativo.dc.html": {
+      "x": 10640,
+      "y": 0,
+      "w": 1440,
+      "h": 4065,
+      "title": "Aplicativo",
+      "expand": "fill"
+    },
+    "segmentos.dc.html": {
+      "x": 12160,
+      "y": 0,
+      "w": 1440,
+      "h": 3615,
+      "title": "Segmentos",
+      "expand": "fill"
+    },
+    "contato.dc.html": {
+      "x": 13680,
+      "y": 0,
+      "w": 1440,
+      "h": 1441,
+      "title": "Contato",
+      "expand": "fill"
+    },
+    "pagina-404.dc.html": {
+      "x": 15200,
+      "y": 0,
+      "w": 1440,
+      "h": 1082,
+      "title": "Página 404",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "plataforma.dc.html",
+    "solucoes.dc.html",
+    "solucoes-vms.dc.html",
+    "solucoes-lpr-ocr.dc.html",
+    "solucoes-reconhecimento-facial.dc.html",
+    "solucoes-analytics.dc.html",
+    "aplicativo.dc.html",
+    "segmentos.dc.html",
+    "contato.dc.html",
+    "pagina-404.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

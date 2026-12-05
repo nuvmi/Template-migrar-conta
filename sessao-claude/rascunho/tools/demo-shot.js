@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:1348,height:1496},deviceScaleFactor:1});
+const pg=await ctx.newPage(); const errs=[];
+pg.on('pageerror',e=>errs.push(e.message)); pg.on('request',r=>{if(!r.url().startsWith('file:')&&!r.url().startsWith('data:')&&!r.url().startsWith('blob:'))errs.push('net '+r.url())});
+await pg.goto('file:///home/user/nuvmi-vision-site/NUVMI-Vision-Site-Projeto/NUVMI-Vision-Demo/index.html',{waitUntil:'networkidle'});
+await pg.waitForTimeout(1500);
+console.log('url',pg.url(),'h',await pg.evaluate(()=>document.documentElement.scrollHeight));
+console.log(await pg.evaluate(()=>document.body.innerText.slice(0,600)));
+await pg.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/qa/demo-first.png'});
+console.log(errs.join('\n'));await b.close();})();

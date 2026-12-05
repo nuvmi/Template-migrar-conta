@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();
+p.on('console',m=>console.log('CONSOLE',m.text().slice(0,200)));
+await p.goto('http://127.0.0.1:5197/#/usuarios/novo?empresa=emp-01');await p.waitForTimeout(800);
+await p.fill('#uf-name','X');
+const sel=async l=>console.log(l, await p.locator('[role=tab][aria-selected=true]').innerText());
+await p.getByRole('tab',{name:'Permissões'}).click(); await sel('perm');
+await p.getByText('Personalizar',{exact:true}).click(); await sel('pers');
+await p.fill('.us-perm-toolbar input[type=search]','ptz'); await sel('ptz');
+await p.fill('.us-perm-toolbar input[type=search]',''); await sel('clear');
+await p.waitForTimeout(1000); await sel('w');
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/x.png',fullPage:true}); await sel('shot');
+await b.close();})();

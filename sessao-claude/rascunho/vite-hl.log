@@ -1,0 +1,17 @@
+6:05:32 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 182 ms
+
+  ➜  Local:   http://localhost:4181/
+  ➜  Network: use --host to expose
+6:12:00 PM [vite] (client) hmr update /src/styles/saude-camera.css
+6:12:18 PM [vite] (client) hmr update /src/pages/saude/Saude.tsx, /src/pages/saude/painel/Availability.tsx, /src/pages/saude/painel/AttentionList.tsx
+6:12:18 PM [vite] (client) hmr update /src/pages/saude/painel/AttentionList.tsx
+6:12:18 PM [vite] (client) hmr update /src/pages/saude/painel/Availability.tsx
+6:12:18 PM [vite] (client) hmr update /src/pages/saude/painel/SimulateMenu.tsx
+6:12:18 PM [vite] (client) hmr update /src/pages/saude/Saude.tsx
+6:12:18 PM [vite] (client) hmr update /src/pages/saude/painel/SummaryCards.tsx
+6:14:10 PM [vite] (client) hmr update /src/pages/saude/shared.tsx
+6:14:59 PM [vite] (client) hmr update /src/pages/saude/painel/AttentionList.tsx
+6:14:59 PM [vite] (client) hmr update /src/styles/saude.css
+6:15:06 PM [vite] (client) hmr update /src/styles/saude.css

@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:4191/#/relatorios/movimento');await p.waitForTimeout(1800);
+await p.locator('.wp-btn').first().click();await p.waitForTimeout(300);
+const txt=await p.locator('.wp-pop').innerText();console.log('has Hall:',/Hall/.test(txt));
+await p.locator('.wp-pop').getByRole('treeitem',{name:/Portaria · Entrada/}).click();await p.waitForTimeout(300);
+await p.keyboard.press('Escape');await p.waitForTimeout(800);
+console.log('url:',p.url());
+await p.screenshot({path:'/tmp/claude-0/s/106239091815/scratchpad/shots/a9-movimento-onde-d.png'});
+await p.goto('http://localhost:4191/#/relatorios/frequentes');await p.waitForTimeout(1500);
+await p.locator('.wp-btn').first().click();await p.waitForTimeout(300);
+console.log('freq has Hall:',/Hall/.test(await p.locator('.wp-pop').innerText()));
+console.log(errs);await b.close();})();
