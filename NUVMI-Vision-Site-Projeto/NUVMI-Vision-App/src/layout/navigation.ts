@@ -124,8 +124,29 @@ export function navItemFor(pathname: string): NavItem | null {
   return best;
 }
 
+/**
+ * Telas com regra própria: as que ficam fora do menu (Planos sai de Parceiros) e as que pedem mais do que a lista
+ * de onde saem (ver mosaicos é de quem vê o ao vivo; criar e editar pede "Gerenciar mosaicos").
+ * Toda tela nova de cadastro que não tenha item no menu precisa de uma linha aqui.
+ */
+export const pathRules: Array<{ test: RegExp; permission?: string | string[]; platformOnly?: boolean }> = [
+  { test: /^\/planos(\/|$)/, permission: 'plans.manage', platformOnly: true },
+  { test: /^\/mosaicos\/(novo|[^/]+\/editar)$/, permission: 'mosaics.manage' }
+];
+
+/**
+ * Telas internas sem regra de permissão, de propósito: são da própria pessoa, só de consulta, ou só redirecionam.
+ * O teste "toda tela interna tem regra" usa esta lista: tela nova fora do menu entra aqui ou em `pathRules`.
+ */
+export const openPaths = ['/perfil', '/preferencias', '/preferencias/avisos', '/mais', '/design-system', '/mapa-de-telas', '/servidor', '/armazenamento', '/acesso-negado', '/indisponivel', '/404'];
+
 /** A pessoa pode abrir este endereço? Fora do menu (perfil, preferências…) sempre pode; Plataforma exige o acesso à plataforma. */
 export function allowedPath(pathname: string, platformAccess: boolean | undefined, can: (id: string) => boolean) {
+  for (const rule of pathRules) {
+    if (!rule.test.test(pathname)) continue;
+    if (rule.platformOnly && !platformAccess) return false;
+    if (rule.permission && !(Array.isArray(rule.permission) ? rule.permission : [rule.permission]).some(can)) return false;
+  }
   const item = navItemFor(pathname);
   if (!item) return true;
   const group = navigation.find(g => g.items.includes(item));

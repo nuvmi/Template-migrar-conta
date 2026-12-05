@@ -292,6 +292,19 @@ const EDIT_PERMISSION: Partial<Record<CollectionName, string[]>> = {
   cameras: ['cameras.manage'], perimeters: ['perimeters.manage'], users: ['users.manage'], groups: ['groups.manage'], companies: ['companies.manage', 'company.manage'],
   plans: ['plans.manage'], resellers: ['resellers.manage'], centrals: ['centrals.manage'], mosaics: ['mosaics.manage'], alertPolicies: ['alerts.policy'], events: ['events.handle']
 };
+/**
+ * Quem pode gravar em cada coleção pelas ações genéricas (criar, alterar, apagar): basta uma das permissões.
+ * As coleções fora desta lista têm ações próprias, que já conferem a permissão, ou são da própria pessoa (sessões).
+ * O servidor real deve conferir o mesmo, e também se o registro é da empresa de quem pede.
+ */
+const WRITE_PERMISSION: Partial<Record<CollectionName, string[]>> = {
+  cameras: ['cameras.manage'], perimeters: ['perimeters.manage'], mosaics: ['mosaics.manage'], events: ['events.handle'],
+  users: ['users.manage', 'companies.manage'], groups: ['groups.manage', 'cameras.manage'], companies: ['companies.manage', 'company.manage'],
+  plans: ['plans.manage'], resellers: ['resellers.manage', 'partner.settings'], centrals: ['centrals.manage'],
+  opportunities: ['opportunities.create', 'opportunities.manage'], alertPolicies: ['alerts.policy'], models: ['models.manage'], calls: ['phone.manage']
+};
+/** Cadastros da Plataforma: além da permissão, só para a equipe NUVMI e os parceiros. */
+const PLATFORM_COLLECTIONS: CollectionName[] = ['plans', 'resellers', 'centrals', 'opportunities'];
 /** Coleções que só o servidor escreve (pelas ações próprias). */
 const PROTECTED: CollectionName[] = ['audit', 'securityAlerts', 'accessRequests', 'cameraProblems', 'maintenances', 'tickets', 'healthNotices', 'videoServers', 'watchEntries', 'watchHits', 'plateClones', 'plateReads', 'registeredVehicles', 'plateCorrections', 'reportSchedules',
   'points', 'regions', 'companyWebhooks', 'hookDeliveries', 'apiKeys', 'integrationNotices', 'searches', 'faceSearches', 'searchFeedback'];
@@ -410,6 +423,15 @@ export function createMockApi(): NuvmiApi {
     return enforcePolicy(prefs, policyFor(u.companyId), u.role);
   };
   const need = (perm: string, message: string) => { if (!myPermissions().includes(perm)) throw new ApiError(message, 403); };
+  /** Gravação genérica: confere a permissão da coleção (ver WRITE_PERMISSION). */
+  const needWrite = (name: CollectionName) => {
+    const any = WRITE_PERMISSION[name];
+    if (!any) return;
+    const mine = myPermissions();
+    if (!any.some(perm => mine.includes(perm)) || (PLATFORM_COLLECTIONS.includes(name) && !session().user.platformAccess)) {
+      throw new ApiError('Seu perfil de acesso não permite esta alteração.', 403);
+    }
+  };
 
   /** Monta e põe na fila um corte (usado pela tela de gravações e pelo "Enviar só um corte" dos pedidos). */
   const makeClip = (draft: ClipRequest): Clip => {
@@ -1810,6 +1832,7 @@ export function createMockApi(): NuvmiApi {
     },
     async create(name, item) {
       if (PROTECTED.includes(name)) denyProtected(name, 'criar');
+      needWrite(name);
       let rec = { ...item, id: item.id || newId(PREFIX[name]) } as ItemOf<typeof name>;
       if (name === 'cameras') {
         const cam = withServer({ ...({ checksOff: [], referenceAt: null, retentionRequested: null } as Partial<Camera>), ...(rec as unknown as Camera) } as Camera);
@@ -1826,6 +1849,7 @@ export function createMockApi(): NuvmiApi {
     },
     async update(name, id, patch) {
       if (PROTECTED.includes(name)) denyProtected(name, 'alterar');
+      needWrite(name);
       const items = list(name), index = items.findIndex(x => x.id === id);
       const code = (patch as { accessCode?: string }).accessCode;
       if (name === 'companies' && code && state.collections.companies.some(c => c.id !== id && c.accessCode.toUpperCase() === code.toUpperCase())) {
@@ -1852,6 +1876,7 @@ export function createMockApi(): NuvmiApi {
     },
     async remove(name, id) {
       if (PROTECTED.includes(name)) denyProtected(name, 'apagar');
+      needWrite(name);
       const items = list(name), index = items.findIndex(x => x.id === id);
       const removed = index >= 0 ? items[index] : null;
       if (removed && name === 'sessions') {

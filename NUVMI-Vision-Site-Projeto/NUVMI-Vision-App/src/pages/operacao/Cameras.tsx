@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { Camera } from '../../api/types';
 import { CameraTile } from '../../components/CameraTile';
 import { Badge, Button, Card, DataTable, EmptyState, Icon, PageHeader, Stat } from '../../components/ui';
+import { useMyPermissions } from '../../hooks/usePermissions';
 import { useIsMobile, useQueryParam, useSetQuery } from '../../hooks/useQueryParams';
 import { CameraFilters, SearchQuery, StatusBadge, ToggleButton, cameraPath, isDemo, useCameraMatches } from './shared';
 
@@ -26,6 +27,7 @@ function CameraStats({ cameras }: { cameras: Camera[] }) {
 
 export function CamerasPage() {
   const mobile = useIsMobile();
+  const canManage = useMyPermissions().can('cameras.manage');
   const { cameras, matches: filtered } = useCameraMatches({ includeDrafts: true });
   const setQuery = useSetQuery();
   const view = useQueryParam('view') === 'cards' ? 'cards' : 'table';
@@ -62,7 +64,8 @@ export function CamerasPage() {
         <StatusBadge camera={camera} />,
         <span className="mono">{camera.resolution || '—'}</span>,
         camera.status === 'draft' ? <span className="muted">Não iniciada</span> : camera.recording ? <Badge tone="info">Ativa</Badge> : <Badge>Desativada</Badge>,
-        camera.status === 'draft'
+        !canManage ? <Link className="link op-table-action" to={cameraPath(camera.id)} aria-label={`Abrir ${camera.name}`}>Abrir</Link>
+          : camera.status === 'draft'
           ? <Link className="link op-table-action" to={cameraPath(camera.id) + '/editar'} aria-label={`Continuar cadastro de ${camera.name}`}><Icon name="edit" size={16} />Continuar</Link>
           : <Link className="link op-table-action" to={cameraPath(camera.id) + '/editar'} aria-label={`Editar ${camera.name}`}><Icon name="edit" size={16} />Editar</Link>
       ])} />
@@ -83,7 +86,7 @@ export function CamerasPage() {
   const live = cameras.filter(c => c.status !== 'draft').length;
   return (
     <div className={mobile ? 'section-stack op-inventory-page' : 'section-stack'}>
-      <PageHeader title="Câmeras" description="Inventário, estado e configuração dos pontos de vídeo." actions={<Button variant="primary" to="/cameras/nova" icon="plus">Nova câmera</Button>} />
+      <PageHeader title="Câmeras" description="Inventário, estado e configuração dos pontos de vídeo." actions={canManage ? <Button variant="primary" to="/cameras/nova" icon="plus">Nova câmera</Button> : undefined} />
       {mobile ? (
         <details className="op-disclosure op-inventory-summary">
           <summary><span>{live}{live === 1 ? ' câmera' : ' câmeras'} · {online} online</span><Icon name="chevron" size={18} /></summary>

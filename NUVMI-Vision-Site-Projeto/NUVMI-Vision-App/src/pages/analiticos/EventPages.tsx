@@ -320,11 +320,11 @@ export function EventDetailPage({ moduleKey }: { moduleKey: ModuleKey }) {
   const historyCard = (
     <Card title="Histórico de revisão">
       <HistoryList items={history} />
-      <form className="an-note-form" onSubmit={addNote}>
+      {canHandle && <form className="an-note-form" onSubmit={addNote}>
         <TextAreaField label="Nota operacional" name="note" placeholder="Registre observações desta revisão" required maxLength={500}
           help={mobile ? 'Até 500 caracteres. A nota fica vinculada a esta ocorrência.' : undefined} />
         <Button type="submit" icon="plus" variant="secondary">Adicionar nota</Button>
-      </form>
+      </form>}
     </Card>
   );
   const detailsCard = (

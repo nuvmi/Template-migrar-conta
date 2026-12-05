@@ -7,6 +7,7 @@ import type { Camera, Mosaic } from '../../api/types';
 import { useFeedback } from '../../components/feedback';
 import { Badge, Button, Card, EmptyState, Icon, Loading, PageHeader, SelectField, TextField } from '../../components/ui';
 import { useIsMobile, useQueryParam, useSetQuery } from '../../hooks/useQueryParams';
+import { useMyPermissions } from '../../hooks/usePermissions';
 import { useVisibleCameras } from '../../hooks/useVisibleCameras';
 import { cx, filterRows } from '../../lib/core';
 import {
@@ -16,6 +17,7 @@ import {
 
 function FavoriteButton({ mosaic }: { mosaic: Mosaic }) {
   const { update } = useCollectionActions('mosaics');
+  const { can } = useMyPermissions();
   const { toast } = useFeedback();
   const toggle = async () => {
     const favorite = !mosaic.favorite;
@@ -26,6 +28,7 @@ function FavoriteButton({ mosaic }: { mosaic: Mosaic }) {
       toast(error instanceof Error ? error.message : 'Não foi possível alterar o favorito.', 'danger');
     }
   };
+  if (!can('mosaics.manage')) return null;
   return (
     <button type="button" className={cx('op-toggle', mosaic.favorite && 'active')} aria-pressed={Boolean(mosaic.favorite)} onClick={toggle}>
       <Icon name={mosaic.favorite ? 'check' : 'plus'} size={16} />{mosaic.favorite ? 'Favorito' : 'Favoritar'}
@@ -58,7 +61,8 @@ export function MosaicosPage() {
   const rows = filterRows(all, q, ['name'])
     .filter(mosaic => filter !== 'favorite' || mosaic.favorite)
     .sort((a, b) => Number(b.favorite) - Number(a.favorite));
-  const newButton = <Button variant="primary" to="/mosaicos/novo" icon="plus">Novo mosaico</Button>;
+  const { can } = useMyPermissions();
+  const newButton = can('mosaics.manage') ? <Button variant="primary" to="/mosaicos/novo" icon="plus">Novo mosaico</Button> : undefined;
   return (
     <div className="section-stack">
       <PageHeader title="Mosaicos" description={`Salve combinações de câmeras para abrir o mesmo painel com um ${mobile ? 'toque' : 'clique'}.`} actions={newButton} />
@@ -98,6 +102,7 @@ export function MosaicDetailPage() {
   const { id } = useParams();
   const { data: mosaic, isLoading } = useItem('mosaics', id);
   const { data: cameras, isLoading: loadingCameras, isHidden } = useVisibleCameras();
+  const { can } = useMyPermissions();
   if (isLoading || loadingCameras) return <Loading />;
   if (!mosaic) return <div className="section-stack"><Missing kind="Mosaico" to="/mosaicos" /></div>;
   const layout = validLayout(mosaic.layout);
@@ -107,7 +112,7 @@ export function MosaicDetailPage() {
     <div className="section-stack">
       <Back to="/mosaicos" label="Todos os mosaicos" />
       <PageHeader title={mosaic.name} description={isDemo() ? 'Painel de câmeras salvo nesta demonstração.' : 'Painel de câmeras salvo.'}
-        actions={<><FavoriteButton mosaic={mosaic} /><Button variant="primary" to={mosaicPath(mosaic.id) + '/editar'} icon="edit">Editar mosaico</Button></>} />
+        actions={<><FavoriteButton mosaic={mosaic} />{can('mosaics.manage') && <Button variant="primary" to={mosaicPath(mosaic.id) + '/editar'} icon="edit">Editar mosaico</Button>}</>} />
       <div className="op-live-layout">
         <FeedPanel showLabel={mobile} toolbar={fullscreen => (
           <div className="op-live-toolbar">

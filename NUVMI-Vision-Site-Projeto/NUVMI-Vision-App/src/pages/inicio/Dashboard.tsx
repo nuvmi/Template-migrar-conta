@@ -32,11 +32,12 @@ function DesktopDashboard() {
   const max = Math.max(...hours, 1);
   const demo = api.mode === 'mock';
   const infra = useInfraLink();
+  const canAddCamera = useMyPermissions().can('cameras.manage');
 
   return <>
     <PageHeader title="Central de monitoramento" eyebrow="SUA OPERAÇÃO CONECTADA"
       description={`${longDate(today)} · Todas as unidades`}
-      actions={<><Button to="/mapa" icon="map">Ver mapa</Button><Button to="/cameras/nova" icon="plus" variant="primary">Adicionar câmera</Button></>} />
+      actions={<><Button to="/mapa" icon="map">Ver mapa</Button>{canAddCamera && <Button to="/cameras/nova" icon="plus" variant="primary">Adicionar câmera</Button>}</>} />
 
     <div className="stats-grid">
       <Stat label="Câmeras online" value={s.online} icon="camera"
