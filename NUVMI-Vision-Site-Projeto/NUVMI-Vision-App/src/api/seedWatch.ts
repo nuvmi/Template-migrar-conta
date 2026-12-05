@@ -69,7 +69,7 @@ const V = (model: string, color: string, type = 'Carro') => ({ model, color, typ
 export const seedWatchHits: WatchHit[] = [
   { id: 'wh-01', companyId: 'emp-01', entryId: 'wl-01', eventId: 'evt-020', cameraId: 'cam-01', at: at(TODAY, '15:31'), match: 'exact', severity: 'critical',
     read: { text: 'QWE4R56', listed: 'QWE4R56', confidence: 97, diffs: [] }, similarity: null, vehicle: V('Onix', 'Prata'),
-    passes: [{ cameraId: 'cam-01', at: at(TODAY, '15:31'), plate: 'QWE4R56' }, { cameraId: 'cam-05', at: at(TODAY, '15:36'), plate: 'QWE4R56' }, { cameraId: 'cam-02', at: at(TODAY, '15:40'), plate: 'QWE4R56' }],
+    passes: [{ cameraId: 'cam-01', at: at(TODAY, '15:31'), plate: 'QWE4R56' }, { cameraId: 'cam-02', at: at(TODAY, '15:36'), plate: 'QWE4R56' }, { cameraId: 'cam-05', at: at(TODAY, '15:40'), plate: 'QWE4R56' }],
     status: 'pending', answer: null, actions: null },
   { id: 'wh-02', companyId: 'emp-01', entryId: 'wl-02', eventId: 'evt-021', cameraId: 'cam-05', at: at(TODAY, '14:58'), match: 'similar', severity: 'warning',
     read: { text: 'RTY2834', listed: 'RTY2B34', confidence: 81, diffs: [4] }, similarity: null, vehicle: V('HB20', 'Preta'),
@@ -131,8 +131,8 @@ function generated(): PlateRead[] {
 }
 export const seedPlateReads: PlateRead[] = [
   { id: 'pr-01', cameraId: 'cam-01', companyId: 'emp-01', at: at(TODAY, '15:31'), plate: 'QWE4R56', confidence: 97, vehicle: V('Onix', 'Prata') },
-  { id: 'pr-02', cameraId: 'cam-05', companyId: 'emp-01', at: at(TODAY, '15:36'), plate: 'QWE4R56', confidence: 95, vehicle: V('Onix', 'Prata') },
-  { id: 'pr-03', cameraId: 'cam-02', companyId: 'emp-01', at: at(TODAY, '15:40'), plate: 'QWE4R56', confidence: 96, vehicle: V('Onix', 'Prata') },
+  { id: 'pr-02', cameraId: 'cam-02', companyId: 'emp-01', at: at(TODAY, '15:36'), plate: 'QWE4R56', confidence: 95, vehicle: V('Onix', 'Prata') },
+  { id: 'pr-03', cameraId: 'cam-05', companyId: 'emp-01', at: at(TODAY, '15:40'), plate: 'QWE4R56', confidence: 96, vehicle: V('Onix', 'Prata') },
   { id: 'pr-04', cameraId: 'cam-01', companyId: 'emp-01', at: at(TODAY, '09:02'), plate: 'QWE4R56', confidence: 93, vehicle: V('Onix', 'Prata') },
   { id: 'pr-05', cameraId: 'cam-05', companyId: 'emp-01', at: at(TODAY, '14:58'), plate: 'RTY2834', confidence: 81, vehicle: V('HB20', 'Preta') },
   { id: 'pr-06', cameraId: 'cam-06', companyId: 'emp-01', at: at('2026-11-30', '19:20'), plate: 'NUV7M41', confidence: 94, vehicle: V('Hilux', 'Branca', 'Caminhonete') },

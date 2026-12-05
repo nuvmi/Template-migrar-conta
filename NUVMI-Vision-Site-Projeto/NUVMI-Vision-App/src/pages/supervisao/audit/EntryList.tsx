@@ -32,7 +32,7 @@ function What({ entry, onOpen }: { entry: AuditEntry; onOpen: () => void }) {
 
 const Where = ({ entry }: { entry: AuditEntry }) => (
   <div className="sv-where">
-    <span className="mono">{entry.origin.ip}</span>
+    {entry.origin.ip !== '—' && <span className="mono">{entry.origin.ip}</span>}
     <small>{[entry.origin.city && `${entry.origin.city} (aprox.)`, entry.origin.device].filter(Boolean).join(' · ')}</small>
   </div>
 );
@@ -77,7 +77,7 @@ export function EntryCards({ entries, selectedId, onSelect, detail }: { entries:
               </div>
               <What entry={e} onOpen={open} />
               <SupportBadge entry={e} />
-              <div className="sv-card-where"><Icon name="wifi" size={13} /><span className="mono">{e.origin.ip}</span>{e.origin.city && <span>· {e.origin.city} (aprox.)</span>}<span>· {e.origin.device}</span></div>
+              <div className="sv-card-where"><Icon name="wifi" size={13} />{e.origin.ip !== '—' && <span className="mono">{e.origin.ip}</span>}{e.origin.city && <span>· {e.origin.city} (aprox.)</span>}<span>{e.origin.ip !== '—' ? '· ' : ''}{e.origin.device}</span></div>
             </div>
             {active && detail}
           </li>

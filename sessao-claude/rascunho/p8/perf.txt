@@ -1,0 +1,3 @@
+SUV escuro 2644 6301 258ms
+pessoa de camisa branca 2489 5912 97ms
+count7d 1917 86ms

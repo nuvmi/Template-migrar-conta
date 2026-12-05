@@ -27,7 +27,7 @@ export const HOME = '/inicio';
 export const homeItem: NavItem = { to: HOME, label: 'Visão geral', icon: 'home' };
 export const panelItem: NavItem = { to: '/painel', label: 'Painel', icon: 'grid', permission: 'live.view' };
 /** Central de relatórios (Passo 7): fica no menu principal, logo abaixo do Painel. */
-export const reportsItem: NavItem = { to: '/relatorios', label: 'Relatórios', icon: 'chart', permission: ['reports.view', 'reports.frequent', 'reports.investigate', 'reads.fix'] };
+export const reportsItem: NavItem = { to: '/relatorios', label: 'Relatórios', icon: 'chart', permission: ['reports.view', 'reports.frequent', 'reports.investigate', 'reads.fix', 'live.view'] };
 export const topItems: NavItem[] = [homeItem, panelItem, reportsItem];
 
 /** Menu lateral, em grupos que abrem e fecham. */
@@ -37,6 +37,7 @@ export const navigation: NavGroup[] = [
     { to: '/mosaicos', label: 'Mosaicos', icon: 'layout', permission: 'live.view' },
     { to: '/mapa', label: 'Mapa', icon: 'map', permission: 'map.view' },
     { to: '/gravacoes', label: 'Gravações', icon: 'film', permission: 'recordings.view' },
+    { to: '/busca', label: 'Buscar nas gravações', icon: 'search', permission: 'search.description' },
     { to: '/gravacoes/cortes', label: 'Cortes e timelapses', icon: 'folder', permission: 'recordings.export', match: ['/gravacoes/timelapse'] }] },
   { id: 'ocorrencias', label: 'Ocorrências', icon: 'bell', hint: 'O que aconteceu', defaultOpen: true, items: [
     { to: '/alertas', label: 'Todas as ocorrências', icon: 'bell', permission: 'events.view' },
@@ -159,7 +160,7 @@ export const mobileDescriptions: Record<string, string> = {
   '/machine-learning': 'Modelos e avaliações', '/ia-telefonica': 'Assistente e chamadas', '/saude': 'Fora do ar ou gravando mal',
   '/servidores': 'Capacidade e disco cheio', '/parceiros': 'Revendas e integradores', '/empresas': 'Organizações e unidades',
   '/email-seguranca': 'Notificações e preferências', '/oportunidades': 'Clientes em negociação', '/cobranca': 'Estimativa e faturas', '/grupos': 'Usuários e câmeras juntos',
-  '/listas-alerta': 'Placas, pessoas e clones', '/relatorios': 'Movimento, frequentes e pesquisas', '/usuarios/perfis': 'Permissões por perfil',
+  '/busca': 'Descreva e ache o momento', '/listas-alerta': 'Placas, pessoas e clones', '/relatorios': 'Movimento, frequentes e pesquisas', '/usuarios/perfis': 'Permissões por perfil',
   '/auditoria': 'Quem fez o quê, quando e de onde', '/solicitacoes': 'Pedidos de câmeras e permissões', '/minha-empresa': 'Dados e horário comercial', '/organizacao': 'Pontos, regiões e etiquetas', '/integracoes': 'Centrais, webhooks e chaves de API', '/avisos/padroes': 'Avisos por perfil'
 };
 

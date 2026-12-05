@@ -82,7 +82,7 @@ const SCRIPTED_VEHICLES: Record<string, Vehicle> = {
   PRS3T45: { model: 'Strada', color: 'Branca', type: 'Caminhonete' },
   JTR8K19: { model: 'Biz', color: 'Preta', type: 'Moto' }
 };
-const RESERVED = new Set<string>([...Object.values(SCRIPTED), 'QWE4R56', 'NUV7M41', 'JKL3M45', 'MNB7C81', 'HGF2041', 'ZXC9V12', 'LKJ4H32', 'PQR5S67', 'GHT4E21']);
+const RESERVED = new Set<string>([...Object.values(SCRIPTED), 'QWE4R56', 'NUV7M41', 'NUV2M48', 'QWE9R87', 'JKL3M45', 'MNB7C81', 'HGF2041', 'ZXC9V12', 'LKJ4H32', 'PQR5S67', 'GHT4E21']);
 
 const residentLabel = (companyType: string) => (companyType === 'empresa' || companyType === 'grupo' ? 'Funcionário' : 'Morador');
 
@@ -248,6 +248,11 @@ function scripted(day: string, cams: TrafficCamera[], push: (cameraId: string, a
     push(exit.id, brAt(day, 15, 33, 2), S.follower, V.RTA4B21, true);
     push(entry.id, brAt(day, 14, 49, 30), S.neighbor, V.KLM7C55, true);
     push(exit.id, brAt(day, 15, 37, 45), S.neighbor, V.KLM7C55, true);
+    // Passo 8 (busca de placas): NUV?M4? acha NUV7M41 e NUV2M48; QWE* acha a moto QWE9R87; ABC1D23 ainda passa às 15:38.
+    push(entry.id, brAt(day, 14, 12, 40), 'NUV7M41', { model: 'Hilux', color: 'Branca', type: 'Caminhonete' }, true);
+    push(side.id, brAt(day, 12, 40, 15), 'NUV2M48', { model: 'Hilux', color: 'Branca', type: 'Caminhonete' }, true);
+    push(exit.id, brAt(day, 11, 5, 30), 'QWE9R87', { model: 'CG 160', color: 'Preta', type: 'Moto' }, true);
+    push(entry.id, brAt(day, 15, 38, 10), S.target, V.ABC1D23, true);
   }
 }
 

@@ -101,6 +101,14 @@ export const auditActions: Record<string, { category: AuditCategory; label: stri
   'watch.photos.delete': { category: 'sensitive', label: 'Fotos apagadas' },
   'report.search': { category: 'sensitive', label: 'Pesquisou placa (relatório)' },
   'report.export': { category: 'download', label: 'Exportou relatório' },
+  'search.description': { category: 'sensitive', label: 'Buscou nas gravações por descrição' },
+  'search.photo': { category: 'sensitive', label: 'Buscou nas gravações por foto' },
+  'search.upload': { category: 'sensitive', label: 'Enviou foto para buscar' },
+  'search.plates': { category: 'sensitive', label: 'Buscou placas' },
+  'search.face': { category: 'sensitive', label: 'Buscou pessoa por foto (rosto)' },
+  'search.save': { category: 'change', label: 'Salvou busca' },
+  'search.photo.delete': { category: 'change', label: 'Apagou a foto enviada para busca (24 h)' },
+  'search.sensitive': { category: 'change', label: 'Ligou ou desligou termos sensíveis na busca' },
   'report.read.fix': { category: 'change', label: 'Corrigiu leitura de placa' },
   'report.vehicle.register': { category: 'change', label: 'Cadastrou veículo na portaria' },
   'report.schedule.create': { category: 'change', label: 'Agendou envio de relatório' },
@@ -160,7 +168,7 @@ export const objectNouns: Record<AuditObjectKind, { noun: string; article: 'o' |
   plan: { noun: 'plano', article: 'o' }, company: { noun: 'empresa', article: 'a' }, partner: { noun: 'parceiro', article: 'o' },
   request: { noun: 'pedido', article: 'o' }, central: { noun: 'central', article: 'a' }, event: { noun: 'ocorrência', article: 'a' },
   session: { noun: 'sessão', article: 'a' }, audit: { noun: 'registro', article: 'o' }, mosaic: { noun: 'mosaico', article: 'o' },
-  policy: { noun: 'padrão de aviso', article: 'o' }, ticket: { noun: 'chamado', article: 'o' }, server: { noun: 'servidor', article: 'o' }, watch: { noun: 'alerta de lista', article: 'o' }, report: { noun: 'relatório', article: 'o' }, point: { noun: 'ponto', article: 'o' }, region: { noun: 'região', article: 'a' }, webhook: { noun: 'webhook', article: 'o' }, apikey: { noun: 'chave de API', article: 'a' }, other: { noun: 'item', article: 'o' }
+  policy: { noun: 'padrão de aviso', article: 'o' }, ticket: { noun: 'chamado', article: 'o' }, server: { noun: 'servidor', article: 'o' }, watch: { noun: 'alerta de lista', article: 'o' }, report: { noun: 'relatório', article: 'o' }, point: { noun: 'ponto', article: 'o' }, region: { noun: 'região', article: 'a' }, webhook: { noun: 'webhook', article: 'o' }, apikey: { noun: 'chave de API', article: 'a' }, search: { noun: 'busca', article: 'a' }, other: { noun: 'item', article: 'o' }
 };
 
 /** Endereço da tela do objeto (para "Abrir a regra", "Abrir a câmera"…); null = sem tela. */
@@ -184,6 +192,7 @@ export function objectPath(kind: AuditObjectKind | null, id: string): string | n
     case 'server': return `/servidores/${e}`;
     case 'watch': return `/listas-alerta/${e}`;
     case 'report': return `/relatorios`;
+    case 'search': return `/busca`;
     case 'point': return `/organizacao/pontos/${e}`;
     case 'region': return `/organizacao?visao=regiao`;
     case 'webhook': return `/integracoes/webhooks/${e}`;
@@ -450,7 +459,7 @@ export function auditSuggestions(entries: AuditEntry[], q: string, limit = 8): A
   for (const e of entries) {
     if (fold(e.actorName).includes(term) && !seen.has('p' + e.actorId)) seen.set('p' + e.actorId, { kind: 'person', id: e.actorId, label: e.actorName, hint: e.actorRole });
     if (e.targetName && e.targetKind && fold(e.targetName).includes(term) && !seen.has('o' + e.targetId)) seen.set('o' + e.targetId, { kind: 'object', id: e.targetId, label: e.targetName, hint: objectNouns[e.targetKind].noun });
-    if (e.origin.ip.includes(term) && !seen.has('i' + e.origin.ip)) seen.set('i' + e.origin.ip, { kind: 'ip', id: e.origin.ip, label: e.origin.ip, hint: e.origin.city || 'endereço' });
+    if (e.origin.ip !== '—' && e.origin.ip.includes(term) && !seen.has('i' + e.origin.ip)) seen.set('i' + e.origin.ip, { kind: 'ip', id: e.origin.ip, label: e.origin.ip, hint: e.origin.city || 'endereço' });
     if (seen.size >= limit * 3) break;
   }
   const order = { person: 0, object: 1, ip: 2 };

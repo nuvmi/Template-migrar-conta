@@ -1,0 +1,54 @@
+/* Seletor "Onde" (Passo 9). Visual claro da NUVMI: pílula, janela branca, árvore com recuo. */
+.wp { position: relative; display: inline-block; max-width: 100%; }
+.wp-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--text); font-size: 12.5px; cursor: pointer; max-width: 100%; white-space: nowrap; }
+.wp-btn .icon { color: var(--muted); flex: none; }
+.wp-btn strong { font-weight: 650; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+.wp-btn:hover, .wp-btn.open { border-color: var(--primary); }
+.wp-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wp-btn:disabled { opacity: .55; cursor: not-allowed; }
+.wp-btn-label { color: var(--muted); }
+.wp-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: min(380px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 36px #14201f24; display: flex; flex-direction: column; max-height: min(520px, 70vh); }
+.wp-right .wp-pop { left: auto; right: 0; }
+.wp-tabs { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid var(--line); }
+.wp-tabs button { border: 0; background: none; padding: 8px 10px; font-size: 12.5px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.wp-tabs button.active { color: var(--text); font-weight: 650; border-bottom-color: var(--primary); }
+.wp-search { display: flex; align-items: center; gap: 6px; margin: 8px; padding: 0 10px; height: 34px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.wp-search input { border: 0; outline: 0; flex: 1; min-width: 0; background: none; color: var(--text); font-size: 13px; }
+.wp-search:focus-within { border-color: var(--primary); }
+.wp-tree, .wp-list { overflow: auto; padding: 0 6px 6px; flex: 1; min-height: 80px; }
+.wp-list { padding-top: 6px; }
+.wp-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 3px 8px; border-radius: 7px; font-size: 13px; color: var(--text); text-align: left; }
+.wp-cam { border: 0; background: none; cursor: pointer; }
+.wp-cam:hover, .wp-group:hover { background: var(--surface-2); }
+.wp-cam.on { background: var(--primary-soft); }
+.wp-group { font-weight: 600; }
+.wp-group.muted .wp-group-name { color: var(--muted); font-style: italic; }
+.wp-group-name { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-group-name:disabled { cursor: default; }
+.wp-name small, .wp-all small { font-weight: 400; color: var(--muted); margin-left: 4px; font-size: 11.5px; }
+.wp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-group-icon { color: var(--muted); display: inline-flex; }
+.wp-all { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 3px 10px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text); margin-bottom: 2px; }
+.wp-all:hover { background: var(--surface-2); }
+.wp-box { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--surface); padding: 0; cursor: pointer; position: relative; }
+.wp-box.radio { border-radius: 50%; }
+.wp-box.all { background: var(--primary); border-color: var(--primary); }
+.wp-box.all::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.wp-box.radio.all::after { left: 4px; top: 4px; width: 5px; height: 5px; border: 0; border-radius: 50%; background: #fff; transform: none; }
+.wp-box.some { border-color: var(--primary); }
+.wp-box.some::after { content: ''; position: absolute; left: 3px; right: 3px; top: 6px; height: 2px; background: var(--primary); }
+.wp-box:focus-visible, .wp-cam:focus-visible, .wp-only:focus-visible, .wp-group-name:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.wp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.wp-dot.ok { background: var(--primary); }
+.wp-dot.down { background: var(--danger); }
+.wp-only { margin-left: auto; border: 0; background: none; color: var(--primary); font-size: 11.5px; cursor: pointer; padding: 2px 4px; opacity: 0; }
+.wp-group:hover .wp-only, .wp-only:focus-visible { opacity: 1; }
+.wp-note { font-size: 12.5px; color: var(--muted); padding: 10px; margin: 0; }
+.wp-foot { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.wp-link { border: 0; background: none; color: var(--primary); cursor: pointer; font-size: 12px; padding: 0; }
+.wp-done { margin-left: auto; height: 30px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--primary); color: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+@media (hover: none) { .wp-only { opacity: 1; } }
+@media (max-width: 767px) {
+  .wp-pop { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 75vh; }
+  .wp-btn strong { max-width: 180px; }
+}

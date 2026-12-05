@@ -87,8 +87,24 @@ export const ENDPOINTS = {
     /** GET → chaves de API (a chave inteira só aparece na criação). */
     apiKeys: '/integrations/keys',
     /** GET → avisos de integração (webhook pausado por falhas). */
-    integrationNotices: '/integrations/notices'
+    integrationNotices: '/integrations/notices',
+    /** GET → buscas recentes e salvas da própria pessoa (Passo 8). */
+    searches: '/search/history',
+    /** GET → buscas de rosto (search.faces), com motivo e quem fez. */
+    faceSearches: '/search/faces',
+    /** GET → avaliações dos resultados (👍/👎) — só a equipe NUVMI. */
+    searchFeedback: '/search/feedback'
   } satisfies Record<CollectionName, string>,
+  /** Busca avançada e IA (Passo 8). GET ?companyId= → SearchContext. */
+  searchContext: '/search/context',
+  /** POST → describe, description, trail, rate, plates, plates/export, faces, scene-count, scene-heat. Busca de pessoa sem motivo responde 428. */
+  searchRun: (kind: string) => `/search/${kind}`,
+  /** POST (multipart no servidor real) → SearchUpload. A foto é apagada em 24 h. */
+  searchUpload: '/search/uploads',
+  /** POST → salva; DELETE /:id → apaga a busca salva. */
+  searchSaved: (id?: string) => (id ? `/search/saved/${encodeURIComponent(id)}` : '/search/saved'),
+  /** PUT → liga/desliga termos sensíveis da empresa (search.sensitive). */
+  searchSensitive: (companyId: string) => `/companies/${encodeURIComponent(companyId)}/search-sensitive`,
   /** GET ?companyId= → ReportContext. */
   reportContext: '/reports/context',
   /** POST com o filtro → resultado (POST porque os filtros são grandes). */
@@ -428,6 +444,25 @@ export function createHttpApi(config: HttpConfig): NuvmiApi {
       createSchedule: input => request(ENDPOINTS.reportSchedule(), { method: 'POST', body: json(input) }),
       updateSchedule: (id, input) => request(ENDPOINTS.reportSchedule(id), { method: 'PATCH', body: json(input) }),
       async removeSchedule(id) { await request(ENDPOINTS.reportSchedule(id), { method: 'DELETE' }); }
+    },
+    search: {
+      context: companyId => request(`${ENDPOINTS.searchContext}${companyId ? `?companyId=${encodeURIComponent(companyId)}` : ''}`),
+      describe: (text, companyId) => request(ENDPOINTS.searchRun('describe'), { method: 'POST', body: json({ text, companyId: companyId ?? null }) }),
+      description: input => request(ENDPOINTS.searchRun('description'), { method: 'POST', body: json(input) }),
+      // O servidor real recebe o arquivo (multipart); aqui o contrato leva só nome e tamanho, como a demonstração.
+      uploadPhoto: (file, companyId) => request(ENDPOINTS.searchUpload, { method: 'POST', body: json({ ...file, companyId: companyId ?? null }) }),
+      trail: (searchId, hitId) => request(ENDPOINTS.searchRun('trail'), { method: 'POST', body: json({ searchId, hitId }) }),
+      rate: (searchId, hitId, useful, reason) => request(ENDPOINTS.searchRun('rate'), { method: 'POST', body: json({ searchId, hitId, useful, reason: reason ?? null }) }),
+      history: () => request(ENDPOINTS.collections.searches),
+      save: input => request(ENDPOINTS.searchSaved(), { method: 'POST', body: json(input) }),
+      async removeSaved(id) { await request(ENDPOINTS.searchSaved(id), { method: 'DELETE' }); },
+      plates: query => request(ENDPOINTS.searchRun('plates'), { method: 'POST', body: json(query) }),
+      exportPlates: (query, format) => request(ENDPOINTS.searchRun('plates/export'), { method: 'POST', body: json({ query, format }) }),
+      faces: input => request(ENDPOINTS.searchRun('faces'), { method: 'POST', body: json(input) }),
+      exportFaces: id => request(`${ENDPOINTS.collections.faceSearches}/${encodeURIComponent(id)}/export`, { method: 'POST' }),
+      setSensitive: (companyId, on) => request(ENDPOINTS.searchSensitive(companyId), { method: 'PUT', body: json({ on }) }),
+      sceneCount: query => request(ENDPOINTS.searchRun('scene-count'), { method: 'POST', body: json(query) }),
+      sceneHeat: query => request(ENDPOINTS.searchRun('scene-heat'), { method: 'POST', body: json(query) })
     },
     organization: {
       savePoint: (input, id) => request(ENDPOINTS.point(id), { method: id ? 'PATCH' : 'POST', body: json(input) }),

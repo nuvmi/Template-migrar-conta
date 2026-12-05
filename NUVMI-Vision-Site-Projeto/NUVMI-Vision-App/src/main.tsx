@@ -34,5 +34,10 @@ import './styles/relatorios-mapa.css';
 import './styles/mapa.css';
 import './styles/integracoes.css';
 import './styles/organizacao.css';
+import './styles/scene-shot.css';
+import './styles/busca.css';
+import './styles/busca-placas.css';
+import './styles/busca-rosto.css';
+import './styles/contagem.css';
 
 createRoot(document.getElementById('app')!).render(<StrictMode><App /></StrictMode>);

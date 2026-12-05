@@ -25,6 +25,7 @@ export const reportCatalog: ReportInfo[] = [
   { kind: 'same_points', path: '/relatorios/mesmos-pontos', title: 'Passaram nos mesmos pontos', hint: 'cruzar câmeras e horários', permission: 'reports.investigate', plates: true, investigation: true },
   { kind: 'heatmap', path: '/relatorios/mapa-de-calor', title: 'Mapa de calor', hint: 'onde passa mais carro', permission: 'reports.view', plates: false, investigation: false },
   { kind: 'reads_fix', path: '/relatorios/leituras-para-corrigir', title: 'Leituras para corrigir', hint: 'placas lidas pela metade', permission: 'reads.fix', plates: true, investigation: false },
+  { kind: 'scene_count', path: '/relatorios/contagem', title: 'Contagem de pessoas e veículos', hint: 'quantos passaram numa câmera', permission: 'live.view', plates: false, investigation: false },
   { kind: 'availability', path: '/saude/relatorio', title: 'Disponibilidade das câmeras', hint: 'quanto tempo ficaram no ar', permission: 'health.report', plates: false, investigation: false }
 ];
 export const reportInfo = (kind: ReportKind) => reportCatalog.find(r => r.kind === kind)!;

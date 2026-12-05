@@ -3,6 +3,7 @@
 import type { Collections, Profile, Settings } from './types';
 import { seedAccessRequests, seedAudit, seedSecurityAlerts } from './seedAudit';
 import { seedReportSchedules } from './seedReports';
+import { seedSearches } from './seedSearch';
 import { seedPlateClones, seedPlateReads, seedWatchEntries, seedWatchEvents, seedWatchHits } from './seedWatch';
 import { seedMaintenances, seedNotices, seedProblems, seedServers, seedTickets } from './seedHealth';
 import { seedApiKeys, seedHookDeliveries, seedIntegrationNotices, seedOrganization, seedWebhooks } from './seedOrg';
@@ -3744,6 +3745,7 @@ export const seedCollections: Collections = {
         "mosaics.manage",
         "map.view",
         "recordings.view",
+        "search.description",
         "ptz.control",
         "events.view",
         "events.handle",
@@ -4959,6 +4961,9 @@ export const seedCollections: Collections = {
   "hookDeliveries": seedHookDeliveries,
   "apiKeys": seedApiKeys,
   "integrationNotices": seedIntegrationNotices,
+  "searches": seedSearches,
+  "faceSearches": [],
+  "searchFeedback": [],
   "watchEntries": seedWatchEntries,
   "watchHits": seedWatchHits,
   "plateClones": seedPlateClones,

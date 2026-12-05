@@ -104,7 +104,7 @@ export function EntryDetail({ entry, entries, companyName, onClose, onSelect, on
           </dd></div>
         )}
         {entry.rows !== null && <div><dt>Linhas</dt><dd>{entry.rows}</dd></div>}
-        <div><dt>Endereço</dt><dd><span className="mono">{entry.origin.ip}</span>{entry.origin.city && <> · {entry.origin.city} (aprox.)</>}</dd></div>
+        <div><dt>Endereço</dt><dd><span className="mono">{entry.origin.ip === '—' ? 'sem IP (ação automática)' : entry.origin.ip}</span>{entry.origin.city && <> · {entry.origin.city} (aprox.)</>}</dd></div>
         <div><dt>Aparelho</dt><dd>{entry.origin.device}<small>{appLabel[entry.origin.app]}</small></dd></div>
         <div><dt>Sessão</dt><dd>
           <span className="mono sv-session">{entry.origin.sessionId}</span>

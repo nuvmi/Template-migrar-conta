@@ -21,6 +21,7 @@ export const permissionGroups: PermissionGroup[] = [
     { id: 'mosaics.manage', label: 'Criar e editar mosaicos' },
     { id: 'map.view', label: 'Ver mapa das câmeras' },
     { id: 'recordings.view', label: 'Ver gravações', help: 'Sem esta permissão, a pessoa continua vendo o ao vivo.' },
+    { id: 'search.description', label: 'Buscar nas gravações por descrição e por foto', help: 'Escrever "SUV escuro" ou buscar por foto (veículo, objeto, roupa). Nunca pelo rosto. Busca de pessoas pede motivo e toda busca fica no registro de atividades.', analytic: 'objects' },
     { id: 'recordings.export', label: 'Baixar trechos de vídeo', help: 'Gerar cortes e timelapses e baixar os arquivos.' },
     { id: 'recordings.share', label: 'Compartilhar vídeo com link externo', help: 'Link com validade e senha opcional, para entregar à polícia ou ao cliente sem criar usuário.' },
     { id: 'recordings.team', label: 'Ver cortes de toda a equipe', help: 'Sem esta permissão, a pessoa vê só os próprios cortes e timelapses.' },
@@ -45,6 +46,7 @@ export const permissionGroups: PermissionGroup[] = [
     { id: 'lists.view', label: 'Ver listas de alerta de placas', help: 'Placas, características e comportamento. O operador não precisa: ele recebe os alertas que geram ocorrência para ele.', analytic: 'plates' },
     { id: 'plates.lists', label: 'Criar e editar alertas de placa', help: 'Placa, características e comportamento. O coordenador edita só os alertas dos grupos dele. Importar planilha e compartilhar com parceiros: só o administrador.', analytic: 'plates' },
     { id: 'clones.review', label: 'Avaliar possíveis clones', help: 'A mesma placa em dois lugares longe demais para o tempo entre as passagens.', analytic: 'plates' },
+    { id: 'search.faces', label: 'Buscar pessoa por foto (rosto)', help: 'Só a partir de uma pessoa da lista de alerta ou de um pedido de autoridade aprovado, sempre com motivo. Mostra possíveis correspondências, nunca nome, CPF ou endereço.', analytic: 'facial' },
     { id: 'faces.manage', label: 'Cadastrar e ver pessoas de interesse', help: 'Dado biométrico (LGPD): só o administrador ou quem recebeu esta permissão. Validade de até 90 dias e todo acesso fica registrado.', analytic: 'facial' },
     { id: 'models.manage', label: 'Gerenciar modelos de IA' },
     { id: 'phone.manage', label: 'Configurar o atendente IA', analytic: 'phone' }
@@ -84,6 +86,7 @@ export const permissionGroups: PermissionGroup[] = [
     { id: 'groups.manage', label: 'Criar grupos e escolher membros e câmeras', help: 'Grupo privado: só os membros veem as câmeras do grupo.' },
     { id: 'integrations.view', label: 'Ver integrações', help: 'Centrais de monitoramento, webhooks e chaves de API.' },
     { id: 'integrations.edit', label: 'Configurar integrações', help: 'Criar webhooks e chaves de API. Segredos e chaves aparecem uma vez só.' },
+    { id: 'search.sensitive', label: 'Ligar termos sensíveis na busca', help: 'Arma, faca, briga. O resultado é sempre "possível", serve para alguém conferir no vídeo e nunca é prova sozinho.' },
     { id: 'integrations.faces', label: 'Enviar dados de rosto por webhook', help: 'Ligar "Incluir dados de rosto" num webhook (dado biométrico, LGPD). Nunca envia CPF.' }
   ] },
   { id: 'supervisao', label: 'Supervisão', icon: 'eye', items: [
@@ -118,14 +121,14 @@ export const rolePresets: Record<Role, { label: string; description: string; ico
   coordinator: {
     label: 'Coordenador', icon: 'users',
     description: 'Coordena a equipe de operação: trata ocorrências, configura analíticos e cuida dos usuários da unidade.',
-    permissions: [...byGroup('monitoramento', 'ocorrencias', 'inteligencia').filter(id => id !== 'faces.manage'), 'cameras.view', 'cameras.manage', 'storage.view', 'health.view', 'health.maintenance', 'health.tickets', 'health.report',
+    permissions: [...byGroup('monitoramento', 'ocorrencias', 'inteligencia').filter(id => id !== 'faces.manage' && id !== 'search.faces'), 'cameras.view', 'cameras.manage', 'storage.view', 'health.view', 'health.maintenance', 'health.tickets', 'health.report',
       'reports.view', 'reports.frequent', 'reads.fix', 'reports.schedule',
       'users.view', 'users.manage', 'users.sessions', 'logs.view', 'requests.decide', 'groups.manage', 'org.view']
   },
   operator: {
     label: 'Operador', icon: 'activity',
     description: 'Monitora câmeras, verifica gravações e trata ocorrências.',
-    permissions: ['live.view', 'mosaics.manage', 'map.view', 'recordings.view', 'recordings.export', 'ptz.control',
+    permissions: ['live.view', 'mosaics.manage', 'map.view', 'recordings.view', 'search.description', 'recordings.export', 'ptz.control',
       'events.view', 'events.handle', 'events.alerts', 'facial.view', 'plates.view', 'plates.restricted', 'facial.restricted', 'objects.view', 'loss.view', 'cameras.view', 'health.view', 'reads.fix', 'org.view']
   },
   viewer: {

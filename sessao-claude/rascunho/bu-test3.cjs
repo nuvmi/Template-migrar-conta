@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');
+const S='/tmp/claude-0/s/106239091815/scratchpad/shots/';const B='http://localhost:5191/#';
+(async()=>{const b=await chromium.launch();const errs=[];
+const m=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const q=await m.newPage();
+q.on('pageerror',e=>errs.push('PE '+e.message));q.on('console',x=>{if(x.type()==='error')errs.push(x.text())});
+await q.goto(B+'/busca?q=SUV%20escuro');await q.waitForTimeout(1500);
+await q.screenshot({path:S+'bu-m-top.png'});
+await q.click('button:has-text("Período")');await q.waitForTimeout(300);await q.screenshot({path:S+'bu-m-period.png'});
+console.log('m',JSON.stringify(await q.evaluate(()=>({h1:document.querySelectorAll('h1').length,sx:document.documentElement.scrollWidth>innerWidth}))));
+const d=await b.newContext({viewport:{width:1440,height:900}});const p=await d.newPage();
+p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',x=>{if(x.type()==='error')errs.push(x.text())});
+await p.goto(B+'/busca');await p.waitForTimeout(1000);
+await p.selectOption('.bu-company select','emp-03');await p.waitForTimeout(600);
+await p.fill('.bu-search-input','pessoa de camisa branca no jardim');await p.waitForTimeout(800);
+await p.click('button[type=submit]:has-text("Buscar")');await p.waitForTimeout(800);
+await p.fill('#bu-reason','Conferir relato de morador');await p.click('.modal button[type=submit]');await p.waitForTimeout(1200);
+await p.screenshot({path:S+'bu-d-emp03-person.png'});
+console.log('errors',errs);await b.close();})();

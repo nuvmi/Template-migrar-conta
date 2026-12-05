@@ -7,6 +7,8 @@ import type { AccessMode, AccessRequest, Camera, Group } from '../../../api/type
 import { useFeedback } from '../../../components/feedback';
 import { Button, Icon, SelectField, TextAreaField } from '../../../components/ui';
 import { brDateTime } from '../../../lib/dates';
+import { useMyPermissions } from '../../../hooks/usePermissions';
+import { faceRequestEligible } from '../../../lib/search';
 import { rolePresets } from '../../../lib/permissions';
 import { accessDurations, effectiveStatus, grantState, kindLabels, modeLabels, desiredDurations } from '../../../lib/requests';
 import {
@@ -31,6 +33,9 @@ export function RequestDetail({ r, now, decides, meId, cameras, groups, onBack }
     }
   }, [decides, status, r.id, r.seenAt, markSeen]);
 
+  const { can } = useMyPermissions();
+  // Passo 8: pedido de autoridade aprovado, verificado e com documento permite buscar a pessoa por foto (só com a permissão).
+  const faceSearch = faceRequestEligible(r) && can('search.faces');
   const camName = (id: string) => cameras.find(c => c.id === id)?.name ?? id;
   const desired = r.desiredHours === null ? null : desiredDurations.find(d => d.hours === r.desiredHours)?.label ?? hoursText(r.desiredHours);
 
@@ -96,6 +101,14 @@ export function RequestDetail({ r, now, decides, meId, cameras, groups, onBack }
           : r.decision || r.revoked ? <DecisionView r={r} now={now} decides={decides} />
             : status === 'expired' ? <p className="sl-note">Este pedido expirou sem resposta. Quem pediu pode enviar outro.</p>
               : <p className="sl-note">Aguardando a decisão de quem cuida destas câmeras.</p>}
+      {faceSearch && (
+        <section className="sl-block br-request-face" aria-label="Busca de pessoa por foto">
+          <p className="sl-note">O pedido tem documento anexado e foi aprovado: dá para buscar a pessoa do pedido por foto, com motivo e registro.</p>
+          <div className="sl-actions">
+            <Button icon="face" to={`/busca/rosto?pedido=${encodeURIComponent(r.id)}`}>Buscar pessoa por foto</Button>
+          </div>
+        </section>
+      )}
     </article>
   );
 }

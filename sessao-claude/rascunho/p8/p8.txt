@@ -1,0 +1,380 @@
+Passo 8. Busca avançada e IA
+NUVMI Vision (React). Estudo do sistema analítico de referência e proposta para a NUVMI, preparado em
+04/12/2026. Os trechos marcados (dedução) são interpretação minha.
+
+  O que este passo entrega:
+     0. Ajustes encontrados na conferência dos Passos 4, 5 e 6 (seção 0). São pequenos e vêm primeiro.
+     1. Busca por descrição ( /busca ): escrever “SUV escuro” ou “pessoa de camisa branca no jardim” e achar o momento
+       nas gravações.
+     2. Buscar por foto: “mais como este”, enviar uma foto ou recortar um objeto, com a opção de manter a cor.
+     3. Busca de placas ( /ocr-lpr/busca ): várias placas, pedaço da placa, características do veículo e o que deixar de fora.
+     4. Pesquisa do sistema (a lupa do topo) que entende placa e descrição.
+     5. Busca de pessoa por foto só com regras fortes, e contagem e mapa de calor da cena.
+
+
+
+0. Ajustes da conferência (Passos 4, 5 e 6)
+Conferi a versão exportada em 04/12 (90 telas): os Passos 4, 5 e 6 foram aplicados e estão bons. Ficaram estes
+detalhes:
+
+ #     O que vi                                                Como corrigir
+
+ 1     No Mapa de telas, 5 links abrem “não encontrado”:       Apontar para registros que existem na demonstração (ex.:
+       /acesso-liberado/demo , /servidores/demo ,              /listas-alerta/wl-01 , /listas-alerta/wl-01/editar ,
+       /listas-alerta/demo , /listas-                          /listas-alerta/clones/pc-01 , um servidor real da lista e
+       alerta/demo/editar e /listas-                           um pedido aprovado em /acesso-liberado/… ). Todo link do
+       alerta/clones/demo .                                    mapa deve abrir uma tela com conteúdo.
+
+ 2     Em Solicitações, numa tela estreita (cerca de 800 px,   Abaixo de ~1100 px, o detalhe passa para baixo da lista ou
+       tablet), o painel do pedido fica espremido e o texto    abre como página inteira com “← Voltar aos pedidos”.
+       quebra palavra por palavra.
+
+ 3     No Registro de atividades, as ações do “Sistema         Ações automáticas mostram “Servidor NUVMI” na coluna De
+       NUVMI · Automático” (venceu, fotos apagadas, aviso      onde, sem IP e sem navegador (como já acontece na linha
+       de vencimento) aparecem com IP e “Goiânia ·             “pedido expirou sem resposta”).
+       Chrome · Windows”.
+
+ 4     No alerta LST-2026-0038, “Muitos falsos: vale           Mostrar só com pelo menos 3 avisos e metade ou mais falsos.
+       revisar o alerta” aparece com 1 falso em 2 avisos.
+
+ 5     Na ocorrência da placa QWE4R56, o carro sai pela        Inverter a ordem nos dados de exemplo: Entrada 15:31 →
+       Portaria · Saída às 15:36 e aparece na Garagem ·        Garagem 15:36 → Saída 15:40.
+       Bloco A às 15:40.
+1. Como o sistema de referência faz
+
+1.1 Pergunta em texto sobre as imagens (“VLM”)
+
+
+
+
+Figura 1. “Inteligência operacional: agentes de IA analisando câmeras em tempo real”. Campo “Pergunte ao Analítico…”, ícone de
+câmera para buscar por foto e sugestões: mostrar carros vermelhos, pessoa com mochila, moto estacionada, alguém armado,
+aglomerações e veículos parados. À esquerda, filtros (período, câmeras, município, grupo, ponto, estado). À direita, um mapa onde
+se desenha a área das câmeras.
+
+
+
+
+Figura 2. “Mostrar carros vermelhos”: 40 resultados, e todos são de fato carros vermelhos. Cada foto tem uma pontuação, a câmera,
+a data e a cidade (desfocadas aqui).
+
+    A busca por texto funciona bem: entendeu cor e tipo sem nenhum formulário.
+    Muitos resultados são o mesmo carro em fotos seguidas da mesma câmera. Não há agrupamento.
+    O resultado parou em 40 (dedução: limite fixo), sem “carregar mais”.
+Figura 3. Detalhe da captura: o texto pesquisado, a foto encontrada, a pontuação 0,13902, a data, a câmera, o endereço e o mapa.
+Botões: Abrir imagem, Editar foto, Ver ao vivo e Pesquisar por esta imagem. A placa, a câmera, o endereço e o ponto no mapa foram
+desfocados.
+
+    A pontuação (0,13902) é um número técnico que não diz ao operador se o resultado é bom.
+    Não há “ver o vídeo daquele momento” nem “gerar corte”, só “Ver ao vivo”, que mostra o agora e não o fato.
+
+
+
+
+Figura 4. “Pesquisar por esta imagem” com o carro vermelho recortado: 40 resultados, quase todos carros brancos e prata da
+mesma câmera. O único vermelho é a própria foto de origem. O motociclista no canto foi desfocado.
+
+    A busca por foto compara a forma do carro e a cena, mas ignora a cor. Quem recorta um carro vermelho
+    espera ver outros carros vermelhos parecidos.
+1.2 Pesquisa de objetos
+
+
+
+
+Figura 5. Pesquisa inteligente: câmeras, município, grupo, ponto, estado, período, tipo de busca e objetos.
+
+    Tipo de busca (12): todos, apenas objetos, contagem de objetos, fumaça e fogo, modelo de veículos, análise
+    de movimento, EPI, análise de cena, armas, objeto personalizado, “VLM Alg.” e timelapse de vídeo.
+    Objetos: uma lista com 309 opções (alarme, arma, barco, bicicleta, bola, bolsa, boné, cachorro…), mais um filtro
+    de cor com 11 cores.
+    Há também a Contagem de objetos por câmera (câmera, objeto, escala de 1 min a 1 dia, período).
+    São três jeitos de buscar a mesma coisa (texto, objetos e tipos de busca). Para o usuário, não fica claro qual
+    usar.
+
+1.3 Faces: busca por foto e comparação
+
+
+
+
+Figura 6. Pesquisa por foto: arrastar uma foto qualquer e o sistema procura o rosto no cadastro. Na tela de resultado aparecem os
+campos Nome, CPF, data de cadastro, quem cadastrou, observações, CEP, estado, cidade, bairro, endereço e fotos do cadastro.
+Nenhuma foto foi enviada neste estudo.
+
+
+
+
+Figura 7. Comparação de rostos: duas fotos quaisquer e o resultado diz se são a mesma pessoa.
+
+
+  Risco: qualquer foto (de rede social, por exemplo) vira uma consulta que devolve nome, CPF e endereço. Não vi
+  motivo obrigatório nem limite de uso. Para a NUVMI, que atende condomínios e empresas, isso não deve ser copiado
+  como está (seção 6).
+
+
+1.4 Busca de placas
+Figura 8. Busca de capturas por placa: câmeras, municípios, grupos, pontos, estado, sentido das câmeras (centro→bairro,
+sul→norte…), tipo de placa (todas, Mercosul, padrão antigo, Argentina/Paraguai, inválidas), várias placas com Enter e pedaços com
+ * , placas e termos a excluir, cidades de veículos a excluir, período, marca, modelo, cor, tipo, país, estado e cidade do veículo. Há um
+link para o manual de erros comuns de leitura.
+
+    Limites: pedaço de placa, até 1 dia por busca; placa inteira, até 60 dias. O aviso diz “para mais resultados, faça
+    novas buscas mudando a data”, ou seja, o resultado tem limite.
+    No resultado: Visualizar no mapa e Exportar ou compartilhar.
+    É uma tela poderosa, mas com muitos campos na mesma altura. A NUVMI pode ter os mesmos recursos,
+    organizados do mais usado para o menos usado.
+
+  O que melhorar em relação à referência:
+       Uma busca só para texto e objetos, com filtros simples (tipo e cor) em vez de 3 telas e 309 opções.
+       Mostrar o que a IA entendeu (“veículo · SUV · cor escura”) e deixar ajustar.
+       Agrupar as fotos seguidas do mesmo veículo ou pessoa.
+       Semelhança em palavras (Muito parecido, Parecido, Talvez) no lugar de 0,13902.
+       Do resultado para o vídeo: ver 30 s antes e depois, gerar corte, ver por onde passou.
+       Buscar por foto respeitando a cor (opção “manter a cor”).
+       👍 / 👎 em cada resultado, para a NUVMI medir e melhorar a busca.
+       Rosto só com regras fortes e sem devolver dados cadastrais (seção 6).
+
+
+
+2. O que a NUVMI React tem hoje
+    Pesquisa do sistema (lupa no topo): só procura telas e câmeras. “carro vermelho” dá “Nada encontrado”.
+    /ocr-lpr : o campo “Buscar por placa ou câmera” e os filtros câmera, revisão e prioridade. Não tem período,
+    várias placas, pedaço de placa nem características do veículo.
+    /gravacoes : a busca é por câmera e data, com os eventos do período. /objetos lista os eventos de objetos.
+    Ainda não existem: busca por descrição, busca por foto, busca de placas avançada, contagem e mapa de calor
+    da cena.
+3. Proposta: busca por descrição
+
+
+
+
+Figura 9. Proposta da NUVMI: o campo de busca com sugestões, os filtros em “pílulas”, a faixa “Entendi assim” com o que a IA
+entendeu, os resultados agrupados por veículo (com o número de fotos e o nível de semelhança) e, à direita, o detalhe: imagem com
+o veículo marcado, onde e quando, por que apareceu, a placa, as ações e o “Este resultado está certo?”. As imagens são as cenas de
+demonstração do app.
+
+ Parte                      Como funciona
+
+ Onde fica                  No menu Monitoramento, “Buscar nas gravações” ( /busca ). Também pela lupa do topo (seção 5)
+                            e por um botão “Buscar por descrição” em /gravacoes .
+
+ Campo                      Texto livre em português. As sugestões mudam conforme o tipo de empresa. Condomínio:
+                            “entregador de moto na portaria”, “portão aberto à noite”. Loja: “pessoa com mochila perto do
+                            caixa”.
+
+ Entendi assim              Pílulas com o que a IA entendeu: o quê (veículo, pessoa, animal, objeto), tipo, cor, estado (parado,
+                            andando, aberto) e detalhes (mochila, boné, capacete). Clicar numa pílula tira ou troca. Se o texto
+                            disser lugar ou hora (“ontem à noite na garagem”), os filtros se preenchem sozinhos.
+
+ Filtros                    Período (padrão: hoje; atalhos: última hora, hoje, ontem, 7 dias, personalizado, até o fim da
+                            guarda do plano), onde (unidades e câmeras; “desenhar área no mapa” se as câmeras tiverem
+                            localização), mostrar (um resultado por veículo ou pessoa, ou todas as imagens) e “só com placa
+                            lida”.
+
+ Resultados                 Agrupados (“3 fotos” = o mesmo veículo em fotos seguidas). Ordem: mais parecidos ou mais
+                            recentes. Semelhança em 3 níveis: Muito parecido, Parecido e Talvez (com o motivo, ex.: “noite,
+                            imagem escura”). Carrega mais ao rolar.
+
+ Detalhe                    A imagem com o objeto marcado, onde e quando, por que apareceu (“tipo SUV · cor cinza-
+                            escuro”), a placa (com a situação: cadastrada, em lista de alerta) e quantas fotos o grupo tem.
+
+ Ações                      Ver vídeo (30 s): abre /gravacoes 30 s antes do momento. Gerar corte (Passo 2). Mais como
+                            este (seção 3.1). Por onde passou: com placa, abre a busca de placas; sem placa, procura a
+                            mesma descrição nas câmeras vizinhas em ±15 min.
+
+ Avaliação                  “Este resultado está certo? 👍 / 👎”. O 👎 pede o motivo (outra cor, outro tipo, não tem nada).
+                            Os números vão para a equipe NUVMI medir a qualidade.
+ Buscas salvas          Salvar a busca para repetir. Para veículos, “Avisar quando aparecer” cria um alerta de
+                        Características na lista de alerta (Passo 6).
+
+
+3.1 Buscar por foto
+   Três jeitos: “Mais como este” num resultado; enviar uma foto (arrastar); ou recortar um objeto numa
+   imagem de câmera ou gravação.
+   Sempre se marca o objeto com uma caixa. Opções: manter a cor (ligada por padrão para veículos) e mesmo
+   tipo. Assim, um carro vermelho traz carros vermelhos parecidos (o contrário do que vi na Figura 4).
+   Uma foto enviada fica guardada só por 24 h, para refazer a busca, e o envio entra no registro de atividades.
+   Rosto não: se a caixa pegar uma pessoa, a busca é pela aparência (roupa, mochila, boné), nunca pelo rosto.
+   Busca de rosto só pela seção 6.
+
+3.2 O que a busca entende (para pôr na ajuda da tela)
+
+ Assunto               Entende                                                           Não entende
+
+ Veículos              Tipo (carro, SUV, moto, caminhão, van, ônibus, bicicleta), cor,   Placa (use a Busca de placas), ano,
+                       parado ou andando, na calçada ou na faixa                         marca exata
+
+ Pessoas               Cor da roupa (parte de cima e de baixo), mochila, boné,           Quem é a pessoa, nome, idade,
+                       capacete, carregando caixa, de bicicleta, grupo de pessoas        intenção (“suspeito”)
+
+ Cena                  Portão aberto, luz apagada, objeto deixado no chão,               O que aconteceu antes ou depois
+                       aglomeração, animal                                               (veja o vídeo)
+
+Termos sensíveis (arma, faca, briga) não aparecem nas sugestões. Se a empresa ligar esse tipo de busca, o
+resultado é sempre “possível” e serve para alguém conferir no vídeo. Nunca é prova sozinho.
+
+3.3 Como funciona por trás (para o programador)
+   A cada passagem detectada (e uma amostra a cada N segundos por câmera), a IA gera uma descrição em
+   vetor (“embedding”) da imagem e dos objetos encontrados. Ela também guarda tipo e cor detectados em
+   campos comuns (dedução).
+   O texto pesquisado também vira vetor. A busca combina semelhança do vetor + filtros comuns (tipo, cor,
+   câmera, período). Isso resolve o problema da cor ignorada.
+   O agrupamento usa o rastreio do objeto na câmera ou, se não houver, fotos da mesma câmera em até 10 s
+   com semelhança alta.
+   Os vetores são guardados pelo mesmo tempo das gravações. O plano define quantas câmeras ficam
+   indexadas.
+   Na demonstração: algumas buscas prontas (“SUV escuro”, “pessoa de camisa branca”, “portão aberto”) com
+   resultados fixos. Qualquer outro texto mostra “Na demonstração, experimente uma das sugestões”.
+4. Proposta: busca de placas
+
+
+
+
+Figura 10. Proposta da NUVMI: à esquerda, o formulário (placas inteiras e pedaços, o que deixar de fora, período com a regra do
+limite, onde, sentido, veículo, leituras parecidas). À direita, as passagens com por que apareceu (os caracteres que combinaram
+ficam destacados) e “Corrigir” nas leituras fracas. Placas fictícias.
+
+ Campo                        Regra
+
+ Onde fica                    Nova aba “Busca de placas” em /ocr-lpr ( /ocr-lpr/busca ), ao lado de “Leituras”.
+
+ Placas                       Várias de uma vez, com Enter. ? = um caractere que não se sabe; * = o resto. Aceita colar uma
+                              lista.
+
+ Deixar de fora               Placas, pedaços e grupos: “moradores cadastrados”, “prestadores”, “frota da empresa”.
+
+ Período                      Com pedaço de placa, até 7 dias por busca. Com placa inteira, até o fim da guarda do plano.
+                              Sem limite escondido: se houver muitos resultados, a lista carrega mais ao rolar.
+
+ Sentido                      Todos, entrando ou saindo. Precisa do campo “sentido” no cadastro da câmera (Passo 1). Sem
+                              ele, a opção fica cinza com a explicação.
+
+ Veículo                      Tipo, cor, modelo e tipo de placa (Mercosul, antiga, estrangeira, incompleta).
+
+ Leituras parecidas           Ligado por padrão: usa as trocas comuns do Passo 6 ( 0↔O↔D , 1↔I , 8↔B , 5↔S , 2↔Z ) e diz qual
+                              caractere mudou.
+
+ Resultado                    Miniatura, placa com os caracteres que combinaram destacados, por que apareceu, câmera e
+                              hora, sentido, veículo e confiança. “Agrupar por placa”, “Ver no mapa” e “Exportar” (com a marca
+                              de quem exportou, como no Passo 7). Leitura fraca tem o botão “Corrigir” (Passo 7, leituras para
+                              corrigir).
+
+ Registro                     Toda busca entra no registro de atividades com as placas pesquisadas.
+
+
+5. Pesquisa do sistema (lupa do topo)
+    Continua achando telas e câmeras.
+Se o texto parece placa (formato antigo, Mercosul ou com ? ), a primeira opção é “Buscar placa ABC1D23” →
+Busca de placas.
+Se o texto parece descrição (“carro vermelho”), a primeira opção é “Buscar nas imagens: carro vermelho” →
+/busca .
+Mostra as últimas 5 buscas da pessoa.
+6. Busca de pessoa por foto (rosto)
+
+ Por que é diferente: rosto é dado biométrico (dado pessoal sensível) na LGPD. A referência deixa qualquer foto virar
+ uma consulta que devolve nome, CPF e endereço. A NUVMI deve fazer o contrário: poucos casos, sempre com motivo, e
+ sem devolver dados cadastrais. (Recomendo validar o texto final com o jurídico.)
+    Só em dois casos: (a) uma pessoa já cadastrada em Listas de alerta → Pessoas (Passo 6), com o botão “Onde esta
+    pessoa apareceu” (últimos 30 dias); ou (b) um pedido de autoridade aprovado em Solicitações (Passo 4), com o
+    documento anexado.
+    Quem faz: só o Administrador ou quem tem a permissão busca.faces , sempre com motivo e registro.
+    O que mostra: “possíveis correspondências” com a foto da câmera ao lado da foto de referência, a % de
+    semelhança, onde e quando. Nunca nome, CPF ou endereço vindos de outra base.
+    Comparar duas fotos não vira uma ferramenta solta. A comparação já acontece dentro da conferência do alerta de
+    pessoa (Passo 6).
+    A foto enviada é apagada em 24 h. O resultado exportado leva a marca de quem exportou e o motivo.
+
+
+
+7. Contagem e mapa de calor da cena
+  Contagem por câmera (entra na Central de relatórios do Passo 7): pessoas, veículos ou bicicletas por intervalo,
+  numa câmera inteira ou ao cruzar uma linha (entrou ou saiu). A linha usa o mesmo desenho de área das
+  regras de alarme (Passo 3). Mostra hoje × dia normal, como o Movimento.
+  Mapa de calor da cena: por cima da imagem da câmera, as cores mostram onde as pessoas ou veículos
+  passam mais ou ficam paradas mais tempo. Serve para lojas (Prevenção de perdas: área do caixa, corredor) e
+  para áreas comuns. Fica numa aba “Movimento” em /cameras/:id .
+  Os dois usam números agregados, sem identificar ninguém. Por isso podem ser vistos por mais perfis e
+  enviados por e-mail (regra do Passo 7).
+8. Modelo de dados sugerido
+
+ interface BuscaDescricao {
+   id: string; texto: string;
+   entendido: { alvo: 'veiculo' | 'pessoa' | 'animal' | 'objeto' | 'cena';
+                tipo?: string[]; cor?: string[]; estado?: string[]; detalhes?: string[] };
+   filtro: { inicio: string; fim: string; unidadeIds: string[]; cameraIds: string[];
+             area?: [number, number][]; soComPlaca?: boolean; agrupar: boolean };
+   porFoto?: { imagemTemp: string; caixa: [number, number, number, number];
+               manterCor: boolean; mesmoTipo: boolean; apagarEm: string };   // 24 h
+   feitaPor: string; feitaEm: string; salva?: boolean; avisarQuandoAparecer?: boolean;
+ }
+
+ interface ResultadoBusca {
+   grupoId: string; cameraId: string; inicio: string; fim: string; fotos: number;
+   imagem: string; caixa: [number, number, number, number];
+   semelhanca: 'muito' | 'parecido' | 'talvez'; motivo: string[];   // ["tipo SUV", "cor cinza-escuro"]
+   placa?: { texto: string; situacao?: 'cadastrada' | 'lista_alerta' | 'nao_cadastrada' };
+   avaliacao?: { util: boolean; motivo?: 'outra_cor' | 'outro_tipo' | 'nada'; por: string };
+ }
+
+ interface BuscaPlacas {
+   placas: string[];                  // "ABC1D23", "NUV?M4?", "QWE*"
+   excluir: { placas: string[]; grupos: ('moradores' | 'prestadores' | 'frota')[] };
+   inicio: string; fim: string; unidadeIds: string[]; cameraIds: string[];
+   sentido?: 'entrando' | 'saindo';
+   veiculo?: { tipo?: string[]; cor?: string[]; modelo?: string; tipoPlaca?: ('mercosul' | 'antiga' |
+ 'estrangeira' | 'incompleta')[] };
+   parecidas: boolean; soInteiras: boolean;
+ }
+
+ interface BuscaFace {                 // só Administrador ou busca.faces
+   id: string; origem: { tipo: 'lista_pessoa'; alertaListaId: string }
+                     | { tipo: 'pedido_autoridade'; solicitacaoId: string };
+   motivo: string; fotoTemp: string; apagarEm: string;
+   resultados: { cameraId: string; quando: string; imagem: string; semelhanca: number }[];
+   feitaPor: string; feitaEm: string;
+ }
+
+
+
+9. Permissões
+
+Ação                                                    Quem pode
+
+Busca por descrição de veículos, cena e objetos         Administrador, Coordenador e Operador, nas câmeras a que
+( busca.descricao , nova)                               têm acesso
+
+Busca por descrição de pessoas (roupa, mochila)         Os mesmos, com motivo pedido na primeira busca da
+                                                        sessão e registro
+
+Buscar por foto (objeto e veículo)                      Os mesmos da busca por descrição
+
+Busca de placas                                         Administrador, Coordenador e Operador
+
+Busca de rosto ( busca.faces , nova)                    Só Administrador ou quem recebeu a permissão, nos dois
+                                                        casos da seção 6
+
+Ligar termos sensíveis (arma, briga)                    Administrador da empresa, com aviso do que isso significa
+
+Ver contagem e mapa de calor da cena                    Quem pode ver a câmera
+
+
+10. Como conferir (critérios de aceite)
+ Os 5 ajustes da seção 0 estão feitos: todos os links do Mapa de telas abrem conteúdo.
+ Em /busca , “SUV escuro” mostra “Entendi assim: veículo · SUV · cor escura”, e tirar a pílula “SUV” muda os
+ resultados.
+ Fotos seguidas do mesmo veículo aparecem como um resultado com “3 fotos”.
+ Nenhum resultado mostra número técnico: só Muito parecido, Parecido ou Talvez.
+ “Ver vídeo (30 s)” abre /gravacoes na câmera certa, 30 s antes do momento. “Gerar corte” abre o corte já
+ preenchido.
+ “Mais como este” num carro vermelho, com “manter a cor”, traz só carros vermelhos.
+ Recortar uma pessoa busca pela roupa e nunca mostra “busca de rosto”.
+ Na lupa do topo, “ABC1D23” oferece “Buscar placa”, e “carro vermelho” oferece “Buscar nas imagens”.
+ Na Busca de placas, NUV?M4? acha NUV7M41 e NUV2M48 com os caracteres destacados. Com pedaço de
+ placa, o período não passa de 7 dias.
+ “Moradores cadastrados” em “Deixar de fora” some com as placas de moradores do resultado.
+ Busca de rosto não aparece para quem não tem busca.faces . Com a permissão, só abre a partir de uma
+ pessoa da lista ou de um pedido de autoridade aprovado, e não mostra nome nem CPF.
+ Todas as buscas aparecem no registro de atividades. As fotos enviadas somem em 24 h.
+
+Próximo passo (9): organização de câmeras e integrações (agrupar câmeras por região e ponto, restrições e modelos
+de webhook para mandar eventos a outros sistemas).
+

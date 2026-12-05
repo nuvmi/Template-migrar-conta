@@ -2,7 +2,8 @@
 // O vídeo vem de usePlaybackSource (api.video.playback) a partir do horário escolhido na linha do tempo.
 // Passo 2: corte direto na tela (alças na linha do tempo, "Marcar início/fim", painel "Novo corte" e "Meus cortes").
 // Abertura a partir de uma ocorrência: ?camera=<id>&date=AAAA-MM-DD&time=HH:MM(:SS)&event=<evtId> já marca 30 s antes e depois.
-import { useEffect, useState, type ReactNode } from 'react';
+// Passo 8 (busca): ?ate=HH:MM(:SS)&corte=1 marca o trecho de time até ate e leva ao painel "Novo corte" já preenchido.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { usePlaybackSource, useCollection, useWatchTracking } from '../../api/hooks';
 import type { Camera, VmsEvent } from '../../api/types';
@@ -32,6 +33,7 @@ export function GravacoesPage() {
   const today = todayIso();
   const cameraParam = useQueryParam('camera'), cameraIdParam = useQueryParam('cameraId');
   const dateParam = useQueryParam('date'), timeParam = useQueryParam('time'), eventParam = useQueryParam('event');
+  const untilParam = useQueryParam('ate'), cutParam = useQueryParam('corte') === '1';
   const linked = eventParam ? allEvents.find(e => e.id === eventParam) ?? null : null;
   const requested = cameraParam || cameraIdParam || linked?.cameraId || '';
   const camera = cameras.find(c => c.id === requested) || (!requested ? cameras.find(c => c.recording) || cameras[0] : null);
@@ -43,18 +45,21 @@ export function GravacoesPage() {
   const start = eventTime !== null
     ? clampSecond(eventTime - EVENT_MARGIN)
     : parseTime(timeParam) ?? (events.length ? parseTime(events[0].time)! : clips[0]?.[0] ?? 0);
+  // Trecho pedido pelo endereço (busca nas gravações): de time até ate, na mesma câmera e data.
+  const until = eventTime === null ? parseTime(untilParam) : null;
+  const askedCut = until !== null && until > start ? { start, end: until } : null;
   const selection: Selection = eventTime !== null
     ? { start: clampSecond(eventTime - EVENT_MARGIN), end: Math.max(clampSecond(eventTime + EVENT_MARGIN), clampSecond(eventTime - EVENT_MARGIN) + 1) }
-    : { start: Math.min(start, LAST_SECOND - 1), end: Math.min(LAST_SECOND, Math.max(start + 60, Math.min(start, LAST_SECOND - 1) + 1)) };
+    : askedCut ?? { start: Math.min(start, LAST_SECOND - 1), end: Math.min(LAST_SECOND, Math.max(start + 60, Math.min(start, LAST_SECOND - 1) + 1)) };
   if (isHidden(requested)) return <div className="section-stack"><NoAccess to="/gravacoes" label="Voltar às gravações" /></div>;
   if (isLoading) return <Loading />;
-  return <Recordings key={`${camera?.id}|${date}|${start}|${eventLinked?.id ?? ''}`} cameras={cameras} camera={camera || null} date={date} today={today}
-    events={events} clips={clips} start={start} initialSelection={selection} eventId={eventLinked?.id ?? null} />;
+  return <Recordings key={`${camera?.id}|${date}|${start}|${eventLinked?.id ?? ''}|${askedCut?.end ?? ''}`} cameras={cameras} camera={camera || null} date={date} today={today}
+    events={events} clips={clips} start={start} initialSelection={selection} eventId={eventLinked?.id ?? null} openCut={cutParam && !!askedCut} />;
 }
 
-function Recordings({ cameras, camera, date, today, events, clips, start, initialSelection, eventId }: {
+function Recordings({ cameras, camera, date, today, events, clips, start, initialSelection, eventId, openCut }: {
   cameras: Camera[]; camera: Camera | null; date: string; today: string; events: VmsEvent[]; clips: Segment[]; start: number;
-  initialSelection: Selection; eventId: string | null;
+  initialSelection: Selection; eventId: string | null; openCut?: boolean;
 }) {
   const mobile = useIsMobile();
   const demo = isDemo();
@@ -99,7 +104,17 @@ function Recordings({ cameras, camera, date, today, events, clips, start, initia
     setPlaying(true);
   };
 
-  const pickDay = (day: string) => setQuery({ date: day, time: '', event: '' });
+  // corte=1: leva ao painel "Novo corte" (já com o trecho marcado) e realça por alguns segundos.
+  const cutRef = useRef<HTMLDivElement>(null);
+  const [cutFocus, setCutFocus] = useState(!!openCut);
+  useEffect(() => {
+    if (!openCut) return;
+    const frame = requestAnimationFrame(() => cutRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    const timer = setTimeout(() => setCutFocus(false), 4000);
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [openCut]);
+
+  const pickDay = (day: string) => setQuery({ date: day, time: '', event: '', ate: '', corte: '' });
 
   const exportCsv = () => {
     if (!camera || !clips.length) return;
@@ -147,7 +162,7 @@ function Recordings({ cameras, camera, date, today, events, clips, start, initia
       <div className="op-recording-filters">
         <div className="op-filter og-where-full"><span>Câmera</span>
           <WherePicker cameras={cameras} value={camera ? [camera.id] : []} single required label="Câmera" allLabel="Escolha uma câmera"
-            onChange={ids => { const id = ids[ids.length - 1]; if (id) setQuery({ camera: id, cameraId: '', time: '', event: '' }); }} />
+            onChange={ids => { const id = ids[ids.length - 1]; if (id) setQuery({ camera: id, cameraId: '', time: '', event: '', ate: '', corte: '' }); }} />
         </div>
         <label className="op-filter"><span>Data</span>
           <input className="field-control" aria-label="Data das gravações" type="date" value={date} id="op-recordings-date" max={today}
@@ -181,7 +196,7 @@ function Recordings({ cameras, camera, date, today, events, clips, start, initia
     selection={selection} onSelection={setSelection} canCut={canCut && !!camera} mobile={mobile} disabled={!camera} />;
 
   const clipPanel = camera
-    ? <ClipPanel camera={camera} date={date} selection={selection} onSelection={setSelection} segments={clips} events={events} siblings={siblings} initialEventId={eventId} />
+    ? <div ref={cutRef} className={cutFocus ? 'bu-cut-focus' : undefined}><ClipPanel camera={camera} date={date} selection={selection} onSelection={setSelection} segments={clips} events={events} siblings={siblings} initialEventId={eventId} /></div>
     : null;
   const myClips = canCut && camera ? <MyClips cameraId={camera.id} /> : null;
 
@@ -218,6 +233,7 @@ function Recordings({ cameras, camera, date, today, events, clips, start, initia
   );
 
   const actions: ReactNode[] = [];
+  if (can('search.description')) actions.push(<Button key="search" to={camera ? `/busca?camera=${encodeURIComponent(camera.id)}` : '/busca'} icon="search" variant="ghost">Buscar por descrição</Button>);
   if (canCut) actions.push(<Button key="files" to="/gravacoes/cortes" icon="folder" variant="secondary">Cortes e timelapses</Button>);
   if (clips.length) actions.push(<Button key="csv" icon="download" variant="secondary" onClick={exportCsv}>Exportar índice CSV</Button>);
 

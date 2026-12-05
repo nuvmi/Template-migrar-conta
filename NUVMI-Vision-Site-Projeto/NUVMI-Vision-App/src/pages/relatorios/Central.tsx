@@ -12,7 +12,7 @@ import { ReportShell } from './shared';
 import { useScheduleForm } from './Agendar';
 
 const reportIcon: Record<string, string> = {
-  movement: 'chart', frequent: 'plate', convoy: 'route', same_points: 'target', heatmap: 'map', reads_fix: 'edit', availability: 'activity'
+  movement: 'chart', frequent: 'plate', convoy: 'route', same_points: 'target', heatmap: 'map', reads_fix: 'edit', availability: 'activity', scene_count: 'users'
 };
 
 function ScheduleItem({ s }: { s: ReportSchedule }) {
@@ -102,7 +102,7 @@ export function ReportsHome() {
 
   const canSchedule = can('reports.schedule');
   return (
-    <ReportShell kind={null} title="Relatórios" description="Números de movimento, placas frequentes, pesquisas e os envios agendados."
+    <ReportShell kind={null} title="Relatórios" description="Movimento, placas frequentes, contagem de pessoas e veículos, pesquisas e os envios agendados."
       actions={canSchedule ? <Button icon="plus" variant="primary" onClick={() => openSchedule()}>Novo envio</Button> : undefined}>
       <ul className="rp-cards" aria-label="Relatórios disponíveis">
         {items.map(r => (

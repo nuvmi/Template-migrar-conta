@@ -11,7 +11,13 @@ const exampleIds: Record<string, string> = {
   cameras: 'cam-01', alertas: 'evt-001', facial: 'evt-003', objetos: 'evt-006', 'prevencao-de-perdas': 'evt-005', 'ocr-lpr': 'evt-002',
   'machine-learning': 'mod-01', perimetros: 'per-01', mosaicos: 'mos-01', usuarios: 'usr-02', empresas: 'emp-01', parceiros: 'rev-01', planos: 'pl-01', grupos: 'grp-01', 'ia-telefonica': 'call-01', organizacao: 'pt-01', integracoes: 'wh-n8n-placa'
 };
-export const exampleRoute = (path: string) => path.replace(':id', exampleIds[path.split('/')[1]] || 'demo');
+/** Caminhos que precisam de um registro de outro tipo que o do primeiro trecho (todo link do mapa abre uma tela com conteúdo). */
+const examplePaths: Record<string, string> = {
+  '/listas-alerta/:id': '/listas-alerta/wl-01', '/listas-alerta/:id/editar': '/listas-alerta/wl-01/editar', '/listas-alerta/clones/:id': '/listas-alerta/clones/pc-01',
+  '/servidores/:id': '/servidores/srv-go-01', '/acesso-liberado/:id': '/acesso-liberado/req-04',
+  '/gravacoes/cortes/:id': '/gravacoes/cortes/crt-01', '/gravacoes/timelapse/:id': '/gravacoes/timelapse/tlp-01'
+};
+export const exampleRoute = (path: string) => examplePaths[path] ?? path.replace(':id', exampleIds[path.split('/')[1]] || 'demo');
 
 export function MapaDeTelasPage() {
   const mobile = useIsMobile();

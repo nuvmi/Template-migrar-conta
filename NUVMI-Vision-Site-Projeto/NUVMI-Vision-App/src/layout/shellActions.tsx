@@ -3,13 +3,16 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
-import { keys } from '../api/hooks';
+import { keys, useSearchHistory } from '../api/hooks';
 import type { CollectionName, Collections, Session } from '../api/types';
 import { useFeedback } from '../components/feedback';
 import { Badge, Button, EmptyState, Icon } from '../components/ui';
+import { useMyPermissions } from '../hooks/usePermissions';
 import { useVisibleCameras } from '../hooks/useVisibleCameras';
 import { withoutHidden } from '../hooks/useVisibleEvents';
 import { downloadText, filterRows } from '../lib/core';
+import { brClock, brDateTime, brDay, nowIso } from '../lib/dates';
+import { globalIntent, RECENT_SEARCHES } from '../lib/search';
 import { scopeCameras } from '../lib/visibility';
 import { appRoutes } from '../routes';
 
@@ -130,20 +133,69 @@ export function useShellActions() {
   }, [openModal, closeModal, toast, confirm, client, navigate]);
 }
 
+/** Lupa do topo: telas e câmeras; placa ("Buscar placa ABC1D23") ou descrição ("Buscar nas imagens: …") em primeiro; vazia, as últimas buscas. */
 function GlobalSearch() {
   const [q, setQ] = useState('');
+  const [active, setActive] = useState(0);
+  const navigate = useNavigate();
+  const { closeModal } = useFeedback();
+  const { can } = useMyPermissions();
+  const { data: history } = useSearchHistory();
   const { data: cameras } = useVisibleCameras();
   const pages = appRoutes.filter(p => !p.path.includes(':') && p.path !== '/404');
-  const items = filterRows(pages, q, ['title', 'section', 'path']).slice(0, 14);
-  const cams = q ? filterRows(cameras, q, ['name', 'unit']).slice(0, 4) : [];
+  const text = q.trim();
+  const intent = globalIntent(text);
+  const lead: GlobalOption[] = [];
+  if (intent?.kind === 'plate' && can('plates.view')) lead.push({ key: 'intent', to: `/ocr-lpr/busca?placa=${encodeURIComponent(intent.plate)}`, icon: 'plate', label: <>Buscar placa <b className="mono">{intent.plate}</b></>, hint: 'Busca de placas' });
+  if (intent?.kind === 'description' && can('search.description')) lead.push({ key: 'intent', to: `/busca?q=${encodeURIComponent(intent.text)}`, icon: 'search', label: <>Buscar nas imagens: <b>{intent.text}</b></>, hint: 'Buscar nas gravações' });
+  const recent: GlobalOption[] = text ? [] : (history ?? [])
+    .filter(r => (r.kind === 'plates' ? can('plates.view') : can('search.description')))
+    .slice(0, RECENT_SEARCHES)
+    .map(r => ({
+      key: `recent-${r.id}`, to: r.kind === 'plates' ? `/ocr-lpr/busca?busca=${encodeURIComponent(r.id)}` : `/busca?busca=${encodeURIComponent(r.id)}`,
+      icon: r.kind === 'plates' ? 'plate' : r.kind === 'photo' ? 'camera' : 'search', label: r.saved && r.name ? r.name : r.label,
+      hint: `${r.saved ? 'Salva · ' : ''}${brDay(r.at) === brDay(nowIso()) ? `hoje ${brClock(r.at)}` : brDateTime(r.at)}`
+    }));
+  const screens: GlobalOption[] = filterRows(pages, text, ['title', 'section', 'path']).slice(0, text ? 14 : 8)
+    .map(p => ({ key: `page-${p.path}`, to: p.path, icon: 'layout', label: p.title, hint: p.section }));
+  const cams: GlobalOption[] = text ? filterRows(cameras, text, ['name', 'unit']).slice(0, 4).map(c => ({ key: `cam-${c.id}`, to: `/cameras/${c.id}`, icon: 'camera', label: c.name, hint: c.unit })) : [];
+  const sections: Array<[string, GlobalOption[]]> = [['', lead], ['Buscas recentes', recent], [text ? 'Telas' : 'Telas e módulos', screens], ['Câmeras', cams]];
+  const options = sections.flatMap(([, list]) => list);
+  const current = Math.min(active, Math.max(0, options.length - 1));
+  const go = (o: GlobalOption) => { closeModal(); navigate(o.to); };
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!options.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = (current + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+      setActive(next);
+      document.getElementById(`gs-opt-${next}`)?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') { e.preventDefault(); go(options[current]); }
+  };
+  let index = -1;
   return <>
-    <label htmlFor="global-query" className="sr-only">Pesquisar telas e câmeras</label>
-    <input id="global-query" className="command-search" placeholder="Buscar telas, câmeras e módulos…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} autoFocus />
-    <div id="command-results" className="command-results">
-      {items.length + cams.length ? <>
-        {items.map(p => <Link key={p.path} className="command-result" to={p.path}><span><Icon name="layout" size={16} /> &nbsp; {p.title}</span><small>{p.section}</small></Link>)}
-        {cams.map(c => <Link key={c.id} className="command-result" to={`/cameras/${c.id}`}><span><Icon name="camera" size={16} /> &nbsp; {c.name}</span><small>{c.unit}</small></Link>)}
-      </> : <EmptyState title="Nada encontrado" description="Tente outro termo de busca." />}
+    <label htmlFor="global-query" className="sr-only">Pesquisar telas, câmeras, placas e imagens</label>
+    <input id="global-query" className="command-search" placeholder="Telas, câmeras, uma placa ou “carro vermelho”…" autoComplete="off" value={q}
+      onChange={e => { setQ(e.target.value); setActive(0); }} onKeyDown={onKey} autoFocus role="combobox" aria-expanded={options.length > 0}
+      aria-controls="command-results" aria-autocomplete="list" aria-activedescendant={options.length ? `gs-opt-${current}` : undefined} />
+    <div id="command-results" className="command-results" role="listbox" aria-label="Resultados">
+      {options.length ? sections.map(([title, list]) => list.length ? (
+        <div key={title || 'lead'} role="group" aria-label={title || 'Busca sugerida'} className="bp-gs-group">
+          {title && <div className="bp-gs-title" aria-hidden="true">{title}</div>}
+          {list.map(o => {
+            const i = ++index;
+            return (
+              <Link key={o.key} id={`gs-opt-${i}`} role="option" aria-selected={i === current} tabIndex={-1}
+                className={`command-result${i === current ? ' bp-gs-active' : ''}${o.key === 'intent' ? ' bp-gs-intent' : ''}`} to={o.to}
+                onMouseEnter={() => setActive(i)} onClick={() => closeModal()}>
+                <span><Icon name={o.icon} size={16} /> &nbsp; {o.label}</span><small>{o.hint}</small>
+              </Link>
+            );
+          })}
+        </div>
+      ) : null) : <EmptyState title="Nada encontrado" description="Tente outro termo de busca." />}
     </div>
   </>;
 }
+
+interface GlobalOption { key: string; to: string; icon: string; label: React.ReactNode; hint: string }

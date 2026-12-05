@@ -1,6 +1,7 @@
 // /solicitacoes — Solicitações de acesso: pedidos de câmera vindos de fora, permissão extra da equipe e conta nova.
-// Caixa de pedidos à esquerda e pedido aberto à direita (no celular, um de cada vez). Aba e pedido no endereço: ?aba=&pedido=
-import { useMemo } from 'react';
+// Caixa de pedidos à esquerda e pedido aberto à direita. Abaixo de 1100 px (tablet e celular), um de cada vez:
+// o pedido abre como página inteira com "← Voltar aos pedidos". Aba e pedido no endereço: ?aba=&pedido=
+import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { useCollection, useSession } from '../../api/hooks';
 import type { AccessRequest, Camera } from '../../api/types';
@@ -23,7 +24,8 @@ const emptyText: Record<RequestTab, [string, string]> = {
 };
 
 export function RequestsPage() {
-  const mobile = useIsMobile();
+  // Abaixo de ~1100 px as duas colunas apertam o pedido: lista e pedido viram uma tela cada.
+  const narrow = useIsMobile(1100);
   const now = useNow();
   const { data: session } = useSession();
   const { data: requests, isLoading } = useCollection('accessRequests');
@@ -51,6 +53,8 @@ export function RequestsPage() {
 
   const newRequest = () => openModal({ title: 'Pedir acesso a câmeras', body: <NewRequestForm />, wide: true });
   const open = (id: string) => setQuery({ pedido: id });
+  const back = () => setQuery({ pedido: '' });
+  useEffect(() => { if (narrow && selectedId) window.scrollTo({ top: 0 }); }, [narrow, selectedId]);
 
   const header = (
     <PageHeader title="Solicitações de acesso"
@@ -62,7 +66,7 @@ export function RequestsPage() {
 
   const detail = selected ? (
     <RequestDetail key={selected.id} r={selected} now={now} decides={decidable.has(selected.id)} meId={meId} cameras={cameras} groups={groups}
-      onBack={mobile ? () => setQuery({ pedido: '' }) : undefined} />
+      />
   ) : selectedId ? (
     <EmptyState title="Pedido não encontrado" description="Ele pode ter sido cancelado ou não ser visível para você." />
   ) : (
@@ -72,7 +76,7 @@ export function RequestsPage() {
   return (
     <div className="sl-page">
       {header}
-      {!(mobile && selected) && (
+      {!(narrow && selectedId) && (
         <nav className="tabs sl-tabs" aria-label="Situação dos pedidos">
           {visibleTabs.map(t => {
             const n = byTab[t.id].length;
@@ -84,8 +88,8 @@ export function RequestsPage() {
           })}
         </nav>
       )}
-      <div className={cx('sl-layout', mobile && 'is-mobile')}>
-        {!(mobile && selected) && (
+      <div className={cx('sl-layout', narrow && 'is-mobile')}>
+        {!(narrow && selectedId) && (
           <section className="sl-inbox" aria-label={`Pedidos: ${requestTabs.find(t => t.id === tab)?.label}`}>
             {list.length ? (
               <ul className="sl-list">
@@ -95,9 +99,14 @@ export function RequestsPage() {
               action={tab === 'mine' ? <Button icon="plus" onClick={newRequest}>Pedir acesso</Button> : undefined} />}
           </section>
         )}
-        {(!mobile || selected || selectedId) && <section className="sl-pane" aria-label="Pedido aberto">{detail}</section>}
+        {(!narrow || selectedId) && (
+          <section className="sl-pane" aria-label="Pedido aberto">
+            {narrow && <button type="button" className="back-link sl-back-page" onClick={back}><Icon name="chevronLeft" size={15} />Voltar aos pedidos</button>}
+            {detail}
+          </section>
+        )}
       </div>
-      {!(mobile && selected) && (
+      {!(narrow && selectedId) && (
         <details className="sl-agencies">
           <summary><Icon name="shield" size={14} />Quais órgãos aparecem como verificados?</summary>
           <p>O selo "Órgão público verificado" aparece quando o pedido vem de um e-mail oficial de um destes órgãos (ou de um usuário marcado como segurança pública). O selo ajuda a decidir, mas não libera nada sozinho: quem decide continua sendo a empresa dona das câmeras.</p>

@@ -33,7 +33,7 @@ const W: Record<string, { ip: string; device: string; app: AuditEntry['origin'][
   helena: { ip: '192.0.2.120', device: 'App NUVMI · iOS', app: 'ios', sessionId: 'ses-09' },
   pm: { ip: '192.0.2.88', device: 'Chrome · Windows', app: 'web', sessionId: 'ext-01' },
   claudia: { ip: '192.0.2.61', device: 'Safari · iOS', app: 'web', sessionId: 'pub-01' },
-  system: { ip: '—', device: 'Servidor', app: 'api', sessionId: 'sistema' }
+  system: { ip: '—', device: 'Servidor NUVMI', app: 'api', sessionId: 'sistema' }
 };
 
 interface Row {
@@ -146,7 +146,7 @@ export const seedAccessRequests: AccessRequest[] = [
     id: 'req-04', number: 'SOL-2026-0090', kind: 'camera', companyId: 'emp-02', status: 'approved',
     requester: { userId: null, name: 'Insp. T. Rocha', organization: 'Guarda Civil Municipal', verified: true, email: 't.rocha@gcm.exemplo.test', phone: '' },
     cameraIds: ['cam-09'], wants: ['recording', 'download'], period: { start: iso('2026-11-28T02:00:00-03:00'), end: iso('2026-11-28T04:00:00-03:00') },
-    reason: 'Dano ao portão de serviço na madrugada. Registro GCM 0815/2026.', desiredHours: 168,
+    reason: 'Dano ao portão de serviço na madrugada. Registro GCM 0815/2026.', desiredHours: 168, attachments: [{ name: 'oficio-gcm-0815-2026.pdf', bytes: 182400 }],
     createdAt: iso(t('11-28', '09:40')), expiresAt: iso(t('11-28', '15:40')), seenAt: iso(t('11-28', '09:58')),
     decision: decision({ byId: 'usr-05', byName: 'Sofia Ribeiro', at: iso(t('11-28', '10:20')), outcome: 'access', granted: ['recording'], accessUntil: iso(t('12-05', '10:20')), note: 'Baixar não liberado: se precisar do arquivo, pedimos um corte.' })
   }),

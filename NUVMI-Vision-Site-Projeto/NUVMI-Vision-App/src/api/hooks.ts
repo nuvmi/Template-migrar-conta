@@ -9,6 +9,7 @@ import type { HealthCheck, MaintenanceReason, SecurityAlertKind, TicketStatus } 
 import type { HealthSimulation, TicketInput } from './client';
 import type { ReportExportInput, ScheduleInput } from './client';
 import type { ConvoyQuery, FrequentQuery, PassageQuery, RegisteredVehicle, ReportFilter, SamePointsQuery } from './types';
+import type { DescriptionSearchInput, FaceSearchInput, PlateSearchQuery, RatingReason, SaveSearchInput, SceneCountQuery, SceneHeatQuery } from './types';
 import type { ApiKeyInput, CameraPlacement, HookEvent, PointInput, RegionInput, WebhookInput } from './types';
 
 export const keys = {
@@ -457,6 +458,56 @@ export function useReportActions() {
       removeSchedule: (id: string) => run(api.reports.removeSchedule(id), 'reportSchedules'),
       /** Só na demonstração (undefined com o servidor real). */
       sendNow: api.reports.sendNow ? (id: string) => run(api.reports.sendNow!(id), 'reportSchedules') : undefined
+    };
+  }, [client]);
+}
+
+/* ---------- Busca avançada e IA (Passo 8) ---------- */
+
+/** Empresas, câmeras (com cena e sentido), guarda e termos sensíveis para as telas de busca. */
+export function useSearchContext(companyId?: string | null) {
+  return useQuery({ queryKey: ['search-context', companyId ?? null], queryFn: () => api.search.context(companyId) });
+}
+/** "Entendi assim": entende o texto (sem buscar nem registrar). */
+export function useSearchDescribe(text: string, companyId?: string | null) {
+  const t = text.trim();
+  return useQuery({ queryKey: ['search-describe', t, companyId ?? null], queryFn: () => api.search.describe(t, companyId), enabled: t.length >= 2, staleTime: 60_000 });
+}
+/** Buscas recentes e salvas da pessoa (a lupa do topo mostra as 5 últimas). */
+export function useSearchHistory() {
+  return useQuery({ queryKey: keys.collection('searches'), queryFn: () => api.search.history() });
+}
+/** Contagem da cena (Central de relatórios). */
+export function useSceneCount(query: SceneCountQuery | null) {
+  return useQuery({ queryKey: ['scene-count', query], queryFn: () => api.search.sceneCount(query!), enabled: !!query, refetchInterval: 60_000 });
+}
+/** Mapa de calor da cena (/cameras/:id, aba Movimento). */
+export function useSceneHeat(query: SceneHeatQuery | null) {
+  return useQuery({ queryKey: ['scene-heat', query], queryFn: () => api.search.sceneHeat(query!), enabled: !!query });
+}
+/**
+ * Ações da busca. As buscas são ações (não consultas automáticas): cada uma entra no registro de atividades,
+ * então só rodam no botão "Buscar" (e ao carregar mais, com o searchId da primeira página, sem registrar de novo).
+ * Busca de pessoa sem motivo na sessão: ApiError 428 (a tela pede o motivo e tenta de novo com `reason`).
+ */
+export function useSearchActions() {
+  const client = useQueryClient();
+  return useMemo(() => {
+    const refresh = (...names: CollectionName[]) => Promise.all(names.map(n => client.invalidateQueries({ queryKey: keys.collection(n) }))
+      .concat(client.invalidateQueries({ queryKey: ['search-context'] })));
+    const run = async <T,>(p: Promise<T>, ...names: CollectionName[]) => { const r = await p; await refresh('audit', ...names); return r; };
+    return {
+      description: (input: DescriptionSearchInput) => run(api.search.description(input), 'searches'),
+      uploadPhoto: (file: { name: string; bytes: number }, companyId?: string | null) => run(api.search.uploadPhoto(file, companyId)),
+      trail: (searchId: string, hitId: string) => api.search.trail(searchId, hitId),
+      rate: (searchId: string, hitId: string, useful: boolean, reason?: RatingReason | null) => run(api.search.rate(searchId, hitId, useful, reason), 'searchFeedback'),
+      save: (input: SaveSearchInput) => run(api.search.save(input), 'searches', 'watchEntries'),
+      removeSaved: (id: string) => run(api.search.removeSaved(id), 'searches'),
+      plates: (query: PlateSearchQuery) => run(api.search.plates(query), 'searches'),
+      exportPlates: (query: PlateSearchQuery, format: 'pdf' | 'csv') => run(api.search.exportPlates(query, format)),
+      faces: (input: FaceSearchInput) => run(api.search.faces(input), 'faceSearches'),
+      exportFaces: (id: string) => run(api.search.exportFaces(id)),
+      setSensitive: (companyId: string, on: boolean) => run(api.search.setSensitive(companyId, on), 'companies')
     };
   }, [client]);
 }

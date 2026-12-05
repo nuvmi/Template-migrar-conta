@@ -11,6 +11,7 @@ import { ActivityFeed } from '../supervisao/ActivityFeed';
 import { HealthChecksCard } from './camera-detail/checks';
 import { HealthNow, RecentEvents, ReferenceCard, useRestartStream } from './camera-detail/health';
 import { HealthTimeline } from './camera-detail/timeline';
+import { CameraMovementTab } from './camera-movimento/MovementTab';
 import type { Camera, CameraHealth, ConnectionType, TimeWindow } from '../../api/types';
 import { CameraTile } from '../../components/CameraTile';
 import { useFeedback } from '../../components/feedback';
@@ -25,7 +26,7 @@ import { cx } from '../../lib/core';
 import { brDateTime, nowIso, todayIso } from '../../lib/dates';
 import { Back, DefinitionList, Missing, NoAccess, StatusBadge, cameraPath, formatDate, hasLocation, isDemo, link } from './shared';
 
-const tabs = { saude: 'Saúde', configuracao: 'Configuração', inteligencia: 'Inteligência', historico: 'Histórico' } as const;
+const tabs = { saude: 'Saúde', configuracao: 'Configuração', inteligencia: 'Inteligência', movimento: 'Movimento', historico: 'Histórico' } as const;
 type TabKey = keyof typeof tabs;
 
 /** Por quanto tempo as credenciais ficam à mostra depois de "Mostrar". */
@@ -98,13 +99,15 @@ export function CameraDetailPage() {
   const { data: cameras, isLoading, isHidden } = useVisibleCameras({ includeDrafts: true });
   const me = useMyPermissions();
   const raw = useQueryParam('aba');
-  const tab: TabKey = Object.hasOwn(tabs, raw) ? (raw as TabKey) : 'saude';
+  const asked: TabKey = Object.hasOwn(tabs, raw) ? (raw as TabKey) : 'saude';
   if (isLoading) return <Loading />;
   if (isHidden(id)) return <div className="section-stack"><NoAccess to="/cameras" /></div>;
   const camera = cameras.find(c => c.id === id);
   if (!camera) return <div className="section-stack"><Missing kind="Câmera" to="/cameras" /></div>;
   const href = cameraPath(camera.id);
   const draft = camera.status === 'draft';
+  // Movimento (mapa de calor da cena, Passo 8) só existe para câmera ativa.
+  const tab: TabKey = draft && asked === 'movimento' ? 'saude' : asked;
   return (
     <div className="section-stack op-cd-page">
       <Back to="/cameras" label="Todas as câmeras" />
@@ -117,10 +120,11 @@ export function CameraDetailPage() {
         </div>
       )}
       {camera.retentionRequested !== null && camera.retentionRequested !== undefined && <RetentionPending camera={camera} />}
-      <Tabs items={(Object.keys(tabs) as TabKey[]).map(t => ({ label: tabs[t], to: `${href}?aba=${t}`, active: tab === t }))} />
+      <Tabs items={(Object.keys(tabs) as TabKey[]).filter(t => !(draft && t === 'movimento')).map(t => ({ label: tabs[t], to: `${href}?aba=${t}`, active: tab === t }))} />
       {tab === 'saude' && <HealthTab camera={camera} />}
       {tab === 'configuracao' && <ConfigTab camera={camera} />}
       {tab === 'inteligencia' && <IntelligenceTab camera={camera} />}
+      {tab === 'movimento' && <CameraMovementTab camera={camera} />}
       {tab === 'historico' && <HistoryTab camera={camera} />}
     </div>
   );

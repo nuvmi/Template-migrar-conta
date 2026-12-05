@@ -285,6 +285,315 @@ export interface WebhookInput {
 }
 export interface ApiKeyInput { companyId?: string | null; name: string; scopes: ApiScope[]; days: number | null }
 
+/* ---------- Busca avançada e IA (Passo 8) ---------- */
+
+/** O que a busca procura. */
+export type SearchTarget = 'vehicle' | 'person' | 'animal' | 'object' | 'scene';
+/**
+ * O que a IA entendeu do texto (ou da foto). Vocabulário fechado, em src/lib/search.ts:
+ * tipos (carro, suv, caminhonete, moto, caminhao, van, onibus, bicicleta; cachorro, gato; portao, luz, objeto_chao, aglomeracao),
+ * cores (preto, cinza, grafite, branco, prata, vermelho, azul, verde, amarelo, marrom, bege),
+ * estados (parado, andando, aberto, apagada) e detalhes (mochila, bone, capacete, caixa, entregador, bicicleta, calcada, faixa, mudanca, grupo).
+ */
+export interface SearchUnderstanding {
+  target: SearchTarget | null;
+  types: string[];
+  /** Cor do veículo ou da roupa de cima. */
+  colors: string[];
+  /** Roupa de baixo (pessoa). */
+  bottomColors: string[];
+  states: string[];
+  details: string[];
+  /** Arma, faca, briga: só vale se o administrador ligar (Company.search.sensitive). Resultado sempre "Talvez". */
+  sensitive: boolean;
+}
+/** Período rápido da busca. "retention" = até o fim da guarda do plano. */
+export type SearchPeriodPreset = 'last_hour' | 'today' | 'yesterday' | '7d' | 'retention' | 'custom';
+/** Parte do dia entendida no texto ("à noite"). */
+export type DayPart = 'night' | 'morning' | 'afternoon';
+/** Resposta de "entender" o texto: o que a IA entendeu e os filtros que o texto já preenche. */
+export interface SearchDescribeResult {
+  text: string;
+  understood: SearchUnderstanding;
+  /** Lugar dito no texto ("na garagem"): câmeras que combinam (null = o texto não disse lugar). */
+  place: { word: string; cameraIds: string[] } | null;
+  /** Período dito no texto ("ontem"). */
+  preset: SearchPeriodPreset | null;
+  dayPart: DayPart | null;
+  /** O texto não virou nada que a busca entende. */
+  empty: boolean;
+}
+/** Caixa marcada numa imagem: [x, y, largura, altura], de 0 a 1. */
+export type BoxRect = [number, number, number, number];
+/** Buscar por foto: "Mais como este", foto enviada ou recorte de uma imagem de câmera. Rosto nunca entra aqui. */
+export interface PhotoQuery {
+  source: 'result' | 'upload' | 'crop';
+  /** "Mais como este": o resultado de origem. */
+  hitId?: string;
+  /** Recorte: câmera e momento da imagem. */
+  cameraId?: string;
+  at?: string;
+  /** Foto enviada (uploadPhoto). Fica guardada só 24 h. */
+  uploadId?: string;
+  box: BoxRect;
+  /** Manter a cor (ligado por padrão para veículos) e mesmo tipo. */
+  keepColor: boolean;
+  sameType: boolean;
+}
+export interface DescriptionSearchInput {
+  /** Equipe NUVMI e parceiro escolhem a empresa; vazio = todas as câmeras que a pessoa vê. */
+  companyId?: string | null;
+  text: string;
+  /** O que a IA entendeu, já com as pílulas que a pessoa tirou ou trocou. Ignorado na busca por foto. */
+  understood: SearchUnderstanding;
+  from: string;
+  to: string;
+  dayPart?: DayPart | null;
+  unitIds: string[];
+  cameraIds: string[];
+  /** Área desenhada no mapa: [lat, lng] dos vértices (só câmeras com localização dentro dela). */
+  area?: Array<[number, number]> | null;
+  /** true = um resultado por veículo ou pessoa; false = todas as imagens. */
+  group: boolean;
+  onlyWithPlate: boolean;
+  order: 'best' | 'recent';
+  photo?: PhotoQuery | null;
+  /** Busca de pessoas (pela roupa): motivo pedido na primeira busca da sessão. */
+  reason?: string;
+  /** Paginação ("carrega mais ao rolar"): posição do próximo bloco e o searchId devolvido no primeiro (não registra de novo). */
+  cursor?: number;
+  searchId?: string;
+}
+/** Semelhança em palavras: Muito parecido, Parecido, Talvez. Nunca número técnico. */
+export type Likeness = 'high' | 'medium' | 'low';
+export interface DescriptionHit {
+  /** Id do resultado (grupo ou, em "todas as imagens", grupo#n). */
+  id: string;
+  groupId: string;
+  cameraId: string;
+  cameraName: string;
+  /** Momento da foto principal (ISO). */
+  at: string;
+  start: string;
+  end: string;
+  /** Fotos seguidas do mesmo veículo ou pessoa (1 em "todas as imagens"). */
+  photos: number;
+  /** Cena ilustrativa (demo) e caixa do objeto. */
+  scene: number;
+  box: BoxRect;
+  target: SearchTarget;
+  type: string | null;
+  color: string | null;
+  bottomColor: string | null;
+  details: string[];
+  likeness: Likeness;
+  /** Por que apareceu: ["tipo SUV", "cor cinza-escuro"]. */
+  reasons: string[];
+  /** Motivo de ser "Talvez": "noite, imagem escura". */
+  caveat: string | null;
+  plate: { text: string; full: boolean; situation: VehicleSituation | null; label: string } | null;
+  /** Avaliação de quem buscou (👍/👎). */
+  rating: { useful: boolean; reason: RatingReason | null } | null;
+}
+export type RatingReason = 'other_color' | 'other_type' | 'nothing';
+export interface DescriptionSearchResult {
+  searchId: string;
+  understood: SearchUnderstanding;
+  /** Na busca por foto: o que a IA viu na caixa. */
+  photo: { target: SearchTarget; type: string | null; color: string | null; details: string[]; note: string | null } | null;
+  from: string;
+  to: string;
+  /** Período cortado na guarda do plano. */
+  clamped: boolean;
+  retentionDays: number;
+  /** Total de resultados (veículos/pessoas) e de imagens, e em quantas câmeras. */
+  total: number;
+  images: number;
+  cameras: number;
+  hits: DescriptionHit[];
+  nextCursor: number | null;
+  /** Aviso no lugar da lista: "Na demonstração, experimente uma das sugestões", termos sensíveis desligados… */
+  notice: string | null;
+}
+/** Foto enviada para buscar. Apagada em 24 h; o envio fica no registro de atividades. */
+export interface SearchUpload { uploadId: string; name: string; expiresAt: string }
+/** "Por onde passou": com placa, vai para a Busca de placas; sem placa, a mesma descrição nas câmeras vizinhas em ±15 min. */
+export type SearchTrail = { kind: 'plate'; plate: string } | { kind: 'nearby'; hits: DescriptionHit[]; minutes: number };
+
+/** Busca salva ou recente (a lupa do topo mostra as 5 últimas). */
+export interface SearchRecord {
+  id: string;
+  userId: string;
+  companyId: string | null;
+  kind: 'description' | 'photo' | 'plates';
+  /** "SUV escuro", "Foto: carro prata", "ABC1D23, NUV?M4?". */
+  label: string;
+  /** Parâmetros para repetir (JSON da busca, sem fotos). */
+  params: string;
+  at: string;
+  saved: boolean;
+  name: string;
+  /** "Avisar quando aparecer": alerta de Características criado na lista de alerta (Passo 6). */
+  watchEntryId: string | null;
+}
+export interface SaveSearchInput {
+  kind: SearchRecord['kind'];
+  name: string;
+  label: string;
+  params: string;
+  companyId?: string | null;
+  /** Só veículos: cria um alerta de Características com estes dados. */
+  notify?: { category: WatchCategory; reason: string; validUntil: string; types: string[]; colors: string[] } | null;
+}
+/** Avaliação de um resultado (números para a equipe NUVMI medir a qualidade). */
+export interface SearchFeedback {
+  id: string;
+  searchId: string;
+  hitId: string;
+  companyId: string | null;
+  useful: boolean;
+  reason: RatingReason | null;
+  /** O que foi buscado e o que o resultado era (sem foto). */
+  query: string;
+  hitText: string;
+  byId: string;
+  at: string;
+}
+
+/** Busca de placas (/ocr-lpr/busca). `?` = um caractere que não se sabe; `*` = o resto. */
+export type PlateExcludeGroup = 'residents' | 'providers' | 'fleet';
+export type PlateKind = 'mercosul' | 'old' | 'foreign' | 'partial';
+export interface PlateSearchQuery {
+  companyId?: string | null;
+  plates: string[];
+  exclude: { plates: string[]; groups: PlateExcludeGroup[] };
+  from: string;
+  to: string;
+  unitIds: string[];
+  cameraIds: string[];
+  /** Precisa do sentido no cadastro da câmera (Passo 1/9). */
+  sense: 'all' | 'in' | 'out';
+  vehicle: { types: string[]; colors: string[]; model: string; plateKinds: PlateKind[] };
+  /** Leituras parecidas (0↔O↔D, 1↔I, 8↔B, 5↔S, 2↔Z). */
+  similar: boolean;
+  onlyFull: boolean;
+  cursor?: number;
+  searchId?: string;
+}
+export interface PlateSearchRow {
+  id: string;
+  cameraId: string;
+  cameraName: string;
+  at: string;
+  plate: string;
+  /** Posições que combinaram com o que foi pedido (para destacar). */
+  matched: number[];
+  /** Posições trocadas por leitura parecida. */
+  changed: number[];
+  /** "Placa pedida", "Pedaço NUV?M4?", "Começa com QWE", "Parecida com ABC1D23". */
+  why: string;
+  /** "O no lugar de D". */
+  whyNote: string | null;
+  term: string;
+  sense: 'in' | 'out' | null;
+  vehicle: { model: string; color: string; type: string };
+  confidence: number;
+  /** Leitura fraca: botão "Corrigir" (Passo 7). */
+  weak: boolean;
+  situation: VehicleSituation;
+  situationLabel: string;
+}
+export interface PlateSearchResult {
+  searchId: string;
+  from: string;
+  to: string;
+  clamped: boolean;
+  retentionDays: number;
+  total: number;
+  /** Placas diferentes no resultado. */
+  plates: number;
+  rows: PlateSearchRow[];
+  nextCursor: number | null;
+  /** Quantas passagens ficaram de fora por "Deixar de fora". */
+  excluded: number;
+  /** Alguma câmera do filtro tem sentido (entrando/saindo) no cadastro. */
+  senseAvailable: boolean;
+}
+
+/** Busca de pessoa por foto (rosto): só Administrador ou busca.faces, nos dois casos da seção 6 do Passo 8. */
+export type FaceSearchOrigin =
+  | { kind: 'watch'; entryId: string }
+  | { kind: 'request'; requestId: string; upload: { name: string; bytes: number } };
+export interface FaceSearchInput { origin: FaceSearchOrigin; reason: string; companyId?: string | null }
+export interface FaceSearch {
+  id: string;
+  companyId: string;
+  origin: { kind: 'watch'; entryId: string; label: string } | { kind: 'request'; requestId: string; label: string };
+  reason: string;
+  /** Foto enviada apagada em 24 h (na origem "lista", as fotos são as do cadastro). */
+  photoExpiresAt: string | null;
+  photoDeletedAt: string | null;
+  from: string;
+  to: string;
+  /** Possíveis correspondências: foto da câmera, % de semelhança, onde e quando. Nunca nome, CPF ou endereço. */
+  results: Array<{ id: string; cameraId: string; cameraName: string; at: string; scene: number; box: BoxRect; similarity: number }>;
+  byId: string;
+  byName: string;
+  at: string;
+}
+
+/** Contagem por câmera (Central de relatórios) e mapa de calor da cena (/cameras/:id, aba Movimento). Só números. */
+export type CountObject = 'person' | 'vehicle' | 'bicycle';
+export interface SceneCountQuery {
+  companyId?: string | null;
+  cameraId: string;
+  object: CountObject;
+  /** Linha de uma regra de alarme da câmera (entrou/saiu); null = câmera inteira. */
+  lineId: string | null;
+  from: string;
+  to: string;
+  scale?: ReportScale | 'auto';
+  compare?: ReportCompare;
+}
+export interface SceneCountPoint { start: string; end: string; count: number | null; normal: number | null; entered: number | null; exited: number | null; inProgress: boolean }
+export interface SceneCountResult {
+  cameraId: string;
+  cameraName: string;
+  object: CountObject;
+  lineId: string | null;
+  lineName: string | null;
+  from: string;
+  to: string;
+  scale: ReportScale;
+  compare: ReportCompare;
+  total: number;
+  entered: number | null;
+  exited: number | null;
+  /** % contra o normal (null sem comparação). */
+  deltaVsNormal: number | null;
+  busiest: { start: string; end: string; count: number } | null;
+  series: SceneCountPoint[];
+  /** Linhas de regra de alarme da câmera (para escolher). */
+  lines: Array<{ id: string; name: string }>;
+  generatedAt: string;
+}
+export interface SceneHeatQuery { cameraId: string; object: 'person' | 'vehicle'; mode: 'passage' | 'dwell'; from: string; to: string }
+export interface SceneHeatResult {
+  cameraId: string;
+  scene: number;
+  object: 'person' | 'vehicle';
+  mode: 'passage' | 'dwell';
+  from: string;
+  to: string;
+  cols: number;
+  rows: number;
+  /** Intensidade de cada célula (0 a 1), linha por linha. */
+  cells: number[];
+  /** Total de passagens (ou minutos parados) no período. */
+  total: number;
+  generatedAt: string;
+}
+
 /* ---------- Saúde das câmeras e servidores (Passo 5) ---------- */
 
 /** Verificações automáticas de saúde. */
@@ -746,7 +1055,7 @@ export interface Housing { config: HousingConfig; blocks: Block[] }
 /** Categoria de um registro de atividade (Passo 4). */
 export type AuditCategory = 'video' | 'download' | 'change' | 'security' | 'support' | 'sensitive' | 'navigation';
 /** O tipo do objeto a que o registro se refere (para o link "Abrir"). */
-export type AuditObjectKind = 'camera' | 'rule' | 'user' | 'group' | 'clip' | 'timelapse' | 'plan' | 'company' | 'partner' | 'request' | 'central' | 'event' | 'session' | 'audit' | 'mosaic' | 'policy' | 'ticket' | 'server' | 'watch' | 'report' | 'point' | 'region' | 'webhook' | 'apikey' | 'other';
+export type AuditObjectKind = 'camera' | 'rule' | 'user' | 'group' | 'clip' | 'timelapse' | 'plan' | 'company' | 'partner' | 'request' | 'central' | 'event' | 'session' | 'audit' | 'mosaic' | 'policy' | 'ticket' | 'server' | 'watch' | 'report' | 'point' | 'region' | 'webhook' | 'apikey' | 'search' | 'other';
 /** Um campo que mudou: rótulo para ler e os valores (texto) de antes e depois. `key` permite desfazer. */
 export interface AuditChange { field: string; key?: string; before: string | null; after: string | null }
 
@@ -936,6 +1245,8 @@ export interface Company {
   healthReport: { monthly: boolean; emails: string[] };
   /** E-mails de fora da empresa aprovados pelo administrador para receber relatórios agendados (Passo 7). */
   reportEmails?: string[];
+  /** Busca nas gravações (Passo 8): termos sensíveis (arma, faca, briga) ligados pelo administrador. */
+  search?: { sensitive: boolean; changedByName: string; changedAt: string } | null;
 }
 
 /** O que o parceiro faz: vende a plataforma, instala e mantém as câmeras, ou os dois. */
@@ -1176,7 +1487,7 @@ export interface CloneSighting { cameraId: string | null; place: string; city: s
 
 /* ---------- Passo 7: relatórios de placas ---------- */
 
-export type ReportKind = 'movement' | 'frequent' | 'convoy' | 'same_points' | 'heatmap' | 'reads_fix' | 'availability';
+export type ReportKind = 'movement' | 'frequent' | 'convoy' | 'same_points' | 'heatmap' | 'reads_fix' | 'availability' | 'scene_count';
 /** Intervalo do gráfico. */
 export type ReportScale = '15m' | '1h' | '1d' | '1w';
 /** Com o que comparar: média dos mesmos dias da semana das últimas 4 semanas, ontem, mesmo dia da semana passada, nada. */
@@ -1454,6 +1765,9 @@ export interface Collections {
   hookDeliveries: HookDelivery[];
   apiKeys: ApiKey[];
   integrationNotices: IntegrationNotice[];
+  searches: SearchRecord[];
+  faceSearches: FaceSearch[];
+  searchFeedback: SearchFeedback[];
 }
 
 export type CollectionName = keyof Collections;

@@ -10,6 +10,7 @@ import { ClassificationBadge, ClassificationCard, DispatchCard, useClassifyDialo
 import type { Camera, VmsEvent } from '../../api/types';
 import { useFeedback } from '../../components/feedback';
 import { Badge, Button, Card, DataTable, EmptyState, Icon, Loading, PageHeader, Stat, TextAreaField } from '../../components/ui';
+import { PlateTabs } from '../busca/placas/PlateTabs';
 import { WatchConference } from '../listas/conferencia/Conferencia';
 import { PlatePassagesPanel } from '../relatorios/Passagens';
 import { useIsMobile } from '../../hooks/useQueryParams';
@@ -184,6 +185,7 @@ export function EventListPage({ moduleKey }: { moduleKey: ModuleKey }) {
         <Button icon="download" variant="secondary" onClick={exportCsv}>Exportar CSV</Button>
         {moduleKey === 'facial' && <Button to="/listas-alerta?aba=pessoas" icon="users" variant="primary">Pessoas de interesse</Button>}
       </>} />
+      {moduleKey === 'ocr' && <PlateTabs current="reads" />}
       {moduleKey === 'ocr' && <PlatePassagesPanel />}
       <EventStats config={config} events={events} mobile={mobile} />
       <EventFeature config={config} event={matching[0]} cameras={cameras} />

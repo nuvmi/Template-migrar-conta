@@ -8,6 +8,7 @@ import type { WatchEntry, WatchPhoto } from '../../api/types';
 import { useFeedback } from '../../components/feedback';
 import { Badge, Button, Card, EmptyState, Icon, Loading, PageHeader } from '../../components/ui';
 import { useVisibleCameras } from '../../hooks/useVisibleCameras';
+import { useMyPermissions } from '../../hooks/usePermissions';
 import { windowLabel } from '../../lib/alarmRules';
 import { brDateTime } from '../../lib/dates';
 import {
@@ -48,6 +49,7 @@ function Detail({ entry: e, now }: { entry: WatchEntry; now: string }) {
   const { data: cameras } = useVisibleCameras();
   const [photos, setPhotos] = useState<WatchPhoto[] | null>(null);
   const [loadingPhotos, setLoadingPhotos] = useState(false);
+  const { can } = useMyPermissions();
 
   const status = watchStatusNow(e, now);
   const editable = canEditEntry(actor, e, groups);
@@ -83,13 +85,16 @@ function Detail({ entry: e, now }: { entry: WatchEntry; now: string }) {
     <Button icon="x" variant="danger" onClick={() => actions.close(e)}>Encerrar</Button>
     {canRenew && <Button icon="refresh" variant={soon || status === 'expired' ? 'primary' : 'secondary'} onClick={() => actions.renew(e)}>Renovar</Button>}
   </> : undefined;
+  // Passo 8: busca de rosto só a partir de uma pessoa ativa com fotos, e só com a permissão.
+  const faceSearch = e.kind === 'person' && status === 'active' && !photosGone && (e.person?.photos.length ?? 0) > 0 && can('search.faces')
+    ? <Button icon="face" to={`/busca/rosto?pessoa=${encodeURIComponent(e.id)}`}>Onde esta pessoa apareceu</Button> : null;
 
   return (
     <div className="section-stack wl-detail">
       <Link to={`/listas-alerta?aba=${tab}`} className="back-link"><Icon name="chevronLeft" size={14} />Listas de alerta</Link>
       <PageHeader eyebrow={`${e.number} · ${watchKindLabels[e.kind]}`} title={title}
         description={<span className="wl-head-badges"><StatusBadge status={status} /><PriorityBadge value={e.priority} /><CategoryBadge category={e.category} note={e.categoryNote} />{e.origin && <OriginBadge origin={e.origin} />}</span>}
-        actions={headerActions} />
+        actions={faceSearch || headerActions ? <>{faceSearch}{headerActions}</> : undefined} />
 
       {e.origin && (
         <div className="callout callout-info"><Icon name="handshake" size={17} />
@@ -166,7 +171,7 @@ function Detail({ entry: e, now }: { entry: WatchEntry; now: string }) {
               <div><strong>{stats.confirmed}</strong><span>{stats.confirmed === 1 ? 'confirmado' : 'confirmados'}</span></div>
               <div><strong>{stats.dismissed}</strong><span>{stats.dismissed === 1 ? 'falso' : 'falsos'}</span></div>
             </div>
-            {stats.total > 0 && stats.dismissed / stats.total >= 0.5 && <p className="wl-hint"><Icon name="info" size={14} />Muitos falsos: vale revisar o alerta (só placa exata, horários ou câmeras).</p>}
+            {stats.total >= 3 && stats.dismissed / stats.total >= 0.5 && <p className="wl-hint"><Icon name="info" size={14} />Muitos falsos: vale revisar o alerta (só placa exata, horários ou câmeras).</p>}
           </Card>
           <Card title="Validade">
             <dl className="wl-facts">

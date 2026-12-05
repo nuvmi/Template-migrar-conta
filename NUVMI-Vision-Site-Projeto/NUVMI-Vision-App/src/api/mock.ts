@@ -29,6 +29,13 @@ import {
 } from '../lib/integrations';
 import { seedReadings } from './seedHealth';
 import { addDays, generatedRegistry, scriptedFixReads, trafficForDay } from '../lib/plateTraffic';
+import type { CountObject, DescriptionHit, DescriptionSearchInput, DescriptionSearchResult, FaceSearch, Likeness, PlateSearchQuery, PlateSearchResult, PlateSearchRow, SceneCountQuery, SceneCountResult, SceneHeatResult, SearchDescribeResult, SearchFeedback, SearchRecord, SearchTrail, SearchUpload } from './types';
+import {
+  boxProblem, camerasForPlace, colorFromVehicle, emptyUnderstanding, excludeGroupOf, FACE_DAYS, faceRequestEligible, faceSearchProblem, faceSimilarityText, inDayPart, isEmptyUnderstanding, isFullPlate,
+  likenessRank, matchObject, matchTerm, normalizeTerm, objectInBox, PAGE_SIZE, parseDescription, plateKindOf, plateSearchProblem, senseOf, similarTo, SUV_MODELS, targetLabels, TRAIL_MINUTES, typeFromVehicle,
+  typeInfo, understandingText, UPLOAD_HOURS, vehicleColorName, vehicleTypeKeys, vehicleTypeName, type TermMatch
+} from '../lib/search';
+import { crossesLine, daysBetween, faceMatches, HEAT_COLS, HEAT_ROWS, heatAvailable, heatCells, sceneCountSeries, sightingsForDay, vehicleSighting, type IndexCamera, type Sighting } from '../lib/sceneIndex';
 import {
   autoScale, clampToRetention, convoyReport, convoyWindows, deliveryFor, deltaText, exportFooter, fixProblem, frequentReport, heatmapReport, isFullRead, movementReport,
   readsToFix as readsToFixList, reasonProblem as searchReasonProblem, reasonText, reportDay, reportInfo, samePointsProblem, samePointsReport, scheduleProblem, scheduleText,
@@ -238,6 +245,17 @@ function load(): MockState {
         for (const id of extra[u.role] ?? []) if (!u.permissions.includes(id)) u.permissions.push(id);
       }
     }
+    // Passo 8: permissões novas da busca nos perfis salvos e o documento no pedido aprovado (req-04), para a busca de rosto.
+    if (!Array.isArray(collections.searches)) {
+      const extra: Record<string, string[]> = { operator: ['search.description'], coordinator: ['search.description'], admin: ['search.description', 'search.faces', 'search.sensitive'] };
+      for (const u of base.collections.users as Array<{ role: string; permissions: string[] | null }>) {
+        if (!u.permissions) continue;
+        for (const id of extra[u.role] ?? []) if (!u.permissions.includes(id)) u.permissions.push(id);
+      }
+      const req = base.collections.accessRequests.find(r => r.id === 'req-04');
+      const seedReq = seedCollections.accessRequests.find(r => r.id === 'req-04');
+      if (req && seedReq && !req.attachments.length) req.attachments = clone(seedReq.attachments);
+    }
     if (Array.isArray(saved.silentServers)) base.silentServers = saved.silentServers as string[];
     if (isRecord(saved.failed)) base.failed = saved.failed as Record<string, number>;
     if (isRecord(saved.impersonation) && typeof saved.impersonation.userId === 'string') base.impersonation = saved.impersonation as unknown as Impersonation;
@@ -260,7 +278,8 @@ const PREFIX: Record<CollectionName, string> = {
   cameraProblems: 'hp', maintenances: 'mt', tickets: 'tk', healthNotices: 'hn', videoServers: 'srv',
   watchEntries: 'wl', watchHits: 'wh', plateClones: 'pc', plateReads: 'pr',
   registeredVehicles: 'veh', plateCorrections: 'cor', reportSchedules: 'rs',
-  points: 'pt', regions: 'rg', companyWebhooks: 'wh', hookDeliveries: 'hd', apiKeys: 'ak', integrationNotices: 'in'
+  points: 'pt', regions: 'rg', companyWebhooks: 'wh', hookDeliveries: 'hd', apiKeys: 'ak', integrationNotices: 'in',
+  searches: 'bs', faceSearches: 'fs', searchFeedback: 'fb'
 };
 
 /** Coleções cuja alteração entra no registro, e o tipo de objeto de cada uma. */
@@ -275,10 +294,12 @@ const EDIT_PERMISSION: Partial<Record<CollectionName, string[]>> = {
 };
 /** Coleções que só o servidor escreve (pelas ações próprias). */
 const PROTECTED: CollectionName[] = ['audit', 'securityAlerts', 'accessRequests', 'cameraProblems', 'maintenances', 'tickets', 'healthNotices', 'videoServers', 'watchEntries', 'watchHits', 'plateClones', 'plateReads', 'registeredVehicles', 'plateCorrections', 'reportSchedules',
-  'points', 'regions', 'companyWebhooks', 'hookDeliveries', 'apiKeys', 'integrationNotices'];
+  'points', 'regions', 'companyWebhooks', 'hookDeliveries', 'apiKeys', 'integrationNotices', 'searches', 'faceSearches', 'searchFeedback'];
 /** Uma sessão de vídeo termina depois de 2 minutos sem sinal da tela. */
 const VIEW_GAP_MS = 120_000;
 const SYSTEM: ActorLike = { id: 'system', name: 'Sistema NUVMI', companyId: null, label: 'Automático' };
+/** De onde das ações automáticas: o servidor, sem IP e sem navegador. */
+const SYSTEM_ORIGIN = { ip: '—', city: '', device: 'Servidor NUVMI', app: 'api' as const, sessionId: 'sistema' };
 /** "30/11 18:00" no horário de Brasília. */
 const brShort = (iso: string) => { const d = new Date(Date.parse(iso) - 3 * 3600_000).toISOString(); return `${d.slice(8, 10)}/${d.slice(5, 7)} ${d.slice(11, 16)}`; };
 const brFull = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -490,7 +511,7 @@ export function createMockApi(): NuvmiApi {
       viaSupport: via, action: input.action, category: actionCategory(input.action), text: input.text,
       targetId: input.target?.id ?? '', targetName: input.target?.name ?? '', targetKind: input.target?.kind ?? null, companyId,
       reason: input.reason ?? '', changes: input.changes ?? [], snapshot: input.snapshot ?? null, video: input.video ?? null, rows: input.rows ?? null,
-      origin: { ...originOf(via ? ownerActor() : actor), ...input.origin }, result: input.result ?? 'ok'
+      origin: { ...(actor.id === SYSTEM.id ? SYSTEM_ORIGIN : originOf(via ? ownerActor() : actor)), ...input.origin }, result: input.result ?? 'ok'
     });
     state.collections.audit.unshift(entry);
     afterRecord(entry);
@@ -594,7 +615,7 @@ export function createMockApi(): NuvmiApi {
       if (r.status === 'pending' && effectiveStatus(r, now) === 'expired') {
         r.status = 'expired';
         if (r.kind === 'retention') { const cam = state.collections.cameras.find(c => c.id === r.cameraIds[0]); if (cam) cam.retentionRequested = null; }
-        record({ action: 'request.expire', text: `O pedido ${r.number} expirou sem resposta`, target: { id: r.id, name: r.number, kind: 'request' }, actor: SYSTEM, via: null, companyId: r.companyId, at: r.expiresAt, origin: { ip: '—', city: '', device: 'Servidor', app: 'api', sessionId: 'sistema' } });
+        record({ action: 'request.expire', text: `O pedido ${r.number} expirou sem resposta`, target: { id: r.id, name: r.number, kind: 'request' }, actor: SYSTEM, via: null, companyId: r.companyId, at: r.expiresAt });
       }
     }
   };
@@ -1390,7 +1411,307 @@ export function createMockApi(): NuvmiApi {
   };
   const expiryIn = (days: number | null) => (days == null ? null : new Date(Date.parse(demoNow()) + days * 86_400_000).toISOString());
 
-  return {
+  /* ---------- Busca avançada e IA (Passo 8) ---------- */
+  /** Quem já deu o motivo da busca de pessoas nesta sessão (recarregar a página pede de novo). */
+  const personReason = new Map<string, string>();
+  /** Fotos enviadas para buscar (só na memória; o servidor real apaga em 24 h). */
+  const uploads = new Map<string, { name: string; userId: string; companyId: string; expiresAt: string }>();
+  const myUid = () => me().id ?? OWNER_ID;
+  const searchCompanies = () => {
+    const cams = myCameraIds();
+    return state.collections.companies.filter(co => state.collections.cameras.some(c => c.companyId === co.id && c.status !== 'draft' && cams.has(c.id)));
+  };
+  const searchCompany = (companyId?: string | null) => {
+    const list = searchCompanies(), u = me();
+    const id = companyId && list.some(c => c.id === companyId) ? companyId : u.companyId && list.some(c => c.id === u.companyId) ? u.companyId : list[0]?.id;
+    const company = list.find(c => c.id === id);
+    if (!company) throw new ApiError('Nenhuma câmera disponível para buscar.', 403);
+    return company;
+  };
+  const searchCams = (companyId: string) => { const mine = myCameraIds(); return state.collections.cameras.filter(c => c.companyId === companyId && c.status !== 'draft' && mine.has(c.id)); };
+  const indexCam = (c: Camera): IndexCamera => ({ id: c.id, companyId: c.companyId ?? '', name: c.name, scene: c.scene });
+  const recordingDays = (companyId: string) => Math.max(1, ...searchCams(companyId).map(c => c.retention ?? 7));
+  /** Tudo o que a IA viu nas câmeras entre `from` e `to` (cortado no agora): veículos das leituras de placa, pessoas, animais e cenas. */
+  const sightingsIn = (companyId: string, from: string, to: string, cams: Camera[]): Sighting[] => {
+    const nowIso = demoNow();
+    const end = to < nowIso ? to : nowIso;
+    if (end < from || !cams.length) return [];
+    const byId = new Map(cams.map(c => [c.id, c]));
+    const plateIds = new Set(cams.filter(isPlateCam).map(c => c.id));
+    const out: Sighting[] = [];
+    if (plateIds.size) for (const r of readsIn(companyId, from, end, plateIds)) out.push(vehicleSighting(r, indexCam(byId.get(r.cameraId)!)));
+    for (const day of daysBetween(from, end)) for (const c of cams) for (const s of sightingsForDay(indexCam(c), day)) if (s.at >= from && s.at <= end) out.push(s);
+    return out;
+  };
+  /** Acha um resultado pelo id (sempre igual: veículo pela leitura; pessoa e cena pela câmera e o dia). */
+  const findSighting = (rawId: string): Sighting | null => {
+    const id = rawId.split('#')[0];
+    if (id.startsWith('v-')) {
+      const read = findRead(id.slice(2));
+      const cam = read && state.collections.cameras.find(c => c.id === read.cameraId);
+      return read && cam ? vehicleSighting(read, indexCam(cam)) : null;
+    }
+    for (const c of state.collections.cameras) {
+      const head = `${id.slice(0, 2)}${c.id}-`;
+      if (!id.startsWith(head)) continue;
+      const rest = id.slice(head.length);
+      const day = /^\d{8}-/.test(rest) ? `${rest.slice(0, 4)}-${rest.slice(4, 6)}-${rest.slice(6, 8)}` : rest.slice(-10);
+      const s = sightingsForDay(indexCam(c), day).find(x => x.id === id);
+      if (s) return s;
+    }
+    return null;
+  };
+  const visibleSighting = (id: string) => {
+    const s = findSighting(id);
+    if (!s || !myCameraIds().has(s.cameraId)) throw new ApiError('Resultado não encontrado. Refaça a busca.', 404);
+    return s;
+  };
+  const myRatings = () => {
+    const uid = myUid(), map = new Map<string, SearchFeedback>();
+    for (const f of state.collections.searchFeedback) if (f.byId === uid && !map.has(f.hitId)) map.set(f.hitId, f);
+    return map;
+  };
+  const toHits = (s: Sighting, m: { likeness: Likeness; reasons: string[]; caveat: string | null }, sit: ReturnType<typeof situationFor> | null, group: boolean, ratings: Map<string, SearchFeedback>): DescriptionHit[] => {
+    const full = !!s.plate && isFullPlate(s.plate);
+    const si = full && sit ? sit(s.plate!) : null;
+    const base: DescriptionHit = {
+      id: s.id, groupId: s.id, cameraId: s.cameraId, cameraName: cameraName(s.cameraId), at: s.at, start: s.start, end: s.end, photos: s.photos, scene: s.scene, box: s.box,
+      target: s.target, type: s.type, color: s.color, bottomColor: s.bottomColor, details: s.details, likeness: m.likeness, reasons: m.reasons, caveat: m.caveat,
+      plate: s.plate ? { text: s.plate, full, situation: si?.situation ?? null, label: si?.label ?? 'Leitura incompleta' } : null, rating: null
+    };
+    const rate = (id: string) => { const f = ratings.get(id); return f ? { useful: f.useful, reason: f.reason } : null; };
+    if (group || s.photos <= 1) return [{ ...base, rating: rate(s.id) }];
+    return Array.from({ length: s.photos }, (_, k) => {
+      const at = new Date(Date.parse(s.start) + k * 2000).toISOString(), id = `${s.id}#${k + 1}`;
+      return { ...base, id, at, start: at, end: at, photos: 1, rating: rate(id) };
+    });
+  };
+  /** Guarda a busca nas recentes da pessoa (as 20 últimas que não foram salvas). */
+  const rememberSearch = (rec: SearchRecord) => {
+    state.collections.searches.unshift(rec);
+    const uid = rec.userId;
+    let kept = 0;
+    state.collections.searches = state.collections.searches.filter(x => x.userId !== uid || x.saved || ++kept <= 20);
+  };
+  /** O que a foto enviada "mostra" na demonstração (o servidor real analisa a imagem). */
+  const DEMO_UPLOAD_OBJECT = { target: 'vehicle' as const, type: 'carro', color: 'vermelho', bottomColor: null, details: [] as string[] };
+  const pointInArea = (lat: number, lng: number, area: Array<[number, number]>) => {
+    let inside = false;
+    for (let i = 0, j = area.length - 1; i < area.length; j = i++) {
+      const [yi, xi] = area[i], [yj, xj] = area[j];
+      if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi || 1e-12) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  const describeText = (text: string, companyId: string): SearchDescribeResult => {
+    const p = parseDescription(text);
+    const cams = searchCams(companyId).map(c => ({ id: c.id, name: c.name, unit: c.unit, point: state.collections.points.find(x => x.id === c.pointId)?.name ?? '' }));
+    return { text, understood: p.understood, place: p.place ? { word: p.place, cameraIds: camerasForPlace(p.place, cams) } : null, preset: p.preset, dayPart: p.dayPart, empty: isEmptyUnderstanding(p.understood) };
+  };
+  const runDescription = (input: DescriptionSearchInput): DescriptionSearchResult => {
+    need('search.description', 'Você não tem permissão para buscar nas gravações.');
+    periodOk(input.from, input.to);
+    const co = searchCompany(input.companyId);
+    const uid = myUid();
+    let cams = searchCams(co.id);
+    if (input.cameraIds?.length) cams = cams.filter(c => input.cameraIds.includes(c.id));
+    else if (input.unitIds?.length) cams = cams.filter(c => !!c.unitId && input.unitIds.includes(c.unitId));
+    if (input.area && input.area.length >= 3) cams = cams.filter(c => c.lat != null && c.lng != null && pointInArea(c.lat, c.lng, input.area!));
+    const retentionDays = recordingDays(co.id);
+    const { from, clamped } = clampToRetention(input.from, input.to, retentionDays, demoNow());
+    const to = input.to;
+    // Busca por foto: o que está na caixa vira o "entendido" (rosto nunca: pessoa = aparência).
+    let understood = input.understood;
+    let photo: DescriptionSearchResult['photo'] = null;
+    let source: (Pick<Sighting, 'target' | 'type' | 'color' | 'bottomColor' | 'details'> & { id?: string }) | null = null;
+    let photoLabel = '';
+    if (input.photo) {
+      const p = input.photo;
+      let note: string | null = null;
+      if (p.source === 'result') {
+        const s = visibleSighting(p.hitId ?? '');
+        source = { id: s.id, target: s.target, type: s.type, color: s.color, bottomColor: s.bottomColor, details: s.details };
+        photoLabel = `Mais como este (${cameraName(s.cameraId)}, ${brShort(s.at)})`;
+      } else if (p.source === 'crop') {
+        const bp = boxProblem(p.box);
+        if (bp) throw new ApiError(bp, 400);
+        const cam = camera(p.cameraId ?? '');
+        if (!myCameraIds().has(cam.id)) throw new ApiError('Câmera não encontrada.', 404);
+        const o = objectInBox(cam.scene, p.box);
+        if (!o) throw new ApiError('Não achamos um veículo, uma pessoa ou um objeto dentro da caixa. Marque o objeto mais de perto.', 422);
+        source = o;
+        photoLabel = `Recorte de ${cam.name}`;
+      } else {
+        const up = uploads.get(p.uploadId ?? '');
+        if (!up || up.userId !== uid) throw new ApiError('Foto não encontrada. Envie de novo.', 404);
+        if (up.expiresAt < demoNow()) throw new ApiError('A foto enviada já foi apagada (guardamos só 24 h). Envie de novo.', 410);
+        const bp = boxProblem(p.box);
+        if (bp) throw new ApiError(bp, 400);
+        source = DEMO_UPLOAD_OBJECT;
+        note = 'Na demonstração, a foto enviada é lida sempre como um carro vermelho.';
+        photoLabel = `Foto enviada (${up.name})`;
+      }
+      if (source.target === 'person') note = 'Pessoa: a busca é pela aparência (roupa, mochila, boné), nunca pelo rosto.';
+      understood = { ...emptyUnderstanding(), target: source.target, types: p.sameType && source.type ? [source.type] : [], colors: p.keepColor && source.color ? [source.color] : [] };
+      photo = { target: source.target, type: source.type, color: source.color, details: source.details, note };
+    }
+    // Pessoa (pela roupa): motivo na primeira busca da sessão.
+    let reason = '';
+    if (understood.target === 'person') {
+      reason = personReason.get(uid) ?? '';
+      if (!reason) {
+        const given = (input.reason ?? '').trim();
+        if (given.length < 5) throw new ApiError('Busca de pessoas: diga o motivo. Ele vale para esta sessão e vai para o registro de atividades.', 428);
+        personReason.set(uid, given);
+        reason = given;
+      }
+    }
+    let notice: string | null = null;
+    const matches: Array<{ s: Sighting; m: { likeness: Likeness; reasons: string[]; caveat: string | null } }> = [];
+    if (!source && isEmptyUnderstanding(understood)) notice = 'Na demonstração, experimente uma das sugestões.';
+    else if (!source && understood.sensitive && !co.search?.sensitive) notice = 'Termos sensíveis (arma, faca, briga) estão desligados nesta empresa. O administrador pode ligar em Minha empresa.';
+    else if (!source && understood.sensitive) notice = 'Termo sensível: o resultado é sempre "Talvez" e serve para alguém conferir no vídeo. Nunca é prova sozinho. Na demonstração não há imagens com esse tipo de cena.';
+    else {
+      for (const s of sightingsIn(co.id, from, to, cams)) {
+        if (!inDayPart(s.at, input.dayPart)) continue;
+        if (input.onlyWithPlate && !(s.plate && isFullPlate(s.plate))) continue;
+        if (source?.id && s.id === source.id) continue;
+        const m = source ? similarTo(source, s, { keepColor: !!input.photo?.keepColor, sameType: !!input.photo?.sameType }) : matchObject(s, understood);
+        if (m) matches.push({ s, m });
+      }
+    }
+    if (input.order === 'recent') matches.sort((a, b) => Date.parse(b.s.at) - Date.parse(a.s.at));
+    else matches.sort((a, b) => likenessRank(a.m.likeness) - likenessRank(b.m.likeness) || Date.parse(b.s.at) - Date.parse(a.s.at));
+    const sit = situationFor(co.id), ratings = myRatings();
+    const all = matches.flatMap(({ s, m }) => toHits(s, m, sit, input.group, ratings));
+    const cursor = Math.max(0, input.cursor ?? 0);
+    const page = all.slice(cursor, cursor + PAGE_SIZE);
+    const searchId = cursor > 0 && input.searchId ? input.searchId : newId('bs');
+    const result: DescriptionSearchResult = {
+      searchId, understood, photo, from, to, clamped, retentionDays, total: matches.length, images: matches.reduce((n, x) => n + x.s.photos, 0),
+      cameras: new Set(matches.map(x => x.s.cameraId)).size, hits: page, nextCursor: cursor + PAGE_SIZE < all.length ? cursor + PAGE_SIZE : null, notice
+    };
+    if (cursor === 0 || !input.searchId) {
+      const label = input.photo ? `Foto: ${understandingText(understood) || targetLabels[understood.target ?? 'object']}` : input.text.trim();
+      record({ action: input.photo ? 'search.photo' : 'search.description', text: input.photo ? `Buscou por foto nas gravações: ${photoLabel} · ${matches.length} resultados` : `Buscou nas gravações: "${input.text.trim()}" (${understandingText(understood) || 'nada entendido'}) · ${matches.length} resultados`,
+        target: { id: searchId, name: label, kind: 'search' }, companyId: co.id, reason: reason || undefined, rows: matches.length });
+      const { cursor: _c, searchId: _s, reason: _r, photo: ph, ...params } = input;
+      rememberSearch({ id: searchId, userId: uid, companyId: co.id, kind: input.photo ? 'photo' : 'description', label, params: JSON.stringify({ ...params, photo: ph ? { ...ph, uploadId: undefined } : undefined }), at: demoNow(), saved: false, name: '', watchEntryId: null });
+      save(); notify('audit', 'searches');
+    }
+    return result;
+  };
+  /** Busca de placas: as passagens que combinam, já com por que apareceram (sem paginação). */
+  const plateMatches = (q: PlateSearchQuery) => {
+    need('plates.view', 'Você não tem permissão para buscar placas.');
+    const problem = plateSearchProblem(q);
+    if (problem) throw new ApiError(problem[1], 400);
+    const co = reportCompany(q.companyId);
+    const cams = filterCams(co.id, q);
+    const retentionDays = retentionOf(co.id);
+    const { from, clamped } = clampToRetention(q.from, q.to, retentionDays, demoNow());
+    const terms = q.plates.map(normalizeTerm).filter(Boolean);
+    const out = q.exclude.plates.map(normalizeTerm).filter(Boolean);
+    const sit = situationFor(co.id);
+    const groupOf = new Map(registryOf(co.id).map(v => [v.plate, excludeGroupOf(v)]));
+    const senseById = new Map(cams.map(c => [c.id, senseOf(c.sense)]));
+    const fold = (t: string) => foldText(t);
+    const rows: PlateSearchRow[] = [];
+    let excluded = 0;
+    for (const r of readsIn(co.id, from, q.to, new Set(cams.map(c => c.id)))) {
+      let m: (TermMatch & { term: string }) | null = null;
+      if (terms.length) {
+        for (const t of terms) { const x = matchTerm(t, r.plate, q.similar); if (x) { m = { ...x, term: t }; break; } }
+        if (!m) continue;
+      } else m = { matched: [], changed: [], why: 'Características do veículo', whyNote: null, term: '' };
+      const full = isFullPlate(r.plate);
+      if (q.onlyFull && !full) continue;
+      const v = q.vehicle, type = typeFromVehicle(r.vehicle.model, r.vehicle.type);
+      if (v.types.length && !v.types.includes(type) && !(v.types.includes('carro') && type === 'suv')) continue;
+      if (v.colors.length && !v.colors.includes(colorFromVehicle(r.vehicle.color) ?? '')) continue;
+      if (v.model.trim() && !fold(r.vehicle.model).includes(fold(v.model.trim()))) continue;
+      if (v.plateKinds.length && !v.plateKinds.includes(plateKindOf(r.plate))) continue;
+      const sense = senseById.get(r.cameraId) ?? null;
+      if (q.sense !== 'all' && sense !== q.sense) continue;
+      if (out.some(t => matchTerm(t, r.plate, false))) { excluded++; continue; }
+      const g = full ? groupOf.get(r.plate) : null;
+      // Placa pedida inteira não sai por grupo (quem digitou a placa quer vê-la); placas e pedaços em "Deixar de fora" saem sempre.
+      if (g && q.exclude.groups.includes(g) && m.why !== 'Placa pedida') { excluded++; continue; }
+      const s = full ? sit(r.plate) : { situation: 'unregistered' as const, label: 'Leitura incompleta' };
+      rows.push({ id: r.id, cameraId: r.cameraId, cameraName: cameraName(r.cameraId), at: r.at, plate: r.plate, matched: m.matched, changed: m.changed, why: m.why, whyNote: m.whyNote, term: m.term,
+        sense, vehicle: r.vehicle, confidence: r.confidence, weak: !isFullRead(r), situation: s.situation, situationLabel: s.label });
+    }
+    rows.reverse();
+    return { co, from, clamped, retentionDays, rows, excluded, terms, senseAvailable: cams.some(c => !!senseOf(c.sense)) };
+  };
+  const PLATE_PAGE = 50;
+  /** Fotos enviadas na busca de rosto: apagadas 24 h depois (o registro de atividades guarda que foram apagadas). */
+  const expireFacePhotos = () => {
+    const nowIso = demoNow();
+    let changed = false;
+    for (const f of state.collections.faceSearches) {
+      if (f.photoExpiresAt && !f.photoDeletedAt && f.photoExpiresAt <= nowIso) {
+        f.photoDeletedAt = nowIso; changed = true;
+        record({ action: 'search.photo.delete', text: `Foto da busca de rosto apagada (24 h): ${f.origin.label}`, target: { id: f.id, name: f.origin.label, kind: 'search' }, companyId: f.companyId, actor: SYSTEM, via: null, at: nowIso });
+      }
+    }
+    if (changed) { save(); notify('faceSearches', 'audit'); }
+  };
+  const visibleFaceSearches = () => {
+    expireFacePhotos();
+    if (!myPermissions().includes('search.faces')) return [];
+    const companies = new Set(searchCompanies().map(c => c.id));
+    return state.collections.faceSearches.filter(f => companies.has(f.companyId));
+  };
+  const visibleSearchCollection = <K extends 'searches' | 'faceSearches' | 'searchFeedback'>(name: K): Collections[K] => {
+    if (name === 'searches') return state.collections.searches.filter(s => s.userId === myUid()) as Collections[K];
+    if (name === 'faceSearches') return visibleFaceSearches() as Collections[K];
+    return (me().tier === 'plataforma' ? state.collections.searchFeedback : []) as Collections[K];
+  };
+  /** Objetos de uma câmera num intervalo, para a contagem e o mapa de calor (veículos pelas leituras de placa). */
+  const sceneObjects = (cam: Camera, object: CountObject | 'person' | 'vehicle', from: string, to: string) =>
+    sightingsIn(cam.companyId ?? '', from, to, [cam]).filter(s => object === 'bicycle' ? s.details.includes('bicicleta') || s.type === 'bicicleta' : s.target === object);
+  const sceneCam = (cameraId: string) => {
+    const cam = camera(cameraId);
+    if (!myCameraIds().has(cam.id) || cam.status === 'draft') throw new ApiError('Câmera não encontrada.', 404);
+    return cam;
+  };
+  const cameraLines = (cameraId: string) => state.collections.perimeters.filter(p => p.cameraId === cameraId && p.shape?.kind === 'line').map(p => ({ id: p.id, name: p.name }));
+  const runSceneCount = (q: SceneCountQuery): SceneCountResult => {
+    periodOk(q.from, q.to);
+    const cam = sceneCam(q.cameraId);
+    const lines = cameraLines(cam.id);
+    const line = q.lineId ? lines.find(l => l.id === q.lineId) : null;
+    if (q.lineId && !line) throw new ApiError('Linha não encontrada nesta câmera.', 400);
+    const scale = q.scale && q.scale !== 'auto' ? q.scale : autoScale(q.from, q.to);
+    const compare = q.compare ?? 'weeks4';
+    const countIn = (a: string, b: string) => {
+      let count = 0, entered = 0, exited = 0;
+      for (const s of sceneObjects(cam, q.object, a, b)) {
+        const cross = crossesLine(s.id, line?.id ?? null);
+        if (!cross) continue;
+        count++;
+        if (cross === 'in') entered++; else exited++;
+      }
+      return { count, entered, exited };
+    };
+    const r = sceneCountSeries({ from: q.from, to: q.to, scale, compare, nowIso: demoNow(), countIn, withLine: !!line });
+    return { cameraId: cam.id, cameraName: cam.name, object: q.object, lineId: line?.id ?? null, lineName: line?.name ?? null, from: q.from, to: q.to, scale, compare, ...r, lines, generatedAt: demoNow() };
+  };
+
+  /** Arquivo exportado: PDF (na demo, página pronta para imprimir) ou planilha (CSV), com o rodapé de quem exportou. */
+  const exportFile = (title: string, subtitle: string, header: string[], rows: unknown[][], footer: string, format: 'pdf' | 'csv', nowIso: string) => {
+    const slug = title.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    if (format === 'pdf') {
+      const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+      const body = rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+      const content = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:12px system-ui,sans-serif;margin:24px;color:#1d2b28}h1{font-size:18px;margin:0}p{color:#5b6b66}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border-bottom:1px solid #d5ddd9;padding:5px;text-align:left}footer{margin-top:16px;font-size:11px;color:#5b6b66}</style></head><body><h1>${esc(title)}</h1><p>${esc(subtitle)} · gerado em ${esc(brFull(nowIso))}</p><table><thead><tr>${header.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table><footer>${esc(footer)}<br>Demonstração: o servidor real entrega o PDF com a marca da empresa.</footer></body></html>`;
+      return { filename: `${slug}-${reportDay(nowIso)}.html`, mime: 'text/html;charset=utf-8', content };
+    }
+    return { filename: `${slug}-${reportDay(nowIso)}.csv`, mime: 'text/csv;charset=utf-8', content: toCsv([[title], [subtitle], [], header, ...rows, [], [footer]]) };
+  };
+
+  const api: NuvmiApi = {
     mode: 'mock',
     auth: {
       session: () => done(state.loggedIn ? session() : null),
@@ -1471,6 +1792,7 @@ export function createMockApi(): NuvmiApi {
       if (name === 'watchEntries' || name === 'watchHits' || name === 'plateClones' || name === 'plateReads') { runWatch(); save(); return done(visibleWatch(name)) as never; }
       if (name === 'registeredVehicles' || name === 'plateCorrections' || name === 'reportSchedules') return done(visibleReports(name)) as never;
       if (name === 'points' || name === 'regions' || name === 'companyWebhooks' || name === 'hookDeliveries' || name === 'apiKeys' || name === 'integrationNotices') return done(visibleOrg(name)) as never;
+      if (name === 'searches' || name === 'faceSearches' || name === 'searchFeedback') return done(visibleSearchCollection(name)) as never;
       if (name === 'cameras' || name === 'events') { runChecks(); runWatch(); save(); }
       return done(state.collections[name]);
     },
@@ -1483,6 +1805,7 @@ export function createMockApi(): NuvmiApi {
       if (name === 'watchEntries' || name === 'watchHits' || name === 'plateClones' || name === 'plateReads') { runWatch(); return done((visibleWatch(name) as Array<{ id: string }>).find(x => x.id === id) ?? null) as never; }
       if (name === 'registeredVehicles' || name === 'plateCorrections' || name === 'reportSchedules') return done((visibleReports(name) as Array<{ id: string }>).find(x => x.id === id) ?? null) as never;
       if (name === 'points' || name === 'regions' || name === 'companyWebhooks' || name === 'hookDeliveries' || name === 'apiKeys' || name === 'integrationNotices') return done((visibleOrg(name) as Array<{ id: string }>).find(x => x.id === id) ?? null) as never;
+      if (name === 'searches' || name === 'faceSearches' || name === 'searchFeedback') return done((visibleSearchCollection(name) as Array<{ id: string }>).find(x => x.id === id) ?? null) as never;
       return done(list(name).find(x => x.id === id) ?? null);
     },
     async create(name, item) {
@@ -1509,6 +1832,8 @@ export function createMockApi(): NuvmiApi {
         throw new ApiError('Este código já é usado por outra empresa. Escolha outro.', 409);
       }
       if (index < 0) throw new ApiError('Registro não encontrado.', 404);
+      // Termos sensíveis da busca só mudam por search.setSensitive (com permissão e registro).
+      if (name === 'companies' && 'search' in (patch as object)) delete (patch as { search?: unknown }).search;
       const before = items[index];
       items[index] = { ...items[index], ...patch, id };
       if (name === 'cameras') {
@@ -3046,6 +3371,12 @@ export function createMockApi(): NuvmiApi {
           const r = reportHeatmap(params); companyId = r.companyId;
           header = ['Câmera', 'Passagens', ...Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}h`)];
           rows = r.cameras.map(c => [c.name, c.passages, ...c.byHour]);
+        } else if (input.kind === 'scene_count') {
+          const q = params as SceneCountQuery; const r = runSceneCount(q); companyId = camera(q.cameraId).companyId ?? '';
+          const what = ({ person: 'Pessoas', vehicle: 'Veículos', bicycle: 'Bicicletas' } as const)[r.object];
+          header = ['Início', 'Fim', what, 'Dia normal', ...(r.lineId ? ['Entraram', 'Saíram'] : [])];
+          rows = r.series.filter(p => p.count !== null).map(p => [brFull(p.start), brFull(p.end), p.count, p.normal ?? '', ...(r.lineId ? [p.entered ?? '', p.exited ?? ''] : [])]);
+          rows.push([], ['Câmera', r.cameraName], ['Linha', r.lineName ?? 'câmera inteira'], ['Total', r.total], ...(r.lineId ? [['Entraram', r.entered ?? 0], ['Saíram', r.exited ?? 0]] : []));
         } else {
           const f = params as ReportFilter; companyId = reportCompany(f.companyId).id;
           header = ['Câmera', 'Quando', 'Lido', 'Confiança', 'Sugestão'];
@@ -3118,8 +3449,198 @@ export function createMockApi(): NuvmiApi {
         return clone({ delivery, to, schedule: s });
       }
     },
+    search: {
+      async context(companyId) {
+        const co = searchCompany(companyId);
+        const u = me(), cams = searchCams(co.id);
+        const unitIds = u.unitId && co.units.some(x => x.id === u.unitId) ? [u.unitId] : [];
+        const plateDays = companyPlateCams(co.id).length ? retentionOf(co.id) : 0;
+        return clone({
+          companies: searchCompanies().map(c => ({ id: c.id, name: c.name })), companyId: co.id, companyType: co.type,
+          cameras: cams.map(c => ({ id: c.id, name: c.name, unitId: c.unitId ?? null, unit: c.unit, scene: c.scene, sense: c.sense ?? null, plates: isPlateCam(c), lat: c.lat ?? null, lng: c.lng ?? null })),
+          units: co.units.filter(x => cams.some(c => c.unitId === x.id)), unitIds,
+          retentionDays: recordingDays(co.id), plateRetentionDays: plateDays,
+          sensitive: co.search ? { on: co.search.sensitive, changedByName: co.search.changedByName, changedAt: co.search.changedAt } : null,
+          personReasonGiven: personReason.has(myUid()), residentLabel: residentLabelOf(co.id)
+        });
+      },
+      async describe(text, companyId) {
+        need('search.description', 'Você não tem permissão para buscar nas gravações.');
+        return clone(describeText(String(text ?? ''), searchCompany(companyId).id));
+      },
+      async description(input) { return clone(runDescription(input)); },
+      async uploadPhoto(file, companyId) {
+        need('search.description', 'Você não tem permissão para buscar nas gravações.');
+        const co = searchCompany(companyId);
+        if (!/\.(jpe?g|png|webp)$/i.test(file.name ?? '')) throw new ApiError('Envie uma foto JPG, PNG ou WebP.', 400);
+        if (!(file.bytes > 0) || file.bytes > 10 * 1024 * 1024) throw new ApiError('A foto precisa ter até 10 MB.', 400);
+        const nowIso = demoNow();
+        const up: SearchUpload = { uploadId: newId('up'), name: file.name, expiresAt: new Date(Date.parse(nowIso) + UPLOAD_HOURS * 3600_000).toISOString() };
+        uploads.set(up.uploadId, { name: up.name, userId: myUid(), companyId: co.id, expiresAt: up.expiresAt });
+        record({ action: 'search.upload', text: `Enviou a foto "${file.name}" para buscar nas gravações (apagada em ${UPLOAD_HOURS} h)`, target: { id: up.uploadId, name: file.name, kind: 'search' }, companyId: co.id });
+        save(); notify('audit');
+        return clone(up);
+      },
+      async trail(_searchId, hitId) {
+        need('search.description', 'Você não tem permissão para buscar nas gravações.');
+        const s = visibleSighting(hitId);
+        if (s.plate && isFullPlate(s.plate) && myPermissions().includes('plates.view')) return { kind: 'plate', plate: s.plate } as SearchTrail;
+        const around = TRAIL_MINUTES * 60_000;
+        const from = new Date(Date.parse(s.at) - around).toISOString(), to = new Date(Date.parse(s.at) + around).toISOString();
+        const cams = searchCams(s.companyId).filter(c => c.id !== s.cameraId);
+        const sit = situationFor(s.companyId), ratings = myRatings();
+        const hits = sightingsIn(s.companyId, from, to, cams)
+          .map(x => ({ x, m: similarTo(s, x, { keepColor: true, sameType: true }) }))
+          .filter((y): y is { x: Sighting; m: NonNullable<ReturnType<typeof similarTo>> } => !!y.m && y.m.likeness !== 'low')
+          .sort((a, b) => Date.parse(a.x.at) - Date.parse(b.x.at))
+          .slice(0, 30)
+          .flatMap(({ x, m }) => toHits(x, m, sit, true, ratings));
+        return clone({ kind: 'nearby', hits, minutes: TRAIL_MINUTES } as SearchTrail);
+      },
+      async rate(searchId, hitId, useful, reason) {
+        need('search.description', 'Você não tem permissão para avaliar a busca.');
+        if (!useful && !reason) throw new ApiError('Diga o que está errado: outra cor, outro tipo ou não tem nada.', 400);
+        const s = visibleSighting(hitId);
+        const uid = myUid();
+        const query = state.collections.searches.find(x => x.id === searchId)?.label ?? '';
+        const hitText = [targetLabels[s.target], s.type ? typeInfo[s.type]?.label ?? s.type : null, s.color].filter(Boolean).join(' · ');
+        state.collections.searchFeedback = state.collections.searchFeedback.filter(f => !(f.byId === uid && f.hitId === hitId));
+        const fb: SearchFeedback = { id: newId('fb'), searchId, hitId, companyId: s.companyId, useful, reason: useful ? null : reason ?? null, query, hitText, byId: uid, at: demoNow() };
+        state.collections.searchFeedback.unshift(fb);
+        save(); notify('searchFeedback');
+        return clone(fb);
+      },
+      async history() { return clone(visibleSearchCollection('searches').slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at))); },
+      async save(input) {
+        need(input.kind === 'plates' ? 'plates.view' : 'search.description', 'Você não tem permissão para salvar esta busca.');
+        const name = input.name.trim();
+        if (name.length < 2) throw new ApiError('Dê um nome para a busca salva.', 400);
+        const co = input.kind === 'plates' ? reportCompany(input.companyId) : searchCompany(input.companyId);
+        const uid = myUid(), nowIso = demoNow();
+        const rec: SearchRecord = { id: newId('bs'), userId: uid, companyId: co.id, kind: input.kind, label: input.label.trim() || name, params: input.params, at: nowIso, saved: true, name, watchEntryId: null };
+        let number = '';
+        if (input.notify) {
+          const n = input.notify;
+          if (!n.types.length && !n.colors.length) throw new ApiError('"Avisar quando aparecer" vale para veículos: escolha o tipo ou a cor.', 400);
+          if (n.types.some(t => !vehicleTypeKeys.includes(t))) throw new ApiError('"Avisar quando aparecer" vale só para veículos.', 400);
+          const types = [...new Set(n.types.map(vehicleTypeName).filter((t): t is string => !!t))];
+          const colors = [...new Set(n.colors.map(vehicleColorName))];
+          const models = n.types.length === 1 && n.types[0] === 'suv' ? SUV_MODELS : [];
+          const draft: WatchInput = {
+            kind: 'features', category: n.category, categoryNote: '', priority: watchCategories[n.category]?.priority ?? 'warning', reason: n.reason, basis: `Busca salva: ${rec.label}`, attachments: [], plate: null,
+            features: { fragment: '', models, colors, types }, behavior: null, person: null, where: { unitIds: [], cameraIds: [], windows: [] },
+            notify: { groupIds: [], userIds: [uid], central: false, clip: true }, share: 'company', validUntil: n.validUntil, companyId: co.id
+          };
+          const entry = await api.watch.create(draft);
+          rec.watchEntryId = entry.id; number = entry.number;
+        }
+        state.collections.searches.unshift(rec);
+        record({ action: 'search.save', text: `Salvou a busca "${name}"${number ? ` e criou o alerta ${number} (avisar quando aparecer)` : ''}`, target: { id: rec.id, name, kind: 'search' }, companyId: co.id });
+        save(); notify('searches', 'audit');
+        return clone(rec);
+      },
+      async removeSaved(id) {
+        const rec = state.collections.searches.find(x => x.id === id && x.userId === myUid());
+        if (!rec) throw new ApiError('Busca não encontrada.', 404);
+        state.collections.searches = state.collections.searches.filter(x => x.id !== id);
+        save(); notify('searches');
+      },
+      async plates(query) {
+        const r = plateMatches(query);
+        const cursor = Math.max(0, query.cursor ?? 0);
+        const searchId = cursor > 0 && query.searchId ? query.searchId : newId('bs');
+        if (cursor === 0 || !query.searchId) {
+          const label = r.terms.join(', ') || 'Só características do veículo';
+          record({ action: 'search.plates', text: `Buscou placas: ${label}${query.exclude.plates.length || query.exclude.groups.length ? ' (com itens deixados de fora)' : ''} · ${r.rows.length} passagens`, target: { id: searchId, name: label, kind: 'search' }, companyId: r.co.id, rows: r.rows.length });
+          const { cursor: _c, searchId: _s, ...params } = query;
+          rememberSearch({ id: searchId, userId: myUid(), companyId: r.co.id, kind: 'plates', label, params: JSON.stringify(params), at: demoNow(), saved: false, name: '', watchEntryId: null });
+          save(); notify('audit', 'searches');
+        }
+        return clone({
+          searchId, from: r.from, to: query.to, clamped: r.clamped, retentionDays: r.retentionDays, total: r.rows.length, plates: new Set(r.rows.map(x => x.plate)).size,
+          rows: r.rows.slice(cursor, cursor + PLATE_PAGE), nextCursor: cursor + PLATE_PAGE < r.rows.length ? cursor + PLATE_PAGE : null, excluded: r.excluded, senseAvailable: r.senseAvailable
+        } as PlateSearchResult);
+      },
+      async exportPlates(query, format) {
+        const r = plateMatches(query);
+        const u = me(), nowIso = demoNow();
+        const footer = exportFooter(u.name, brFull(nowIso));
+        const header = ['Placa', 'Por que apareceu', 'Câmera', 'Quando', 'Sentido', 'Veículo', 'Confiança', 'Situação'];
+        const senseText = (s: 'in' | 'out' | null) => (s === 'in' ? 'Entrando' : s === 'out' ? 'Saindo' : '');
+        const rows = r.rows.slice(0, 5000).map(x => [x.plate, [x.why, x.whyNote].filter(Boolean).join(' · '), x.cameraName, brFull(x.at), senseText(x.sense), `${x.vehicle.model} ${x.vehicle.color}`, `${x.confidence}%`, x.situationLabel]);
+        const title = `Busca de placas: ${r.terms.join(', ') || 'características do veículo'}`;
+        const file = exportFile(title, `${r.co.name} · ${periodText(r.from, query.to)}`, header, rows, footer, format, nowIso);
+        record({ action: 'report.export', text: `Exportou a busca de placas "${r.terms.join(', ') || 'características'}" (${format === 'pdf' ? 'PDF' : 'planilha'}, ${rows.length} linhas)`, target: { id: 'plate_search', name: title, kind: 'search' }, companyId: r.co.id, rows: rows.length });
+        save(); notify('audit');
+        return { ...file, footer };
+      },
+      async faces(input) {
+        need('search.faces', 'Busca de rosto: só o Administrador ou quem recebeu a permissão "Buscar pessoa por foto".');
+        const o = input.origin;
+        const problem = faceSearchProblem({ reason: input.reason ?? '', needsPhoto: o.kind === 'request', hasPhoto: o.kind === 'request' && !!o.upload?.name });
+        if (problem) throw new ApiError(problem[1], 400);
+        let companyId: string, origin: FaceSearch['origin'];
+        if (o.kind === 'watch') {
+          const e = (visibleWatch('watchEntries') as WatchEntry[]).find(x => x.id === o.entryId);
+          if (!e || e.kind !== 'person') throw new ApiError('Busca de rosto só a partir de uma pessoa da lista de alerta.', 403);
+          if (!e.person?.photos.length || e.person.photosDeletedAt) throw new ApiError('As fotos desta pessoa já foram apagadas.', 409);
+          companyId = e.companyId; origin = { kind: 'watch', entryId: e.id, label: `${e.number} · ${e.person.reference}` };
+        } else {
+          const r = visibleRequests().find(x => x.id === o.requestId);
+          if (!r || !faceRequestEligible(r)) throw new ApiError('Busca de rosto só a partir de um pedido de autoridade aprovado, com o documento anexado.', 403);
+          if (!/\.(jpe?g|png|webp)$/i.test(o.upload.name) || !(o.upload.bytes > 0) || o.upload.bytes > 10 * 1024 * 1024) throw new ApiError('Envie uma foto JPG, PNG ou WebP de até 10 MB.', 400);
+          companyId = r.companyId; origin = { kind: 'request', requestId: r.id, label: `Pedido ${r.number} · ${r.requester.organization}` };
+        }
+        const nowIso = demoNow(), u = me();
+        const from = new Date(Date.parse(nowIso) - FACE_DAYS * 86_400_000).toISOString();
+        const cams = searchCams(companyId);
+        const results = faceMatches(o.kind === 'watch' ? o.entryId : o.requestId, cams.map(indexCam), from, nowIso).map(x => ({ ...x, cameraName: cameraName(x.cameraId) }));
+        const fs: FaceSearch = {
+          id: newId('fs'), companyId, origin, reason: input.reason.trim(), photoExpiresAt: o.kind === 'request' ? new Date(Date.parse(nowIso) + UPLOAD_HOURS * 3600_000).toISOString() : null, photoDeletedAt: null,
+          from, to: nowIso, results, byId: myUid(), byName: u.name, at: nowIso
+        };
+        state.collections.faceSearches.unshift(fs);
+        record({ action: 'search.face', text: `Buscou pessoa por foto (rosto): ${origin.label} · ${results.length} possíveis correspondências em ${FACE_DAYS} dias`, target: { id: fs.id, name: origin.label, kind: 'search' }, companyId, reason: fs.reason, rows: results.length });
+        save(); notify('faceSearches', 'audit');
+        return clone(fs);
+      },
+      async exportFaces(id) {
+        need('search.faces', 'Busca de rosto: só o Administrador ou quem recebeu a permissão.');
+        const fs = visibleFaceSearches().find(x => x.id === id);
+        if (!fs) throw new ApiError('Busca não encontrada.', 404);
+        const u = me(), nowIso = demoNow();
+        const footer = exportFooter(u.name, brFull(nowIso), fs.reason);
+        const rows = fs.results.map(x => [x.cameraName, brFull(x.at), faceSimilarityText(x.similarity)]);
+        const file = exportFile(`Possíveis correspondências · ${fs.origin.label}`, `Busca feita por ${fs.byName} em ${brFull(fs.at)} · últimos ${FACE_DAYS} dias · sem nome, CPF ou endereço`, ['Câmera', 'Quando', 'Semelhança'], rows, footer, 'pdf', nowIso);
+        record({ action: 'report.export', text: `Exportou o resultado da busca de rosto (${fs.origin.label}, ${rows.length} linhas)`, target: { id: fs.id, name: fs.origin.label, kind: 'search' }, companyId: fs.companyId, rows: rows.length, reason: fs.reason });
+        save(); notify('audit');
+        return { ...file, footer };
+      },
+      async setSensitive(companyId, on) {
+        need('search.sensitive', 'Só o administrador da empresa liga termos sensíveis.');
+        const co = state.collections.companies.find(c => c.id === companyId);
+        const u = me();
+        if (!co || (u.tier !== 'plataforma' && u.tier !== 'revenda' && u.companyId !== co.id)) throw new ApiError('Empresa não encontrada.', 404);
+        const before = !!co.search?.sensitive;
+        co.search = { sensitive: on, changedByName: u.name, changedAt: demoNow() };
+        record({ action: 'search.sensitive', text: `${on ? 'Ligou' : 'Desligou'} os termos sensíveis (arma, faca, briga) na busca`, target: { id: co.id, name: co.name, kind: 'company' }, companyId: co.id,
+          changes: [{ field: 'Termos sensíveis na busca', key: 'search.sensitive', before: before ? 'ligados' : 'desligados', after: on ? 'ligados' : 'desligados' }] });
+        save(); notify('companies', 'audit');
+        return clone(co);
+      },
+      async sceneCount(query) { return clone(runSceneCount(query)); },
+      async sceneHeat(query) {
+        periodOk(query.from, query.to);
+        const cam = sceneCam(query.cameraId);
+        const objs = heatAvailable(cam.scene, query.object) ? sceneObjects(cam, query.object, query.from, query.to) : [];
+        const total = query.mode === 'dwell' ? objs.filter(s => s.states.includes('parado')).length * 4 + Math.round(objs.length * 0.3) : objs.length;
+        return clone({ cameraId: cam.id, scene: ((cam.scene % 4) + 4) % 4, object: query.object, mode: query.mode, from: query.from, to: query.to, cols: HEAT_COLS, rows: HEAT_ROWS,
+          cells: heatCells(cam.id, cam.scene, query.object, query.mode, total), total, generatedAt: demoNow() } as SceneHeatResult);
+      }
+    },
     subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     async resetDemo() { state = initialState(); save(); },
     async exportDemo() { return JSON.stringify({ ...state.collections, settings: state.settings, profile: state.profile }, null, 2); } // sem credenciais, tokens e senhas de links
   };
+  return api;
 }

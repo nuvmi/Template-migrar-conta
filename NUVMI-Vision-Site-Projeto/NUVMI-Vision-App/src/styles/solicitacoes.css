@@ -26,6 +26,7 @@
   align-items: start;
 }
 .sl-layout.is-mobile { grid-template-columns: minmax(0, 1fr); }
+.sl-back-page { display: inline-flex; margin-bottom: 14px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .sl-inbox, .sl-pane { min-width: 0; }
 .sl-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
@@ -268,7 +269,7 @@
 
 /* ---------- Telas médias e celular ---------- */
 @media (max-width: 1100px) {
-  .sl-layout { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+  /* Lista e pedido viram uma tela cada (Solicitacoes.tsx usa a classe is-mobile abaixo de 1100 px). */
   .sl-grant-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {

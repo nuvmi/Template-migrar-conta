@@ -3,6 +3,8 @@ import type { PlateQuality, ApiKey, ApiKeyInput, Camera, CameraPlacement, Camera
   HealthCheck, Maintenance, MaintenanceReason, Ticket, TicketStatus,
   ConvoyQuery, ConvoyResult, FrequentQuery, FrequentRow, HeatmapResult, MovementResult, PassageQuery, PlateCorrection, PlatePassage, ReadToFix, RegisteredVehicle,
   ReportFilter, ReportKind, ReportSchedule, SamePointsQuery, SamePointsResult, SearchReason,
+  Company, DescriptionSearchInput, DescriptionSearchResult, FaceSearch, FaceSearchInput, PlateSearchQuery, PlateSearchResult, RatingReason, SaveSearchInput,
+  SceneCountQuery, SceneCountResult, SceneHeatQuery, SceneHeatResult, SearchDescribeResult, SearchFeedback, SearchRecord, SearchTrail, SearchUpload,
   PlateClone, PlateRead, Severity, WatchDismissReason, WatchEntry, WatchHit, WatchPhoto,
   AlertPrefs, Clip, EventClassification, ShareLink, Timelapse, VmsEvent,
   CameraHealth, CameraSecrets, CollectionName, Collections, ConnectionTest, EventSummary, ItemOf, Profile, RealtimeMessage, Session, Settings, StreamQuality, StreamSource
@@ -258,6 +260,47 @@ export interface NuvmiApi {
     sendNow?(id: string): Promise<{ delivery: 'attachment' | 'link'; to: number; schedule: ReportSchedule }>;
   };
 
+  /**
+   * Busca avançada e IA (Passo 8). O servidor filtra pelas câmeras que a pessoa vê e corta no "agora" e na guarda.
+   * Toda busca entra no registro de atividades (com o texto ou as placas pesquisadas).
+   */
+  search: {
+    /** O que a tela de busca mostra: empresas, câmeras (com cena e sentido), unidades, guarda, tipo de empresa e termos sensíveis. */
+    context(companyId?: string | null): Promise<SearchContext>;
+    /** Entende o texto em português: pílulas, lugar e período ditos no texto. Não busca nem registra. */
+    describe(text: string, companyId?: string | null): Promise<SearchDescribeResult>;
+    /**
+     * Busca por descrição ou por foto (search.description). Busca de pessoa (pela roupa) pede motivo na primeira vez da sessão:
+     * sem ele, ApiError 428. Rosto nunca entra aqui.
+     */
+    description(input: DescriptionSearchInput): Promise<DescriptionSearchResult>;
+    /** Envia uma foto para buscar (fica 24 h; o envio vai para o registro de atividades). Na demonstração, só o nome e o tamanho. */
+    uploadPhoto(file: { name: string; bytes: number }, companyId?: string | null): Promise<SearchUpload>;
+    /** "Por onde passou": com placa, vai para a Busca de placas; sem placa, a mesma descrição nas câmeras vizinhas em ±15 min. */
+    trail(searchId: string, hitId: string): Promise<SearchTrail>;
+    /** 👍 / 👎 num resultado (o 👎 pede o motivo). Os números vão para a equipe NUVMI. */
+    rate(searchId: string, hitId: string, useful: boolean, reason?: RatingReason | null): Promise<SearchFeedback>;
+    /** Buscas recentes e salvas da própria pessoa (as mais novas primeiro). */
+    history(): Promise<SearchRecord[]>;
+    /** Salva a busca. Com `notify` (só veículos), cria um alerta de Características na lista de alerta (Passo 6). */
+    save(input: SaveSearchInput): Promise<SearchRecord>;
+    removeSaved(id: string): Promise<void>;
+    /** Busca de placas (plates.view): várias placas, pedaços com ? e *, deixar de fora, sentido, veículo, leituras parecidas. */
+    plates(query: PlateSearchQuery): Promise<PlateSearchResult>;
+    /** Exporta a busca de placas com a marca de quem exportou. */
+    exportPlates(query: PlateSearchQuery, format: 'pdf' | 'csv'): Promise<{ filename: string; mime: string; content: string; footer: string }>;
+    /** Busca de rosto (search.faces): só de uma pessoa da lista de alerta ou de um pedido de autoridade aprovado, sempre com motivo. */
+    faces(input: FaceSearchInput): Promise<FaceSearch>;
+    /** Exporta o resultado da busca de rosto (marca de quem exportou e o motivo). */
+    exportFaces(id: string): Promise<{ filename: string; mime: string; content: string; footer: string }>;
+    /** Liga ou desliga termos sensíveis (arma, faca, briga) na busca da empresa (search.sensitive). */
+    setSensitive(companyId: string, on: boolean): Promise<Company>;
+    /** Contagem da cena por câmera (quem vê a câmera): pessoas, veículos ou bicicletas, câmera inteira ou ao cruzar uma linha. */
+    sceneCount(query: SceneCountQuery): Promise<SceneCountResult>;
+    /** Mapa de calor da cena (quem vê a câmera): onde passam mais ou ficam parados. Só números agregados. */
+    sceneHeat(query: SceneHeatQuery): Promise<SceneHeatResult>;
+  };
+
   /** Organização das câmeras (Passo 9): pontos, regiões, etiquetas. Ler: organizacao.ver; mudar: organizacao.editar. */
   organization: {
     /** Cria (sem id) ou altera um ponto. Endereço e posição passam para as câmeras do ponto sem ajuste fino. */
@@ -453,11 +496,30 @@ export interface ReportContext {
   approvedEmails: string[];
 }
 
+/** Contexto da busca (/busca, /ocr-lpr/busca, /busca/rosto). */
+export interface SearchContext {
+  companies: Array<{ id: string; name: string }>;
+  companyId: string;
+  companyType: Company['type'];
+  /** Câmeras que a pessoa vê (cena da imagem de exemplo, sentido, se lê placa, se tem localização). */
+  cameras: Array<{ id: string; name: string; unitId: string | null; unit: string; scene: number; sense: 'in' | 'out' | 'both' | null; plates: boolean; lat: number | null; lng: number | null }>;
+  units: Array<{ id: string; name: string }>;
+  unitIds: string[];
+  /** Dias de guarda das gravações (busca por descrição) e das leituras de placa. */
+  retentionDays: number;
+  plateRetentionDays: number;
+  /** Termos sensíveis ligados pelo administrador. */
+  sensitive: { on: boolean; changedByName: string; changedAt: string } | null;
+  /** Já deu o motivo da busca de pessoas nesta sessão. */
+  personReasonGiven: boolean;
+  residentLabel: string;
+}
+
 export interface ReportExportInput {
   kind: ReportKind;
   format: 'pdf' | 'csv' | 'xlsx';
   /** Os parâmetros do relatório (o mesmo objeto enviado para gerar). */
-  params: ReportFilter | FrequentQuery | ConvoyQuery | SamePointsQuery;
+  params: ReportFilter | FrequentQuery | ConvoyQuery | SamePointsQuery | SceneCountQuery;
   /** Título e filtros em texto, para o cabeçalho do arquivo. */
   title: string;
   filtersText: string;

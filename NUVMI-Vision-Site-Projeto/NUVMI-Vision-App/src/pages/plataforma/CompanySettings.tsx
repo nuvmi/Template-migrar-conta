@@ -3,11 +3,12 @@
 // A central de monitoramento mudou para Integrações (/integracoes/centrais); aqui ficou só um link.
 // Equipe NUVMI e do parceiro (sem empresa própria) escolhem a empresa num seletor.
 import { useState } from 'react';
-import { useCollection, useCollectionActions, useSession } from '../../api/hooks';
+import { useCollection, useCollectionActions, useSearchActions, useSession } from '../../api/hooks';
 import type { Company, HealthLimits, SupervisionLimits } from '../../api/types';
 import { useFeedback } from '../../components/feedback';
 import { Badge, Button, Card, EmptyState, Icon, Loading, PageHeader, SelectField, TextField } from '../../components/ui';
 import { DEFAULT_SUPERVISION, supervisionOf } from '../../lib/audit';
+import { brDateTime } from '../../lib/dates';
 import { DEFAULT_HEALTH_LIMITS, healthLimitRanges, healthLimitsOf, healthLimitsProblem } from '../../lib/health';
 import { useMyPermissions } from '../../hooks/usePermissions';
 import { useQueryParam, useSetQuery } from '../../hooks/useQueryParams';
@@ -133,6 +134,7 @@ function SettingsBody({ company, qs }: { company: Company; qs: string }) {
       <p><strong>A central de monitoramento agora fica em Integrações.</strong> Lá você escolhe a central, a conta e a partição.</p>
       <Button to={`/integracoes/centrais${qs}`} icon="arrowUpRight">Abrir</Button>
     </div>
+    {can('search.sensitive') && <SensitiveSearchCard company={company} />}
     <fieldset disabled={!editable} className="pl-plain-fieldset section-stack">
       <FormSection title="Horário comercial" icon="clock" description="Usado pelas regras “fora do horário comercial”. Fim menor que o início atravessa a meia-noite.">
         <BusinessHoursFields value={draft.businessHours} onChange={businessHours => setDraft(d => ({ ...d, businessHours }))} />
@@ -182,4 +184,45 @@ function SettingsBody({ company, qs }: { company: Company; qs: string }) {
       </div>
       : <p className="muted">Só o administrador da empresa e a equipe do parceiro alteram estas configurações.</p>}
   </>;
+}
+
+/** Passo 8: termos sensíveis na busca (arma, faca, briga). Liga e desliga na hora, com confirmação e registro. */
+function SensitiveSearchCard({ company }: { company: Company }) {
+  const { setSensitive } = useSearchActions();
+  const { confirm, toast } = useFeedback();
+  const [busy, setBusy] = useState(false);
+  const on = !!company.search?.sensitive;
+  const apply = async (next: boolean) => {
+    setBusy(true);
+    try {
+      await setSensitive(company.id, next);
+      toast(next ? 'Termos sensíveis ligados na busca. Ficou no registro de atividades.' : 'Termos sensíveis desligados na busca.', 'success');
+    } catch (err) { toast(err instanceof Error ? err.message : 'Não foi possível alterar.', 'danger'); }
+    finally { setBusy(false); }
+  };
+  const toggle = (next: boolean) => confirm(next ? {
+    title: 'Permitir termos sensíveis na busca?', label: 'Permitir',
+    body: 'A equipe poderá buscar por arma, faca ou briga nas gravações. O resultado é sempre “possível”: serve para alguém conferir no vídeo e nunca é prova sozinho. A mudança fica no registro de atividades, com o seu nome.',
+    onConfirm: () => apply(true)
+  } : {
+    title: 'Desligar termos sensíveis?', label: 'Desligar',
+    body: 'Buscas por arma, faca ou briga deixam de funcionar para toda a equipe. A mudança fica no registro de atividades.',
+    onConfirm: () => apply(false)
+  });
+  return (
+    <FormSection title="Busca nas gravações" icon="search" description="O que a equipe pode procurar na busca por descrição."
+      action={on ? <Badge tone="warning">Termos sensíveis ligados</Badge> : <Badge>Padrão</Badge>}>
+      <label className="br-sensitive-row">
+        <input type="checkbox" className="switch" checked={on} disabled={busy} onChange={e => toggle(e.target.checked)} />
+        <span>
+          <strong>Permitir termos sensíveis (arma, faca, briga)</strong>
+          <small>Desligado, a busca não entende esses termos e eles nunca aparecem nas sugestões. Ligado, o resultado é sempre “possível” e precisa ser conferido no vídeo.</small>
+        </span>
+      </label>
+      <p className="muted small br-sensitive-who">
+        {company.search ? <>{company.search.sensitive ? 'Ligado' : 'Desligado'} por {company.search.changedByName} em {brDateTime(company.search.changedAt)}.</> : 'Nunca alterado: vale o padrão (desligado).'}
+        {' '}Vale na hora, sem precisar salvar.
+      </p>
+    </FormSection>
+  );
 }

@@ -24,7 +24,7 @@ O objetivo atual é construir o app React seguindo o roteiro `ROTEIRO-PROXIMOS-P
 | `project/`, `canvas/`, `assets/` | Cópia do site importada para o canvas de design (Claude Design). **Não é a fonte**: a fonte é `NUVMI-Vision-Site/src/` |
 | `sessao-claude/material-recebido/` | Todos os PDFs e textos enviados pelo dono (especificação de cada passo, referências) |
 | `CONVERSA-PEDIDOS-DO-DONO.md` | **Todas as mensagens do dono na sessão, na íntegra e em ordem** (pedidos, respostas às perguntas, decisões). Leia junto com o `CONTEXTO-NUVMI-VISION.md` |
-| `sessao-claude/rascunho/` | Pasta de trabalho da sessão: briefs dos agentes (`brief-*.md`), texto e figuras extraídos dos PDFs (`p5`, `p6`, `p7`, `p9`, `p91`), scripts de verificação (`sweep4.cjs`, `sweep9.txt`, `me.cjs`, `shots9.cjs`…), capturas de tela das revisões, cópias de segurança do código antes de cada passo (`src-antes-*`) e logs |
+| `sessao-claude/rascunho/` | Pasta de trabalho da sessão: briefs dos agentes (`brief-*.md`), texto e figuras extraídos dos PDFs (`p5`, `p6`, `p7`, `p8`, `p9`, `p91`), scripts de verificação (`sweep4.cjs`, `sweep8.txt`, `me.cjs`, `shots9.cjs`…), capturas de tela das revisões, cópias de segurança do código antes de cada passo (`src-antes-*`) e logs |
 | `HANDOFF.md` | Este arquivo |
 
 O `.gitignore` deixa de fora só `node_modules/` e arquivos de segredo (`.env`, chaves, tokens, credenciais). Builds (`dist/`) e imagens vão para o repositório de propósito.
@@ -40,18 +40,18 @@ cd NUVMI-Vision-Site-Projeto/NUVMI-Vision-App
 npm install
 cp .env.example .env          # opcional: sem .env roda com dados de exemplo
 npm run dev                   # http://127.0.0.1:5180
-npm test                      # testes (Vitest) — 277 passando
+npm test                      # testes (Vitest) — 305 passando
 npm run typecheck             # TypeScript estrito
 npm run build                 # gera dist/
 npm run preview               # serve dist/ em http://127.0.0.1:5181
 ```
 
-Verificação completa usada a cada passo (abre todas as 130 rotas e confere erros):
+Verificação completa usada a cada passo (abre todas as 144 rotas e confere erros):
 
 ```bash
 npm run build
 npx vite preview --port 4180 --strictPort &
-node ../../sessao-claude/rascunho/sweep4.cjs ../../sessao-claude/rascunho/sweep9.txt
+node ../../sessao-claude/rascunho/sweep4.cjs ../../sessao-claude/rascunho/sweep8.txt
 pkill -f "vite preview"
 ```
 
@@ -106,13 +106,20 @@ Segredos que ficam **só no servidor** (ainda não existem, a API real não est�
 
 ## 6. Estado atual
 
-- App React com os **Passos 1 a 7, 9 e 9.1 prontos**: cadastro de câmera, gravações e cortes, avisos e alarmes, supervisão e auditoria, saúde da operação, listas de alerta, relatórios de placas, organização das câmeras, integrações e mapa real.
-- Última verificação: TypeScript sem erros, 277 testes passando, build ok, 130 rotas abertas sem erro.
-- Versão publicada como artifact do Claude: https://claude.ai/artifact/X3VuSCWDUC19MLk6yYBXLZ (versão `1796422248-adb4`). O artifact e o canvas (https://claude.ai/artifact/PmgRavbfFuySyJtExRtcZi) pertencem à **conta antiga**. Na conta nova, publique de novo a partir de `NUVMI-Vision-App/dist/`.
+- App React com os **Passos 1 a 9 e 9.1 prontos**: cadastro de câmera, gravações e cortes, avisos e alarmes, supervisão e auditoria, saúde da operação, listas de alerta, relatórios de placas, busca avançada e IA, organização das câmeras, integrações e mapa real.
+- Última verificação (05/12, Passo 8): TypeScript sem erros, 305 testes passando, build ok, 144 rotas abertas sem erro no computador e no celular.
+- Versão publicada como artifact do Claude: https://claude.ai/artifact/X3VuSCWDUC19MLk6yYBXLZ (versão `1796437755-d364`, Passo 8). O artifact e o canvas (https://claude.ai/artifact/PmgRavbfFuySyJtExRtcZi) continuam nesta conta; para atualizar, publique de novo a partir de `NUVMI-Vision-App/dist/`.
 
 ## 7. Pendências
 
-1. **Passo 8 (busca avançada e IA):** o PDF nunca chegou. Ficam fora a área desenhada no mapa e o "Por onde passou".
+1. **Passo 8 (busca avançada e IA), lacunas da demo:**
+   - a foto enviada é sempre lida como "carro vermelho" (não há IA de verdade no navegador);
+   - as imagens das cenas são as 4 fotos ilustrativas, com a caixa desenhada por cima;
+   - o limite de câmeras indexadas por plano ainda não é aplicado;
+   - o grupo "Frota da empresa" não tem placas de exemplo;
+   - a foto enviada e o motivo da busca de pessoas ficam só na memória da aba;
+   - o relatório de Contagem não pode ser agendado;
+   - as fotos do cadastro aparecem como figuras na busca de rosto (pegar as fotos reais pediria `faces.manage`).
 2. **Passo 10 (ajuda e conforto):** não começou.
 3. **n8n:** os modelos de Facial, Placa e Alarme do n8n atual enviam tudo para `/webhook/face-alerta`, em HTML, e o de Placa não tem campo de placa. Ajustar no n8n para um caminho por evento e corpo em JSON, como a nova predefinição.
 4. **Mapa real:** escolher o provedor, conferir os termos do plano gratuito (limite mensal, uso comercial) e preencher `VITE_MAP_STYLE_LIGHT` e `VITE_MAP_KEY`. Outra opção é Protomaps no próprio servidor, sem limite.
